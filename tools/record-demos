@@ -1,0 +1,899 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Run from a real Omarchy session. The virtual output still shares its keyboard
+# seat, so leave the keyboard, mouse and controllers alone during the take.
+# The takes are driven by a virtual controller (tools/demo-pad), the way
+# Couch is meant to be used, at a pace a person can follow.
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+media="$root/docs/media"
+output=COUCH-DEMO
+workspace=couch-demo
+couch=${COUCH_BIN:-"$root/build/couch"}
+
+declare -A gifs=(
+    [home]=home.gif [launch]=launch.gif [panel]=panel.gif
+    [keyboard]=keyboard.gif [mouse]=mouse.gif [quick]=quick.gif
+    [add]=add.gif [rows]=rows.gif [files]=files.gif [theme]=theme.gif
+    [wallpaper]=wallpaper.gif [screenfit]=screenfit.gif [tour]=tour.gif [voice]=voice.gif
+    [control]=control.gif
+)
+# The README shows home, launch, control, add, voice, and theme; the rest
+# stay for pages that want them.
+scenes=(home launch control add voice theme panel keyboard mouse quick rows files wallpaper screenfit tour)
+
+list_scenes() {
+    for scene in "${scenes[@]}"; do
+        printf '%-10s docs/media/%s\n' "$scene" "${gifs[$scene]}"
+    done
+    printf '           docs/screenshot.png (with home)\n'
+}
+
+fail() { printf 'record-demos: %s\n' "$*" >&2; exit 1; }
+skip() { printf 'Skipping %s: %s\n' "$scene" "$*" >&2; }
+
+case "${1:-}" in
+    --list) list_scenes; exit 0 ;;
+    --help|-h)
+        printf 'Usage: tools/record-demos [--list | scene ...]\n'
+        list_scenes
+        exit 0 ;;
+esac
+requested=("$@")
+if (( ${#requested[@]} == 0 )); then requested=("${scenes[@]}"); fi
+for scene in "${requested[@]}"; do
+    [[ $scene =~ ^[a-z]+$ ]] && [[ -v gifs[$scene] ]] || fail "unknown scene '$scene' (see --list)"
+done
+
+for program in hyprctl jq wtype gpu-screen-recorder ffmpeg ffprobe grim setsid curl python3 magick; do
+    command -v "$program" >/dev/null || fail "missing program: $program"
+done
+[[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} && -n ${WAYLAND_DISPLAY:-} ]] || fail "run inside Hyprland"
+[[ -x $couch ]] || fail "run bin/build first, or set COUCH_BIN to a Couch binary"
+[[ -w /dev/uinput ]] || fail "/dev/uinput is unavailable; install the Couch package's udev rule"
+# Every Couch reads every controller: one already running would follow the
+# demo controller too, on the real screen.
+if pgrep -x couch >/dev/null; then fail "quit Couch first (Quick panel → Power → Quit Couch)"; fi
+couch=$(realpath -- "$couch")
+umask 077
+tmp=$(mktemp -d /tmp/couch-demo.XXXXXXXX)
+created=0
+recorder=
+pad=
+demo=
+previous=
+written=()
+
+lua() { hyprctl eval "$1"; }
+dispatch() { lua "hl.dispatch(hl.dsp.$1)"; }
+monitor_exists() {
+    hyprctl -j monitors all | jq -e --arg output "$output" 'any(.[]; .name == $output)' >/dev/null
+}
+
+stop_recorder() {
+    [[ -n $recorder ]] || return 0
+    kill -INT "$recorder" 2>/dev/null || true
+    local status=0 i
+    for ((i = 0; i < 100; i++)); do
+        kill -0 "$recorder" 2>/dev/null || break
+        sleep .1
+    done
+    if kill -TERM "$recorder" 2>/dev/null; then
+        for ((i = 0; i < 10; i++)); do
+            kill -0 "$recorder" 2>/dev/null || break
+            sleep .1
+        done
+        kill -KILL "$recorder" 2>/dev/null || true
+    fi
+    wait "$recorder" || status=$?
+    recorder=
+    # Some versions exit with the signal status after finalizing the MP4.
+    (( status == 0 || status == 130 ))
+}
+
+stop_demo() {
+    # The launcher records the isolated process group before executing Couch.
+    # QProcess detaches the browser, so the demo launcher tracks it separately.
+    local browser i
+    if [[ -s $tmp/browser.pid ]] && read -r browser < "$tmp/browser.pid" && [[ $browser =~ ^[0-9]+$ ]]; then
+        kill -TERM "$browser" 2>/dev/null || true
+        for ((i = 0; i < 30; i++)); do
+            kill -0 "$browser" 2>/dev/null || break
+            sleep .1
+        done
+        kill -KILL "$browser" 2>/dev/null || true
+    fi
+    if [[ -z $demo && -s $tmp/demo.pid ]]; then read -r demo < "$tmp/demo.pid"; fi
+    if [[ $demo =~ ^[0-9]+$ ]]; then
+        kill -TERM -- "-$demo" 2>/dev/null || true
+        for ((i = 0; i < 30; i++)); do
+            kill -0 -- "-$demo" 2>/dev/null || break
+            sleep .1
+        done
+        kill -KILL -- "-$demo" 2>/dev/null || true
+    fi
+    demo=
+    rm -f -- "$tmp/demo.pid" "$tmp/window.pid" "$tmp/browser.pid" "$tmp/run/couch.sock"
+}
+
+cleanup() {
+    local status=$?
+    trap - EXIT
+    trap '' INT TERM
+    stop_recorder || true
+    stop_demo
+    if [[ -n $pad ]]; then
+        exec 4>&-
+        wait "$pad" 2>/dev/null || true
+    fi
+    if (( created )); then
+        hyprctl output remove "$output" >/dev/null || true
+        if monitor_exists; then printf 'Could not remove %s\n' "$output" >&2; fi
+        dispatch "focus({ workspace = $previous })" >/dev/null ||
+            printf 'Could not restore workspace %s\n' "$previous" >&2
+    fi
+    rm -rf -- "$tmp"
+    exit "$status"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+monitor_exists && fail "$output is already in use"
+if hyprctl -j workspaces | jq -e --arg ws "$workspace" 'any(.[]; .name == $ws)' >/dev/null; then
+    fail "workspace $workspace is already in use"
+fi
+previous=$(hyprctl -j activeworkspace | jq -e '
+    select(.id != 0 and .name != null)
+    | if .id > 0 then (.id | tostring) else "name:" + .name end')
+mkdir -p -- "$media" "$tmp/config/couch" "$tmp/data" "$tmp/cache" "$tmp/run" "$tmp/bin"
+# Use a new session and PID file so cleanup can also stop Firefox and its
+# children without matching the user's browser or Couch by name.
+cat > "$tmp/launch" <<'LAUNCH'
+#!/usr/bin/env bash
+set -euo pipefail
+base=${0%/*}
+printf '%s\n' "$$" > "$base/demo.pid"
+# Firefox profiles and Glassy are resolved from HOME even with XDG overrides.
+export HOME="$base/home" XDG_STATE_HOME="$base/home/.local/state" LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
+export COUCH_RUNTIME_DIR="$base/run"
+export XDG_CONFIG_HOME="$base/config" XDG_DATA_HOME="$base/data" XDG_CACHE_HOME="$base/cache"
+export QT_QPA_PLATFORM=wayland MOZ_ENABLE_WAYLAND=1 MOZ_NO_REMOTE=1
+export XDG_DATA_DIRS="$base/share"
+# A Steam library of made-up games: Couch would otherwise find the
+# recording machine's own in ~/.steam.
+export COUCH_STEAM_ROOT="$base/steam"
+# A pointer large enough to follow in a small GIF, for the mouse take.
+if [[ -f $base/big-cursor ]]; then export XCURSOR_THEME=Adwaita XCURSOR_SIZE=64; fi
+export PATH="$base/bin:$PATH"
+exec "$base/window"
+LAUNCH
+cat > "$tmp/window" <<'WINDOW'
+#!/usr/bin/env bash
+set -euo pipefail
+base=${0%/*}
+printf '%s\n' "$$" > "$base/window.pid"
+IFS= read -r couch < "$base/binary"
+exec "$couch"
+WINDOW
+# The real systemd-run puts the browser in a scope of its own. For
+# these takes keep Firefox in the demo environment and record its exact PID.
+cat > "$tmp/bin/systemd-run" <<'SCOPE'
+#!/usr/bin/env bash
+set -euo pipefail
+while [[ ${1:-} == --?* ]]; do shift; done
+[[ ${1:-} == -- && ${2:-} == firefox ]] || exit 1
+shift
+printf '%s\n' "$$" > "${0%/*}/../browser.pid"
+# A large pointer for the recording, scoped to the disposable browser profile.
+if [[ -f ${0%/*}/../big-cursor && $2 == --profile ]]; then
+    profile=$3
+    mkdir -p "$profile/chrome"
+    echo 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);' >> "$profile/user.js"
+    cat > "$profile/chrome/userContent.css" <<'CSS'
+@-moz-document domain("wikipedia.org") {
+    * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='62' height='76'%3E%3Cpath fill='%23172240' stroke='white' stroke-width='5' d='M5 6L6 62L21 48L34 71L45 65L33 43L54 43Z'/%3E%3C/svg%3E") 5 6, auto !important; }
+}
+CSS
+fi
+exec "$@"
+SCOPE
+# Keep voice commands away from the desktop mixer and device names out of the panel.
+echo 55 > "$tmp/volume"
+cat > "$tmp/bin/omarchy-audio-output-volume" <<'VOLUME'
+#!/usr/bin/env bash
+level=$(cat "$COUCH_RUNTIME_DIR/../volume")
+echo "$((level + $1))" > "$COUCH_RUNTIME_DIR/../volume"
+VOLUME
+cat > "$tmp/bin/wpctl" <<'VOLUME'
+#!/usr/bin/env bash
+printf 'Volume: 0.%02d\n' "$(cat "$COUCH_RUNTIME_DIR/../volume")"
+VOLUME
+cat > "$tmp/bin/pactl" <<'AUDIO'
+#!/usr/bin/env bash
+case "$*" in
+    subscribe) exec sleep infinity ;;
+    get-default-sink) echo tv ;;
+    *"list sinks") echo '[{"name":"tv","description":"TV Speakers"}]' ;;
+    *) echo '[]' ;;
+esac
+AUDIO
+chmod +x "$tmp/bin/"{wpctl,pactl,omarchy-audio-output-volume}
+# The quick panel lists nearby Wi-Fi networks and Bluetooth devices. The
+# README media is public, so the demo sees made-up ones instead of the
+# recording machine's own (network names can tell where someone lives).
+cat > "$tmp/bin/nmcli" <<'NMCLI'
+#!/usr/bin/env bash
+args=" $* "
+case "$args" in
+    *" -f TYPE device status "*) printf 'wifi\nethernet\nloopback\n' ;;
+    *" radio wifi "*) echo enabled ;;
+    *" -f TYPE,UUID,NAME connection show "*) echo '802-11-wireless:0d5e1c2a-0000-4000-8000-000000000001:Home' ;;
+    *" 802-11-wireless.ssid connection show "*) echo 'Living Room' ;;
+    *" device wifi list "*)
+        printf '%s\n' '*:Living Room:84:WPA2:wlan0' ' :Upstairs 5G:61:WPA2:wlan0' \
+            ' :Corner Cafe:38::wlan0' ' :Neighbours:22:WPA3:wlan0' ;;
+esac
+exit 0
+NMCLI
+cat > "$tmp/bin/bluetoothctl" <<'BLUETOOTH'
+#!/usr/bin/env bash
+paired='Device 0A:1B:2C:3D:4E:01 Xbox Wireless Controller
+Device 0A:1B:2C:3D:4E:02 DualSense Wireless Controller
+Device 0A:1B:2C:3D:4E:03 Sofa Headphones
+Device 0A:1B:2C:3D:4E:04 Living Room Keyboard'
+case "$*" in
+    "devices Paired") echo "$paired" ;;
+    "devices Connected") echo 'Device 0A:1B:2C:3D:4E:01 Xbox Wireless Controller' ;;
+    "devices") echo "$paired"; echo 'Device 0A:1B:2C:3D:4E:10 Soundbar' ;;
+    "info "*) echo 'Connected: no' ;;
+esac
+exit 0
+BLUETOOTH
+# Omarchy's weather names the place it is for; the demo has its own.
+cat > "$tmp/bin/omarchy-weather-status" <<'WEATHER'
+#!/usr/bin/env bash
+echo 'Lisbon  ·  Temp 19°C  ·  Wind ↗12km/h'
+WEATHER
+cat > "$tmp/bin/omarchy-weather-icon" <<'WEATHER'
+#!/usr/bin/env bash
+printf '\uf185\n'
+WEATHER
+chmod +x "$tmp/bin/omarchy-weather-status" "$tmp/bin/omarchy-weather-icon"
+# The + screen lists the installed apps. The demo sees the system's data
+# folders as they are, except for a short list of common apps, so the
+# recording machine's own software stays out of the media.
+mkdir -p "$tmp/share/applications"
+for entry in /usr/share/*; do
+    [[ ${entry##*/} == applications ]] || ln -s "$entry" "$tmp/share/"
+done
+for app in chromium firefox steam com.moonlight_stream.Moonlight mpv org.gnome.Nautilus \
+           com.obsproject.Studio org.kde.kdenlive org.inkscape.Inkscape libreoffice-writer \
+           localsend imv kodi spotify; do
+    [[ -f /usr/share/applications/$app.desktop ]] && ln -s "/usr/share/applications/$app.desktop" "$tmp/share/applications/"
+done
+# Couch also checks Flatpak outside XDG_DATA_DIRS. Hide those entries here.
+for entry in /var/lib/flatpak/exports/share/applications/*.desktop; do
+    [[ -f $entry && ! -e $tmp/share/applications/${entry##*/} ]] || continue
+    printf '[Desktop Entry]\nHidden=true\n' > "$tmp/share/applications/${entry##*/}"
+done
+# The seeded web tiles show their real logos, from the collection Couch
+# itself uses when a service is added from the + screen.
+mkdir -p "$tmp/icons"
+for slug in youtube netflix prime-video disney-plus twitch spotify wikipedia; do
+    curl -fsSL --max-time 15 -o "$tmp/icons/$slug.png" \
+        "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/$slug.png" ||
+        printf 'Could not fetch the %s icon; the tile keeps a line icon.\n' "$slug" >&2
+done
+
+# Direct GPU Screen Recorder capture can omit virtual outputs from DRM.
+# In that case, take compositor frames from that same output with grim.
+cat > "$tmp/capture" <<'CAPTURE'
+#!/usr/bin/env bash
+set -euo pipefail
+output=$1
+video=$2
+fifo=$video.pipe
+mkfifo -- "$fifo"
+ffmpeg -nostdin -hide_banner -loglevel error -y -f image2pipe -framerate 30 \
+    -use_wallclock_as_timestamps 1 -vcodec ppm -i "$fifo" -vf fps=30 \
+    -an -c:v libx264 -threads 2 -preset ultrafast -pix_fmt yuv420p "$video" &
+encoder=$!
+exec 3>"$fifo"
+finish() {
+    exec 3>&-
+    wait "$encoder"
+    rm -f -- "$fifo"
+}
+trap finish EXIT
+trap 'exit 0' INT TERM
+while true; do
+    grim -c -o "$output" -t ppm - >&3
+    sleep .02
+done
+CAPTURE
+chmod +x "$tmp/launch" "$tmp/window" "$tmp/bin/systemd-run" "$tmp/capture" "$tmp/bin/nmcli" "$tmp/bin/bluetoothctl"
+printf '%s\n' "$couch" > "$tmp/binary"
+
+# Made-up Steam games with Omarchy artwork, so the Games row has something to
+# show without the recording machine's own library. Couch only lists games
+# when a steam command exists, so the demo gets a stand-in.
+make_steam_library() {
+    local apps="$tmp/steam/steamapps" cache="$tmp/steam/appcache/librarycache"
+    local games=("Orbit Run:#1d3b6e:#58a6ff" "Tiny Kingdoms:#3b5d1d:#a6e36b" "Night Drive:#4a1d5e:#ff6bd5"
+                 "Deep Harbor:#0f4a4a:#5fe3d0" "Paper Skies:#6e4a1d:#ffd36b")
+    local id=4100 entry name dark light
+    local art=(0 3 2 4 1)
+    local covers=(/usr/share/omarchy/themes/tokyo-night/backgrounds/[0-4]-*)
+    mkdir -p "$apps" "$cache"
+    for entry in "${games[@]}"; do
+        IFS=: read -r name dark light <<< "$entry"
+        id=$((id + 1))
+        printf '"AppState"\n{\n\t"appid"\t\t"%s"\n\t"name"\t\t"%s"\n\t"StateFlags"\t\t"4"\n\t"LastPlayed"\t\t"%s"\n}\n' \
+            "$id" "$name" "$((1700000000 - id))" > "$apps/appmanifest_$id.acf"
+        mkdir -p "$cache/$id"
+        magick "${covers[${art[id-4101]}]}" -resize '600x900^' -gravity center -extent 600x900 \
+            \( -size 600x900 "gradient:transparent-$dark" \) -compose over -composite \
+            -gravity south -fill white -font Adwaita-Sans-Black \
+            -pointsize 54 -annotate +0+90 "${name^^}" "$cache/$id/library_600x900.jpg" 2>/dev/null ||
+            magick -size 600x900 "gradient:$light-$dark" "$cache/$id/library_600x900.jpg"
+    done
+    printf '#!/bin/sh\nexit 0\n' > "$tmp/bin/steam"
+    chmod +x "$tmp/bin/steam"
+}
+make_steam_library
+
+cat > "$tmp/seed.json" <<'JSON'
+{
+  "tvWorkspace": "name:couch-demo",
+  "desktopWorkspace": "name:couch-demo",
+  "webEngine": "firefox",
+  "screensaverMinutes": 0,
+  "sleepMinutes": 0,
+  "pauseOnLeave": false,
+  "tourDone": true,
+  "setupAsked": true,
+  "showWallpaper": true,
+  "wallpaperBlur": "medium",
+  "rows": [{"id":"running"},{"id":"watching"},{"id":"drives"},{"id":"apps"},{"id":"games"},{"id":"r-family","title":"Family"}],
+  "tiles": [
+    {"name":"YouTube","url":"https://www.youtube.com","icon":"@youtube","color":"#3d0d0a"},
+    {"name":"Netflix","url":"https://www.netflix.com","icon":"@netflix","color":"#3a0508"},
+    {"name":"Prime Video","url":"https://www.primevideo.com","icon":"@prime-video","color":"#082a44"},
+    {"name":"Disney+","url":"https://www.disneyplus.com","icon":"@disney-plus","color":"#0a1838"},
+    {"name":"Twitch","url":"https://www.twitch.tv","icon":"@twitch","color":"#24133f"},
+    {"name":"Spotify","url":"https://open.spotify.com","icon":"@spotify","color":"#0b3019"},
+    {"name":"Wikipedia","url":"https://www.wikipedia.org","icon":"@wikipedia","color":"#2a2a30"},
+    {"name":"Moonlight","command":"moonlight","icon":"stream","color":"#3b4cc0","row":"games"},
+    {"name":"Browser","action":"browser","icon":"globe","color":"#14324a"},
+    {"name":"Files","action":"files","icon":"folder","color":"#3a2f14"}
+  ]
+}
+JSON
+# Point each "@slug" at its downloaded logo, or the globe if it is missing.
+jq --arg dir "$tmp/icons" '.tiles |= map(if (.icon // "") | startswith("@")
+        then .icon = ($dir + "/" + .icon[1:] + ".png") else . end)' "$tmp/seed.json" > "$tmp/seed.next"
+mv -f -- "$tmp/seed.next" "$tmp/seed.json"
+for slug in youtube netflix prime-video disney-plus twitch spotify wikipedia; do
+    [[ -s $tmp/icons/$slug.png ]] || sed -i "s|\"$tmp/icons/$slug.png\"|\"globe\"|" "$tmp/seed.json"
+done
+
+cp "$tmp/seed.json" "$tmp/all.json"
+
+# Reserve the output name before changing any settings. Verify the mode because
+# some Hyprland versions return success even when a monitor rule had no effect.
+created=1
+hyprctl output create headless "$output" >/dev/null
+mode_ok() {
+    hyprctl -j monitors | jq -e --arg out "$output" '
+        any(.[]; .name == $out and .width == 1920 and .height == 1080
+            and .scale == 1 and .refreshRate >= 59.9 and .refreshRate <= 60.1)' >/dev/null
+}
+lua 'hl.monitor({output="COUCH-DEMO", mode="1920x1080@60", position="auto", scale=1})' >/dev/null || true
+sleep .5
+if ! mode_ok; then
+    hyprctl keyword monitor "$output,1920x1080@60,auto,1" >/dev/null || true
+    sleep .5
+fi
+mode_ok || fail "could not configure $output at 1920x1080@60 and scale 1"
+
+mkfifo "$tmp/pad"
+"$root/tools/demo-pad" < "$tmp/pad" 2>"$tmp/pad.log" &
+pad=$!
+exec 4>"$tmp/pad"
+# udev needs a moment to label the new controller before Couch can read it.
+sleep 1.5
+kill -0 "$pad" 2>/dev/null || { cat "$tmp/pad.log" >&2; fail "could not create the demo controller"; }
+
+move_pointer() {
+    local point
+    point=$(hyprctl -j monitors | jq -er --arg out "$output" --argjson x "$1" --argjson y "$2" '
+        .[] | select(.name == $out) | "x=\(.x + $x), y=\(.y + $y)"')
+    dispatch "cursor.move({$point})" >/dev/null
+}
+focus_demo_workspace() {
+    dispatch "focus({ monitor = \"$output\" })" >/dev/null
+    dispatch "focus({ workspace = \"name:$workspace\" })" >/dev/null
+    dispatch "workspace.move({ workspace = \"name:$workspace\", monitor = \"$output\" })" >/dev/null
+}
+in_workspace() {
+    hyprctl -j activeworkspace | jq -e --arg ws "$workspace" --arg mon "$output" \
+        '.name == $ws and .monitor == $mon' >/dev/null
+}
+has_app() {
+    local browser
+    [[ -s $tmp/browser.pid ]] && read -r browser < "$tmp/browser.pid" || return 1
+    hyprctl -j activewindow | jq -e --arg ws "$workspace" --argjson pid "$browser" '
+        .workspace.name == $ws and .pid == $pid and
+        ((.class // "") | ascii_downcase | contains("firefox"))' >/dev/null
+}
+on_home() {
+    local window
+    [[ -s $tmp/window.pid ]] && read -r window < "$tmp/window.pid" || return 1
+    hyprctl -j activewindow | jq -e --argjson pid "$window" --arg ws "$workspace" \
+        '.pid == $pid and .workspace.name == $ws' >/dev/null
+}
+has_layer() {
+    hyprctl -j layers | jq -e --arg out "$output" --arg layer "$1" '
+        any((.[$out].levels // {})[][]; .namespace == $layer)' >/dev/null
+}
+wait_for() {
+    local attempts=$1
+    shift
+    local i
+    for ((i = 0; i < attempts; i++)); do
+        if "$@"; then return 0; fi
+        sleep .2
+    done
+    return 1
+}
+ready() {
+    [[ -s $tmp/demo.pid && -S $tmp/run/couch.sock ]] || return 1
+    read -r demo < "$tmp/demo.pid"
+    in_workspace && on_home
+}
+
+start_demo() {
+    cp -- "$tmp/seed.json" "$tmp/config/couch/tiles.json"
+    # The wallpaper is on by default; its own scene starts with it off to
+    # show the switch.
+    if [[ $scene == wallpaper ]]; then
+        jq '.showWallpaper = false' "$tmp/seed.json" > "$tmp/config/couch/tiles.json"
+    fi
+    # The tour shows by itself on a first run.
+    if [[ $scene == tour ]]; then
+        jq '.tourDone = false' "$tmp/seed.json" > "$tmp/config/couch/tiles.json"
+    fi
+    if [[ $scene == files ]]; then prepare_files; fi
+    rm -f -- "$tmp/big-cursor"
+    # Mouse mode needs a long page to scroll.
+    if [[ $scene == mouse || $scene == control ]]; then
+        touch "$tmp/big-cursor"
+        jq '(.tiles[] | select(.name == "Wikipedia") | .url) = "https://en.wikipedia.org/wiki/Television"' \
+            "$tmp/seed.json" > "$tmp/config/couch/tiles.json"
+    fi
+    focus_demo_workspace
+    move_pointer 1900 1050
+    wait_for 15 in_workspace || fail "could not focus the demo workspace on $output"
+    # This per-launch rule wins over a personal Couch workspace rule before
+    # Couch has mapped and had a chance to move itself to its own workspace.
+    dispatch "exec_cmd(\"exec setsid '$tmp/launch' >'$tmp/couch.log' 2>&1\", { workspace = \"name:$workspace silent\", fullscreen = true })" >/dev/null
+    if ! wait_for 75 ready; then
+        cat "$tmp/couch.log" >&2 || true
+        fail "Couch did not open on $output"
+    fi
+    sleep 1
+}
+
+send() {
+    in_workspace || fail "demo workspace lost focus"
+    [[ -S $tmp/run/couch.sock ]] && kill -0 "$demo" 2>/dev/null || fail "the demo Couch stopped"
+    COUCH_RUNTIME_DIR="$tmp/run" "$couch" "$@" || fail "could not send the demo Couch request"
+}
+type_keys() {
+    in_workspace || fail "demo workspace lost focus"
+    if ! on_home && ! has_app; then fail "a window outside the demo got keyboard focus"; fi
+    wtype "$@" || fail "wtype failed to send input"
+}
+
+# The pace: a beat between presses, and longer looks where there is
+# something to read. COUCH_DEMO_STEP changes the beat.
+beat=${COUCH_DEMO_STEP:-0.8}
+look() { sleep "${1:-2}"; }
+pad_send() {
+    in_workspace || fail "demo workspace lost focus"
+    kill -0 "$pad" 2>/dev/null || fail "the demo controller stopped"
+    printf '%s\n' "$*" >&4
+}
+press() { pad_send tap "$1"; sleep "${2:-$beat}"; }
+press_n() {
+    local i
+    for ((i = 0; i < $2; i++)); do press "$1" "${3:-$beat}"; done
+}
+# The return combo, held as a person holds it: the quick panel on Home,
+# the panel over an app.
+combo() {
+    pad_send down SELECT; pad_send down START
+    sleep 1.4
+    pad_send up START; pad_send up SELECT
+    sleep "$beat"
+}
+# A stick pushed for a while, then let go.
+push() { pad_send axis "$1" "$2"; sleep "$3"; pad_send axis "$1" 0; }
+
+# Decline Twitch's cookie banner before the take. Only click if the purple
+# strip is present in the isolated Firefox window at this resolution.
+prepare_twitch() {
+    open_twitch || fail "could not prepare Twitch"
+    look 5
+    has_app || fail "Twitch lost focus"
+    local banner
+    banner=$(grim -o "$output" -t ppm - | magick ppm:- -crop 160x90+0+0 +repage -scale 1x1 \
+        -format '%[fx:b>0.38 && b>1.6*r && r>2*g]' info:)
+    if [[ $banner == 1 ]]; then
+        press SELECT
+        wait_for 15 has_layer couch-mouse || fail "could not use the demo pointer"
+        move_pointer 1564 132
+        look .4
+        has_app || fail "Twitch lost focus"
+        press A
+        press SELECT
+        move_pointer 1900 1050
+    fi
+    if [[ $scene != home ]]; then
+        # A normal exit saves the choice in the temporary Firefox profile.
+        has_app || fail "Twitch lost focus"
+        type_keys -M ctrl -k w -m ctrl
+        wait_for 50 on_home || fail "Firefox did not close"
+        look 1
+        press_n LEFT 4 .3
+    fi
+}
+# Wikipedia stays for the pointer and keyboard takes: a long page to scroll,
+# and a search field. Both count from the first tile of the Apps row.
+open_tile() {
+    press_n RIGHT "$1" "${2:-0.35}"
+    pad_send tap A
+    wait_for 50 has_app || { skip "Firefox did not open on the demo output"; return 1; }
+}
+open_twitch() { open_tile 4 "$@"; }
+open_wikipedia() { open_tile 6 "$@"; }
+open_app_panel() {
+    has_app || fail "the app is no longer focused"
+    combo
+    wait_for 15 has_layer couch-panel || fail "the panel over the app did not open"
+}
+
+# Twitch was opened before the take, so the home starts with it under In
+# progress, its picture live; then down through the apps and the games.
+record_home() {
+    look 1
+    press UP 1.8
+    press DOWN; look .3
+    press_n RIGHT 3 .5; look .6
+    # The Steam games, as upright covers.
+    press DOWN; look 1.2
+    press_n RIGHT 3 .5; look 1
+    press_n UP 2 .6; look 1.5
+}
+record_launch() {
+    look 1
+    open_twitch 0.5 || return 1
+    browser_ready=$EPOCHREALTIME
+    look 5
+    open_app_panel; look .6
+    # Home, from the panel; the app waits under In progress.
+    press DOWN
+    leaving=$EPOCHREALTIME
+    press A
+    wait_for 20 on_home || fail "could not return to Couch"
+    press UP 2
+}
+record_panel() {
+    look 1.5
+    open_app_panel; look 1.5
+    press_n DOWN 5; look 1
+    press_n UP 5; look .8
+    press A; look 2
+}
+record_keyboard() {
+    look 1.5
+    press L3
+    if ! wait_for 15 has_layer couch-keyboard; then skip "the on-screen keyboard did not open"; return 1; fi
+    look 1.5
+    # "tv": t on the first letter row, v two rows down and one to the left.
+    press DOWN .55; press_n RIGHT 4 .55; press A 1
+    press DOWN .55; press DOWN .55; press LEFT .55; press A 1.2
+    # Start is Enter: the search runs.
+    press START; look 3.5
+}
+record_mouse() {
+    look 1.5
+    # The pointer starts in the middle of the demo screen, drawn large
+    # enough to follow in a small GIF (put back when the take ends).
+    move_pointer 960 540
+    # A short press of Select turns mouse mode on.
+    press SELECT
+    if ! wait_for 15 has_layer couch-mouse; then skip "Couch could not enable its uinput pointer"; return 1; fi
+    look 1.2
+    push LX 0.5 1.2; look .4
+    push LY 0.4 1; look .4
+    push LX -0.5 1.4; look .8
+    # The right stick scrolls.
+    push RY 0.8 2.5; look 1.2
+    push RY -0.8 1.5; look .8
+    press SELECT; look 1.5
+}
+record_quick() {
+    look 1.2
+    combo; look 1.5
+    press_n DOWN 3; press A; look 2.5
+    press B; look .8
+    press DOWN; press A; look 2.5
+    press B; look .8
+    press B; look 1.2
+}
+record_add() {
+    look 1
+    # X on the Apps row opens the Add page; RB passes Install, then reaches
+    # the Web tab.
+    press X 1.3
+    press RB .45
+    press RB 1
+    # Two past RaiPlay is DAZN, known in most countries.
+    press_n RIGHT 3 .55; look .5
+    press A; look 2.2
+    jq -e 'any(.tiles[]; .name == "DAZN")' "$tmp/config/couch/tiles.json" >/dev/null ||
+        { skip "DAZN was not added"; return 1; }
+}
+record_rows() {
+    look 1
+    # Y on YouTube: Move to row…, then Family, two rows below Apps.
+    press Y; look 1
+    press DOWN; press A; look 1.2
+    press DOWN; press DOWN; look .6
+    press A; look 2
+    # Then move the Family row up, from Manage rows (the last entry but
+    # one of a web tile's menu): Rename, Icon, then Move up.
+    press Y; look .8
+    press_n DOWN 4; press A; look 1.2
+    press A; look 1
+    press DOWN; press DOWN; press A; look 1.5
+    press B; look 2
+}
+record_files() {
+    look 1
+    # Files is the section after Games; Pictures is its fourth place.
+    press RB; press RB; look 1
+    press_n RIGHT 3 .45; press A; look 2
+    press DOWN; press A; look 2
+    press RIGHT 1.8; press RIGHT 1.8
+    press B; look 1
+    press B; press B; look 1.2
+}
+record_screenfit() {
+    look 1
+    combo; look .8
+    # Up from the first row wraps to Power; one more is Settings.
+    press UP; press UP; press A; look 1
+    # Voice, Web apps, Pause, Continue watching, Tour, then Size and edges.
+    press_n DOWN 5 .5; look .6
+    press A; look 2
+    press RIGHT 1.2; press RIGHT 1.5
+    press DOWN 1; press_n RIGHT 3 .9; look 1.5
+    # X puts both back to their defaults.
+    press X; look 1.5
+    press A; look 1.5
+}
+record_tour() {
+    # The controller's version of each step, with time to read it.
+    look 3
+    local button
+    for button in A DOWN B combo L3 A; do
+        if [[ $button == combo ]]; then combo; else press "$button"; fi
+        look 2.6
+    done
+    press A; look 1.5
+}
+# Switch the demo's theme and wallpaper together, the way omarchy theme set
+# does, without touching the user's.
+switch_theme() {
+    local theme=$1 background
+    background=$(find "$theme/backgrounds" -maxdepth 1 -type f 2>/dev/null | sort | head -n 1)
+    ln -s "$theme" "$tmp/current/theme.next" || fail "could not stage the demo theme"
+    mv -Tf "$tmp/current/theme.next" "$tmp/current/theme" || fail "could not switch the demo theme"
+    if [[ -n $background ]]; then
+        ln -s "$background" "$tmp/current/background.next" || fail "could not stage the demo wallpaper"
+        mv -Tf "$tmp/current/background.next" "$tmp/current/background" || fail "could not switch the demo wallpaper"
+    fi
+}
+record_theme() {
+    look 1.5
+    switch_theme "$theme_next"; look 3
+    press RIGHT; press RIGHT; look 1
+    switch_theme "$theme_last"; look 3
+}
+record_wallpaper() {
+    look 1
+    combo; look .8
+    press UP; press UP; press A; look 1
+    # Voice, Web apps, Pause, Continue watching, Tour, Size and edges, then the wallpaper.
+    press_n DOWN 6 .5; look .6
+    press A
+    if ! jq -e '.showWallpaper' "$tmp/config/couch/tiles.json" >/dev/null; then
+        skip "Show system wallpaper is unavailable (check Glassy and the current background)"
+        return 1
+    fi
+    look 2.5
+    press DOWN; press RIGHT; look 2; press RIGHT; look 2
+    press B; press B; look 2.5
+}
+# The controller in a website: the pointer moves and the page scrolls, then
+# the on-screen keyboard types a search into it.
+record_control() {
+    look .6
+    move_pointer 960 540
+    press SELECT
+    if ! wait_for 15 has_layer couch-mouse; then skip "Couch could not enable its uinput pointer"; return 1; fi
+    look 1
+    push LX 0.55 1.2; look .3
+    push LY -0.4 .4; look .3
+    push RY 0.65 .75; look .6
+    push RY -0.7 1; look .5
+    press SELECT; look .5
+    # Firefox uses Alt+Shift for Wikipedia's search access key.
+    type_keys -M alt -M shift -k f -m shift -m alt
+    look .6
+    press L3
+    if ! wait_for 15 has_layer couch-keyboard; then skip "the on-screen keyboard did not open"; return 1; fi
+    look .6
+    # "tv": t on the first letter row, v two rows down and one to the left.
+    press DOWN .4; press_n RIGHT 4 .4; press A 1
+    press DOWN .4; press DOWN .4; press LEFT .4; press A 1.2
+    look .8
+}
+record_voice() {
+    look 1
+    send do "volume down" || return 1
+    look 2.5
+    send do "open Twitch" || return 1
+    wait_for 50 has_app || { skip "the voice command did not open Firefox"; return 1; }
+    browser_ready=$EPOCHREALTIME
+    look 5
+    leaving=$EPOCHREALTIME
+    send do "go home" || return 1
+    wait_for 20 on_home || fail "could not return to Couch"
+    look 2.5
+}
+
+# The file browser shows the user's own folders, so its scene points them
+# at a few sample pictures instead, through the demo's own user-dirs.dirs.
+prepare_files() {
+    local places="$tmp/places" i
+    mkdir -p "$places/Videos" "$places/Music" "$places/Pictures" "$places/Downloads"
+    local names=(Beach Mountains Lake Forest City Sunset)
+    local colors=("0x1d3557:0x48cae4" "0x2d6a4f:0xd8f3dc" "0x03045e:0x90e0ef"
+                  "0x1b4332:0x95d5b2" "0x22223b:0xc9ada7" "0x9d0208:0xffba08")
+    for ((i = 0; i < ${#names[@]}; i++)); do
+        ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi \
+            -i "gradients=s=1600x900:c0=${colors[i]%%:*}:c1=${colors[i]##*:}:seed=$i" \
+            -frames:v 1 "$places/Pictures/${names[i]}.jpg" || fail "could not make the sample pictures"
+    done
+    cat > "$tmp/config/user-dirs.dirs" <<DIRS
+XDG_VIDEOS_DIR="$places/Videos"
+XDG_MUSIC_DIR="$places/Music"
+XDG_PICTURES_DIR="$places/Pictures"
+XDG_DOWNLOAD_DIR="$places/Downloads"
+DIRS
+}
+
+# Only shipped artwork belongs in public recordings.
+shipped=/usr/share/omarchy/themes
+theme_next="$shipped/catppuccin-latte"
+theme_last="$shipped/everforest"
+mkdir -p "$tmp/home/.local/state/omarchy" "$tmp/current"
+ln -s "$tmp/current" "$tmp/home/.local/state/omarchy/current"
+
+convert() {
+    local video="$tmp/$scene.mp4" gif="$tmp/$scene.gif" length=$1 fps colors size=0 limit=5000000
+    # Fewer colors first, then fewer frames, until the GIF is small enough
+    # for the README; the pace of the take stays the same either way.
+    # Hyprland briefly exposes the desktop between fullscreen windows. Cut
+    # both transitions and the page load, relative to the end of the video
+    # so recorder startup time doesn't affect the cuts.
+    local edit=
+    if [[ $scene == launch || $scene == voice ]]; then
+        local app="($length-($stopped-$browser_ready))" back="($length-($stopped-$leaving))"
+        edit="select='not(between(t,$app-0.45,$app+3.1)+between(t,$back-0.12,$back+0.65))',setpts=N/(30*TB),"
+        # Leave time to read the spoken command on the launch screen.
+        if [[ $scene == voice ]]; then
+            edit="select='not(between(t,$app-0.35,$app+3.1)+between(t,$back-0.12,$back+0.65))',setpts='N/(30*TB)+gte(T,$app)*1.1/TB',"
+        fi
+    fi
+    local rates="15 12 10 8 6"
+    [[ $scene != control ]] || rates="10 8 6"
+    for fps in $rates; do
+        local filter="trim=start=0.35:end=$length,${edit}setpts=PTS-STARTPTS,fps=$fps,scale=960:-2:flags=lanczos"
+        for colors in 128 64; do
+            ffmpeg -nostdin -hide_banner -loglevel error -y -i "$video" -an \
+                -vf "$filter,palettegen=stats_mode=diff:max_colors=$colors" -frames:v 1 -update 1 "$tmp/palette.png"
+            ffmpeg -nostdin -hide_banner -loglevel error -y -i "$video" -i "$tmp/palette.png" -an \
+                -lavfi "$filter[v];[v][1:v]paletteuse=dither=bayer:bayer_scale=4" -loop 0 "$gif"
+            size=$(stat -c %s "$gif")
+            (( size < limit )) && break 2
+        done
+    done
+    (( size < limit )) || fail "$scene exceeds the 5 MB target"
+    chmod 644 "$gif"
+    mv -f -- "$gif" "$media/${gifs[$scene]}"
+    written+=("$media/${gifs[$scene]}")
+}
+
+for scene in "${requested[@]}"; do
+    case "$scene" in
+        home|launch|panel|keyboard|mouse|control|voice)
+            command -v firefox >/dev/null || { skip "Firefox is missing"; continue; } ;;
+    esac
+    switch_theme "$shipped/tokyo-night"
+    cp "$tmp/all.json" "$tmp/seed.json"
+    if [[ $scene != control && $scene != keyboard && $scene != mouse ]]; then
+        jq 'del(.tiles[] | select(.name == "Wikipedia"))' "$tmp/seed.json" > "$tmp/seed.next"
+        mv "$tmp/seed.next" "$tmp/seed.json"
+    fi
+    printf 'Recording %s\n' "$scene"
+    start_demo
+    case "$scene" in
+        panel|keyboard|mouse|control)
+            # Open the app before the take, so the GIF is about the overlay;
+            # long enough for the page to draw.
+            if [[ $scene == panel ]]; then opened=open_twitch; else opened=open_wikipedia; fi
+            if ! "$opened"; then stop_demo; continue; fi
+            sleep 5 ;;
+        launch|voice) prepare_twitch ;;
+        home)
+            # Twitch under In progress, then back home for the take.
+            prepare_twitch
+            look 2
+            open_app_panel; press DOWN; press A; sleep 2
+            wait_for 20 on_home || fail "could not return to Couch"
+            move_pointer 1900 1050
+            press_n LEFT 4 .3; look .8
+            grim -o "$output" "$tmp/screenshot.png"
+            chmod 644 "$tmp/screenshot.png"
+            mv -f -- "$tmp/screenshot.png" "$root/docs/screenshot.png"
+            written+=("$root/docs/screenshot.png") ;;
+    esac
+    rm -f -- "$tmp/$scene.mp4"
+    env --default-signal=INT gpu-screen-recorder -w "$output" -f 30 -o "$tmp/$scene.mp4" >"$tmp/recorder.log" 2>&1 &
+    recorder=$!
+    sleep 1
+    if ! kill -0 "$recorder" 2>/dev/null; then
+        cat "$tmp/recorder.log" >&2
+        stop_recorder || true
+        printf 'Using grim and FFmpeg because GPU Screen Recorder could not capture %s.\n' "$output"
+        env --default-signal=INT "$tmp/capture" "$output" "$tmp/$scene.mp4" >"$tmp/recorder.log" 2>&1 &
+        recorder=$!
+        sleep 1
+        if ! kill -0 "$recorder" 2>/dev/null; then
+            cat "$tmp/recorder.log" >&2
+            fail "could not capture $output"
+        fi
+    fi
+    if "record_$scene"; then
+        sleep .45
+        stopped=$EPOCHREALTIME
+        stop_recorder || { cat "$tmp/recorder.log" >&2; fail "recorder failed"; }
+        length=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$tmp/$scene.mp4")
+        convert "$length"
+    else
+        stop_recorder || true
+    fi
+    stop_demo
+done
+
+if (( ${#written[@]} )); then
+    printf '\nMedia written\n'
+    du -h -- "${written[@]}"
+else
+    fail "no media was recorded"
+fi

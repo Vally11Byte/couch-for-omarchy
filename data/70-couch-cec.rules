@@ -1,0 +1,5 @@
+# Pulse-Eight USB-CEC adapters, for Couch's optional TV control through libcec.
+# The seat's user may open the adapter's serial port without joining uucp...
+SUBSYSTEM=="tty", ATTRS{idVendor}=="2548", ATTRS{idProduct}=="1001|1002", TAG+="uaccess"
+# ...and the adapter may wake the computer from sleep when the TV turns on.
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="2548", ATTR{idProduct}=="1001|1002", TEST=="power/wakeup", ATTR{power/wakeup}="enabled"

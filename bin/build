@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+
+ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+mkdir -p "$ROOT/build"
+cd "$ROOT/build"
+
+# Where Couch is built from, at which commit, and which release that is
+# (only a clean checkout of a release tag is one), for its own updates and
+# About. Rewritten only when it changes, so make rebuilds just what uses it.
+commit=$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || true)
+release=""
+if git -C "$ROOT" diff --quiet HEAD 2>/dev/null; then
+    release=$(git -C "$ROOT" tag --points-at HEAD -l 'v*' --sort=-v:refname 2>/dev/null \
+        | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1 || true)
+fi
+version="#define COUCH_SOURCE \"$ROOT\"
+#define COUCH_COMMIT \"$commit\"
+#define COUCH_VERSION \"${release#v}\""
+if [ "$(cat couch_version.h 2>/dev/null)" != "$version" ]; then
+    printf '%s\n' "$version" > couch_version.h
+fi
+
+# A checkout built before Couch moved to CMake has qmake's Makefile here;
+# CMake writes its own over it.
+cmake -S "$ROOT" -B . -DCMAKE_BUILD_TYPE=Release >/dev/null
+cmake --build . --target couch -j"$(nproc)"
+
+echo "Built $ROOT/build/couch"

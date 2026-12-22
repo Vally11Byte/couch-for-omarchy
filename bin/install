@@ -1,0 +1,74 @@
+#!/bin/sh
+# Builds Couch and installs it for this user: the command in ~/.local/bin,
+# its launcher and icon. Only missing packages and the udev rules need a
+# password, so updates usually run without one. With --update (how Couch
+# updates itself) anything that needs one exits 3 instead, and Couch opens
+# a terminal to run this again.
+set -eu
+
+ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+UPDATE=0
+[ "${1:-}" = "--update" ] && UPDATE=1
+
+# The checkout the README clones gets the latest release, not whatever is
+# on main between releases. Git replaces the files rather than rewriting
+# them, so this shell keeps reading its own copy until it hands over.
+if [ "$UPDATE" = 0 ] && [ -z "${COUCH_RELEASE:-}" ] \
+    && [ "$ROOT" = "${XDG_DATA_HOME:-$HOME/.local/share}/couch-for-omarchy" ] \
+    && git -C "$ROOT" diff --quiet HEAD 2>/dev/null; then
+    git -C "$ROOT" fetch --tags --force --quiet || true
+    release=$(git -C "$ROOT" tag -l 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1 || true)
+    if [ -n "$release" ]; then
+        git -C "$ROOT" -c advice.detachedHead=false checkout --quiet "$release"
+        echo "Installing Couch ${release#v}"
+        COUCH_RELEASE=$release exec "$ROOT/bin/install" "$@"
+    fi
+fi
+
+needs_password() {
+    if [ "$UPDATE" = 1 ]; then
+        echo "This update needs your password: run $ROOT/bin/install" >&2
+        exit 3
+    fi
+}
+
+missing=$(pacman -T qt6-base qt6-declarative qt6-wayland qt6-svg qt6-imageformats layer-shell-qt gcc make cmake || true)
+if [ -n "$missing" ]; then
+    needs_password
+    # shellcheck disable=SC2086
+    sudo pacman -S --needed --noconfirm $missing
+fi
+
+"$ROOT/bin/build"
+
+# /dev/uinput for mouse mode, and a Pulse-Eight HDMI-CEC adapter.
+reload=0
+for rule in 70-couch-uinput.rules 70-couch-cec.rules; do
+    if ! cmp -s "$ROOT/data/$rule" "/etc/udev/rules.d/$rule"; then
+        needs_password
+        sudo install -Dm644 "$ROOT/data/$rule" "/etc/udev/rules.d/$rule"
+        reload=1
+    fi
+done
+if [ "$reload" = 1 ]; then
+    sudo udevadm control --reload
+    sudo udevadm trigger
+fi
+
+# The system package Couch used to be installed as.
+for package in couch-for-omarchy omarchy-couch; do
+    if pacman -Q "$package" >/dev/null 2>&1; then
+        needs_password
+        sudo pacman -R --noconfirm "$package"
+    fi
+done
+
+bin="$HOME/.local/bin"
+mkdir -p "$bin" "$HOME/.local/share/applications"
+# Replaced in one step, so a running Couch keeps its own copy.
+install -m755 "$ROOT/build/couch" "$bin/couch.new"
+mv -f "$bin/couch.new" "$bin/couch"
+install -Dm644 "$ROOT/data/couch.svg" "$HOME/.local/share/icons/hicolor/scalable/apps/couch.svg"
+sed "s|^Exec=couch|Exec=$bin/couch|" "$ROOT/data/couch.desktop" > "$HOME/.local/share/applications/couch.desktop"
+
+echo "Installed $bin/couch"

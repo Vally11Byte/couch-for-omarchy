@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Keeps the language catalogs in step with the code.
+
+src/i18n/en.json becomes the list of every string the code translates
+(qsTr, tr, QT_TR_NOOP, and translate or QT_TRANSLATE_NOOP with a context),
+each standing for itself, and a plural keeps the forms already written for
+it. Every other catalog loses the strings the code no longer has; what is
+still missing in one is listed, to be translated. The test catalogsMatchTheSources
+reads the code the same way and fails when this needs running.
+"""
+import glob
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+I18N = os.path.join(ROOT, "src", "i18n")
+STRING = r'"((?:[^"\\]|\\.)*)"'
+PATTERN = re.compile(r'\b(?:qsTr|tr|QT_TR_NOOP)\(\s*' + STRING
+                     + r'|\b(?:QT_TRANSLATE_NOOP|translate|qsTranslate)\(\s*"[^"]*"\s*,\s*' + STRING)
+
+
+def strings():
+    found = set()
+    for pattern in ("**/*.qml", "**/*.cpp", "**/*.h"):
+        for path in glob.glob(os.path.join(ROOT, "src", pattern), recursive=True):
+            with open(path, encoding="utf-8") as file:
+                # Comments may show how a call looks without making one.
+                text = "\n".join(line for line in file.read().split("\n")
+                                 if not line.lstrip().startswith(("//", "*", "/*")))
+            for match in PATTERN.finditer(text):
+                found.add(json.loads('"' + (match.group(1) if match.group(1) is not None else match.group(2)) + '"'))
+    return found
+
+
+def write(path, catalog):
+    with open(path, "w", encoding="utf-8") as file:
+        json.dump(catalog, file, ensure_ascii=False, indent=2)
+        file.write("\n")
+
+
+def main():
+    found = strings()
+    english_path = os.path.join(I18N, "en.json")
+    with open(english_path, encoding="utf-8") as file:
+        english = json.load(file)
+    write(english_path, {key: english.get(key, key) for key in sorted(found)})
+    missing = {}
+    for path in sorted(glob.glob(os.path.join(I18N, "*.json"))):
+        code = os.path.basename(path)[:-5]
+        if code == "en":
+            continue
+        with open(path, encoding="utf-8") as file:
+            catalog = json.load(file)
+        kept = {key: value for key, value in catalog.items() if key in found}
+        if kept != catalog:
+            write(path, kept)
+        if len(kept) < len(found):
+            missing[code] = len(found) - len(kept)
+    for code, count in missing.items():
+        print(f"{code}: {count} strings to translate")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

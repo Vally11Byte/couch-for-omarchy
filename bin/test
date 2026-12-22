@@ -1,0 +1,8 @@
+#!/bin/sh
+# Arguments go to ctest, so `bin/test -V` shows every test function as it runs.
+set -eu
+
+ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+"$ROOT/bin/build" >/dev/null
+cmake --build "$ROOT/build" -j"$(nproc)" >/dev/null
+ctest --test-dir "$ROOT/build" --output-on-failure --no-tests=error "$@"

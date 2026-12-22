@@ -1,0 +1,23 @@
+#pragma once
+
+#include "http.h"
+#include "provider.h"
+
+class Jellyfin : public WatchProvider {
+    Q_OBJECT
+public:
+    using WatchProvider::WatchProvider;
+    QString id() const override { return "jellyfin"; }
+    QString name() const override { return tr("Jellyfin"); }
+    void configure(const QJsonObject &config) override;
+    bool configured() const override;
+    void refresh(Completion done) override;
+    void play(const WatchItem &item) override;
+    std::function<QStringList()> mpvInput;
+    void signIn(const QString &server, const QString &user, const QString &password,
+                std::function<void(QJsonObject, QString)> done);
+
+private:
+    QJsonObject m_config;
+    QNetworkAccessManager m_network;
+};
