@@ -119,7 +119,7 @@ QVariantList Drives::scan(const QString &directory, bool requireMount) {
         list << QVariantMap{{"name", entry.fileName()},
                             {"path", path},
                             {"device", QString::fromUtf8(storage.device())}, {"mounted", true},
-                            {"size", sizeLabel(storage.bytesTotal())}};
+                            {"size", storage.rootPath() == path ? sizeLabel(storage.bytesTotal()) : QString()}};
     }
     return list;
 }
@@ -169,7 +169,7 @@ void Drives::refresh() {
 }
 
 void Drives::publish(const QVariantList &discovered) {
-    QVariantList list = scan(m_directory);
+    QVariantList list = scan(m_directory, m_systemDrives);
     QSet<QString> mountedDevices;
     for (const auto &drive : list)
         mountedDevices.insert(drive.toMap().value("device").toString());

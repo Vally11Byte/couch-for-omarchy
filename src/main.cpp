@@ -425,7 +425,8 @@ int main(int argc, char *argv[]) {
     QObject::connect(&voice, &Voice::microphoneRequested, &system, [&system, &voice] {
         system.enableMicrophone([&voice](bool on) { voice.microphoneResult(on); });
     });
-    Drives drives;
+    // COUCH_MEDIA_ROOT: the demo recorder plugs in a stick that is a folder.
+    Drives drives(qEnvironmentVariable("COUCH_MEDIA_ROOT"));
     // Starting at login, and the TV back on screen after a sleep.
     Session session;
     QObject::connect(&session, &Session::operationFailed, &backend, &Backend::operationFailed);

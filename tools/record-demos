@@ -18,9 +18,9 @@ declare -A gifs=(
     [wallpaper]=wallpaper.gif [screenfit]=screenfit.gif [tour]=tour.gif [voice]=voice.gif
     [control]=control.gif [library]=library.gif [search]=search.gif
 )
-# The README shows home, launch, control, add, library, search, voice, and theme; the rest
+# The README shows home, launch, files, control, add, library, search, voice, and theme; the rest
 # stay for pages that want them.
-scenes=(home launch control add library search voice theme panel keyboard mouse quick rows files wallpaper screenfit tour)
+scenes=(home launch files control add library search voice theme panel keyboard mouse quick rows wallpaper screenfit tour)
 
 list_scenes() {
     for scene in "${scenes[@]}"; do
@@ -151,7 +151,7 @@ fi
 previous=$(hyprctl -j activeworkspace | jq -e '
     select(.id != 0 and .name != null)
     | if .id > 0 then (.id | tostring) else "name:" + .name end')
-mkdir -p -- "$media" "$tmp/config/couch" "$tmp/data" "$tmp/cache" "$tmp/run" "$tmp/bin"
+mkdir -p -- "$media" "$tmp/config/couch" "$tmp/data" "$tmp/cache" "$tmp/run" "$tmp/bin" "$tmp/media/$USER"
 # Use a new session and PID file so cleanup can also stop Firefox and its
 # children without matching the user's browser or Couch by name.
 cat > "$tmp/launch" <<'LAUNCH'
@@ -168,6 +168,8 @@ export XDG_DATA_DIRS="$base/share"
 # A Steam library of made-up games: Couch would otherwise find the
 # recording machine's own in ~/.steam.
 export COUCH_STEAM_ROOT="$base/steam"
+# No drives of the recording machine either, only the scene's own.
+export COUCH_MEDIA_ROOT="$base/media"
 # A pointer large enough to follow in a small GIF, for the mouse take.
 if [[ -f $base/big-cursor ]]; then export XCURSOR_THEME=Adwaita XCURSOR_SIZE=64; fi
 export PATH="$base/bin:$PATH"
@@ -786,14 +788,15 @@ record_rows() {
     press B; look 2
 }
 record_files() {
-    look 1
-    # Files is the section after Games; Pictures is its fourth place.
-    press_n RB 4; look 1
-    press_n RIGHT 3 .45; press A; look 2
-    press DOWN; press A; look 2
+    look 1.2
+    # The stick goes in: Couch says so and picks its card by itself.
+    mv -- "$tmp/stick/Holidays" "$tmp/media/$USER/Holidays"
+    look 3.2
+    press A; look 2
+    press RIGHT; press A; look 1.6
     press RIGHT 1.8; press RIGHT 1.8
     press B; look 1
-    press B; press B; look 1.2
+    press B; look 1.4
 }
 record_screenfit() {
     look 1
@@ -885,25 +888,18 @@ record_voice() {
     press A 2.5
 }
 
-# The file browser shows the user's own folders, so its scene points them
-# at a few sample pictures instead, through the demo's own user-dirs.dirs.
+# A USB stick of holiday pictures, made of Omarchy's own wallpapers: a folder
+# that turns up where Couch looks for drives (COUCH_MEDIA_ROOT).
 prepare_files() {
-    local places="$tmp/places" i
-    mkdir -p "$places/Videos" "$places/Music" "$places/Pictures" "$places/Downloads"
-    local names=(Beach Mountains Lake Forest City Sunset)
-    local colors=("0x1d3557:0x48cae4" "0x2d6a4f:0xd8f3dc" "0x03045e:0x90e0ef"
-                  "0x1b4332:0x95d5b2" "0x22223b:0xc9ada7" "0x9d0208:0xffba08")
-    for ((i = 0; i < ${#names[@]}; i++)); do
-        ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi \
-            -i "gradients=s=1600x900:c0=${colors[i]%%:*}:c1=${colors[i]##*:}:seed=$i" \
-            -frames:v 1 "$places/Pictures/${names[i]}.jpg" || fail "could not make the sample pictures"
+    local themes=/usr/share/omarchy/themes entry
+    rm -rf -- "$tmp/stick" "$tmp/media"
+    mkdir -p "$tmp/stick/Holidays" "$tmp/media/$USER"
+    for entry in Blossom:lupine/backgrounds/01-cherry-blossom-bokeh.webp Clouds:lupine/backgrounds/03-pastel-clouds.webp \
+                 Ferns:gruvbox/backgrounds/5-leaves.jpg Lake:retro-82/backgrounds/0-the-forgotten-boat.webp \
+                 Morning:ethereal/backgrounds/2-meadow.webp Mountain:everforest/backgrounds/1-tree-tops.webp; do
+        magick "$themes/${entry#*:}" -resize '1920x1080^' -gravity center -extent 1920x1080 \
+            "$tmp/stick/Holidays/${entry%%:*}.jpg" || fail "could not make the sample pictures"
     done
-    cat > "$tmp/config/user-dirs.dirs" <<DIRS
-XDG_VIDEOS_DIR="$places/Videos"
-XDG_MUSIC_DIR="$places/Music"
-XDG_PICTURES_DIR="$places/Pictures"
-XDG_DOWNLOAD_DIR="$places/Downloads"
-DIRS
 }
 
 # Only shipped artwork belongs in public recordings.

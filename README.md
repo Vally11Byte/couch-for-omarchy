@@ -66,6 +66,8 @@ open. Couch's own file browser is made for the TV: big previews of photos,
 videos, and music, moved through with a remote or a controller. When you are
 done, remove the drive safely from the same place.
 
+![A USB stick is plugged in, shows up on the home, and its photos open full screen](docs/media/files.gif)
+
 ### Use any app from the sofa
 
 Point with an air mouse, or turn the controller into a mouse. A keyboard
