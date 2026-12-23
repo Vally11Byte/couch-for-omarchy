@@ -680,7 +680,8 @@ record_library() {
     press_n RIGHT 6 .55; look 1
     press A 1.6
     grep -q "DateLastMediaAdded,Genres" "$tmp/server.log" || grep -q "DateLastMediaAdded%2CGenres" "$tmp/server.log" || fail "Films library did not open"
-    press UP .5; press RIGHT .7; press A 1.6
+    # Past the order and "All", the first genre.
+    press UP .5; press RIGHT .4; press RIGHT .7; press A 1.6
     press DOWN .7; press A 3
     press B 1
     press RB 1.5

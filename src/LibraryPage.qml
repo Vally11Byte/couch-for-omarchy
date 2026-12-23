@@ -22,6 +22,7 @@ Rectangle {
 
     readonly property var items: watching.library
     readonly property var chips: [{ label: byName ? qsTr("By name") : qsTr("Newest first") }]
+        .concat(watching.libraryGenres.length ? [{ label: qsTr("All"), marked: genre === "" }] : [])
         .concat(watching.libraryGenres.map(name => ({ label: name, marked: name === genre })))
     // Covers already there stay as more come: only the new ones are added.
     onItemsChanged: {
@@ -57,7 +58,8 @@ Rectangle {
         chip = index
         if (index === 0) byName = !byName
         else {
-            const name = watching.libraryGenres[index - 1]
+            // The first is "All". A genre picked again is let go too.
+            const name = index === 1 ? "" : watching.libraryGenres[index - 2]
             genre = genre === name ? "" : name
         }
         current = 0
