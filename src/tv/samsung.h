@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QElapsedTimer>
 #include <QJsonObject>
 #include <QNetworkAccessManager>
 #include <QSet>
@@ -73,6 +74,8 @@ private:
     void addApps(const QVariantList &apps);
     // The TV's power state from its REST info: "on", "standby", or empty
     // when it does not answer (off, or an older model).
+    void wake(quint64 revision, QElapsedTimer since);
+    quint64 m_powerRevision = 0; // a newer power command ends the last one
     void readInfo(std::function<void(const QString &power)> done);
 
     WebSocket m_socket;

@@ -200,18 +200,38 @@ void SamsungTv::readInfo(std::function<void(const QString &power)> done) {
 
 // KEY_POWER toggles, so it is only sent when the TV says it is on.
 void SamsungTv::powerOff() {
-    readInfo([this](const QString &power) {
-        if (power == "on")
+    readInfo([this, revision = ++m_powerRevision](const QString &power) {
+        if (power == "on" && revision == m_powerRevision)
             sendKey("KEY_POWER");
     });
 }
 
 // A TV in network standby (its screen off, still on the network) wakes
 // with KEY_POWER; one fully off needs Wake-on-LAN, which TvControl sends.
+// Either may take a while, and the key switches a TV that is on off again:
+// so it is only sent over an open connection, to a TV that just said it is
+// in standby, and the TV is asked again until it is on.
 void SamsungTv::powerOn() {
-    readInfo([this](const QString &power) {
-        if (power == "standby")
+    QElapsedTimer since;
+    since.start();
+    wake(++m_powerRevision, since);
+}
+
+void SamsungTv::wake(quint64 revision, QElapsedTimer since) {
+    if (revision != m_powerRevision || since.elapsed() > 45000)
+        return;
+    readInfo([this, revision, since](const QString &power) {
+        if (revision != m_powerRevision || power == "on")
+            return;
+        int next = 1000;
+        if (power == "standby" && isConnected()) {
             sendKey("KEY_POWER");
+            next = 6000; // it says standby for some seconds more
+        } else if (power == "standby") {
+            m_idle.start();
+            open();
+        }
+        QTimer::singleShot(next, this, [this, revision, since] { wake(revision, since); });
     });
 }
 

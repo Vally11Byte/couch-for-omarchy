@@ -465,7 +465,9 @@ private:
     bool m_passwordAsked = false;
     bool m_tvApp = false, m_powerKeyTaken = false;
     QElapsedTimer m_awake; // since the last wake-up
-    quint64 m_wakes = 0;
+    quint64 m_wakes = 0, m_powerWakes = 0;
+    QTimer m_powerPresses;
+    bool m_powerCounts = false;
     void takePowerKey(bool take);
     void sleepFromRemote();
     // Before sleeping: the TV was on screen, on this monitor, with Couch's

@@ -184,6 +184,11 @@ Backend::Backend(const QString &configPath, QObject *parent, const QString &data
         m_rulesPending = true; // given once the bindings are read again
     });
     connect(&m_hyprland, &Hyprland::keyboardKeyPressed, this, &Backend::keyboardKey);
+    m_powerPresses.setSingleShot(true);
+    connect(&m_powerPresses, &QTimer::timeout, this, [this] {
+        if (m_powerCounts && m_powerWakes == m_wakes)
+            power("suspend");
+    });
     connect(&m_hyprland, &Hyprland::tvKeyPressed, this, [this](const QString &key) {
         if (key == "power")
             sleepFromRemote();
@@ -1417,13 +1422,14 @@ void Backend::takePowerKey(bool take) {
 
 // The TV goes off by itself as the box goes to sleep (TvControl::sleeping).
 void Backend::sleepFromRemote() {
-    // The press that woke the box may be this same key, and reach Couch
-    // before the word that it woke: wait a moment, to not sleep again.
-    const auto wakes = m_wakes;
-    QTimer::singleShot(400, this, [this, wakes] {
-        if (wakes == m_wakes && (!m_awake.isValid() || m_awake.elapsed() > 5000))
-            power("suspend");
-    });
+    // Held down, a remote's key comes many times a second, and each press
+    // would wake the box again: sleep once, when they stop. The press that
+    // woke the box may be this same key, so none counts just after a wake.
+    if (!m_powerPresses.isActive()) {
+        m_powerWakes = m_wakes;
+        m_powerCounts = !m_awake.isValid() || m_awake.elapsed() > 5000;
+    }
+    m_powerPresses.start(600);
 }
 
 void Backend::sleeping(bool before) {
