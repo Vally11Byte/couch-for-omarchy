@@ -42,6 +42,10 @@ Hyprland::Hyprland(QObject *parent)
                        || name.startsWith("moveworkspace")) {
                 refreshTopology();
                 refreshWorkspace();
+                if (name == "monitoradded" && !fields.isEmpty())
+                    emit monitorAdded(fields.at(0));
+            } else if (name == "fullscreen") {
+                refreshClients();
             } else if (name == "focusedmon" || name == "movewindowv2") {
                 refreshWorkspace();
                 refreshClients();
@@ -384,6 +388,26 @@ QString Hyprland::workspaceMonitor(const QString &name) const {
             return workspace.value("monitor").toString();
     }
     return {};
+}
+
+QJsonObject Hyprland::frontWindow(const QJsonArray &clients, const QString &workspace, const QString &focused) {
+    QJsonObject front;
+    for (const auto &value : clients) {
+        const QJsonObject client = value.toObject();
+        if (client.value("workspace").toObject().value("name").toString() != workspace)
+            continue;
+        if (client.value("fullscreen").toInt() > 0)
+            return client;
+        if (client.value("address").toString() == focused)
+            front = client;
+    }
+    return front;
+}
+
+bool Hyprland::hasWindow(const QString &address) const {
+    return std::any_of(m_clients.cbegin(), m_clients.cend(), [&address](const QJsonValue &client) {
+        return client.toObject().value("address").toString() == address;
+    });
 }
 
 QStringList Hyprland::monitors() const {

@@ -103,6 +103,11 @@ public:
     // for this PC: they come as events (tvKeyPressed). Omarchy's own come
     // back with a reload, which reads whatever the user has them do.
     static QString volumeKeysLua();
+    // The window seen on a workspace: the one that covers it, or else the
+    // focused one when it is there. Empty when neither is.
+    static QJsonObject frontWindow(const QJsonArray &clients, const QString &workspace, const QString &focused);
+    QJsonObject frontWindow(const QString &workspace) const { return frontWindow(m_clients, workspace, m_focused); }
+    bool hasWindow(const QString &address) const;
     // A remote's power key puts the box to sleep, and the TV with it, while
     // Couch runs; the computer's own power button keeps Omarchy's menu.
     static QString powerKeyLua(bool take);
@@ -116,6 +121,7 @@ public:
     static bool parseEvent(const QByteArray &line, QString *name, QStringList *fields);
 
 signals:
+    void monitorAdded(const QString &name);
     void windowOpened(const QString &address, const QString &windowClass);
     void windowClosed(const QString &address);
     void windowFocused(const QString &address);

@@ -184,6 +184,15 @@ Backend::Backend(const QString &configPath, QObject *parent, const QString &data
         m_rulesPending = true; // given once the bindings are read again
     });
     connect(&m_hyprland, &Hyprland::keyboardKeyPressed, this, &Backend::keyboardKey);
+    connect(&m_hyprland, &Hyprland::monitorAdded, this, [this](const QString &name) {
+        if (!m_wakeTv || name != m_wakeMonitor)
+            return;
+        // Once Hyprland has laid the windows out on it again.
+        QTimer::singleShot(1000, this, [this, revision = m_wakeRevision] {
+            if (revision == m_wakeRevision)
+                restoreTvAfterWake();
+        });
+    });
     m_powerPresses.setSingleShot(true);
     connect(&m_powerPresses, &QTimer::timeout, this, [this] {
         if (m_powerCounts && m_powerWakes == m_wakes)
@@ -1445,11 +1454,15 @@ void Backend::sleeping(bool before) {
     if (before) {
         // Only when the TV is what is on screen: from the desktop, waking
         // up stays on the desktop.
-        m_wakeTv = m_settings.wakeToTv && m_hyprland.activeWorkspace() == tv;
+        // A sleep asked of Couch is the TV's too, wherever the focus is.
+        const bool fromCouch = m_sleepAsked.isValid() && m_sleepAsked.elapsed() < 30000;
+        m_wakeTv = m_settings.wakeToTv && (m_hyprland.activeWorkspace() == tv || fromCouch);
         m_wakeMonitor = m_wakeTv ? m_hyprland.workspaceMonitor(tv) : QString();
-        QString window;
-        QRect geometry;
-        m_wakeHome = m_wakeTv && m_hyprland.activeWindow(&window, &geometry) && window == m_hyprland.ownWindow();
+        const QJsonObject front = m_wakeTv ? m_hyprland.frontWindow(tv) : QJsonObject();
+        m_wakeWindow = front.value("address").toString();
+        m_wakeFullscreen = front.value("fullscreen").toInt();
+        m_wakeFullscreenClient = front.value("fullscreenClient").toInt();
+        pauseEverything(); // for a sleep Couch did not start
         return;
     }
     if (!m_wakeTv)
@@ -1457,13 +1470,19 @@ void Backend::sleeping(bool before) {
     // A TV switched off while the box slept comes back as a new monitor a
     // few seconds after the wake, and Hyprland may have moved the TV's
     // workspace elsewhere meanwhile; try again as it shows up.
+    m_wakeRestored = false;
     const auto revision = ++m_wakeRevision;
     for (int delay : {1500, 5000, 12000})
         QTimer::singleShot(delay, this, [this, revision] {
-            if (revision == m_wakeRevision)
+            if (revision == m_wakeRevision && !m_wakeRestored)
                 restoreTvAfterWake();
         });
-    QTimer::singleShot(12500, this, [this] { m_wakeTv = false; });
+    // Coming on, the TV drops the connection and takes it again, and its
+    // windows lose the whole screen: they are put back as it returns.
+    QTimer::singleShot(60000, this, [this, revision] {
+        if (revision == m_wakeRevision)
+            m_wakeTv = false;
+    });
 }
 
 void Backend::restoreTvAfterWake() {
@@ -1471,7 +1490,7 @@ void Backend::restoreTvAfterWake() {
         return;
     if (!m_wakeMonitor.isEmpty() && !m_hyprland.monitors().contains(m_wakeMonitor))
         return;
-    m_wakeTv = false;
+    m_wakeRestored = true;
     const QString workspace = m_settings.tvWorkspace;
     QString name = workspace;
     if (name.startsWith("name:"))
@@ -1482,10 +1501,40 @@ void Backend::restoreTvAfterWake() {
                                 .arg(workspace, m_wakeMonitor));
     if (m_hyprland.activeWorkspace() != name)
         m_hyprland.dispatch(QString(R"(hl.dsp.focus({ workspace = "%1" }))").arg(workspace));
-    // The home itself was in front: make sure it covers the screen again.
-    // An app that was in front stays in front.
-    if (m_wakeHome)
+    // What was in front covers the screen again, as it did: the home, or an
+    // app that is still open.
+    if (m_wakeWindow.isEmpty() || m_wakeWindow == m_hyprland.ownWindow() || !m_hyprland.hasWindow(m_wakeWindow)) {
         reclaimFullscreen();
+        return;
+    }
+    m_hyprland.dispatch(QString(R"(hl.dsp.focus({ window = "%1" }))").arg(address(m_wakeWindow)));
+    if (m_wakeFullscreen > 0)
+        m_hyprland.dispatch(
+            QString(R"(hl.dsp.window.fullscreen_state({ internal = %1, client = %2, action = "set", window = "%3" }))")
+                .arg(m_wakeFullscreen).arg(m_wakeFullscreenClient).arg(address(m_wakeWindow)));
+}
+
+// Every player on this PC, so a film does not go on while the TV is off, nor
+// start by itself on waking.
+void Backend::pauseEverything() {
+    if (m_kodiMedia)
+        m_kodiMedia("Pause", [](bool) {});
+    const auto bus = QDBusConnection::sessionBus();
+    if (!bus.isConnected())
+        return;
+    const QString daemon = "org.freedesktop.DBus";
+    auto *watcher = new QDBusPendingCallWatcher(
+        bus.asyncCall(QDBusMessage::createMethodCall(daemon, "/org/freedesktop/DBus", daemon, "ListNames"), 1500), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [watcher, bus] {
+        const QDBusPendingReply<QStringList> reply = *watcher;
+        watcher->deleteLater();
+        if (!reply.isValid())
+            return;
+        for (const auto &service : reply.value())
+            if (service.startsWith("org.mpris.MediaPlayer2."))
+                bus.asyncCall(QDBusMessage::createMethodCall(service, "/org/mpris/MediaPlayer2",
+                                                             "org.mpris.MediaPlayer2.Player", "Pause"), 1500);
+    });
 }
 
 void Backend::setPauseOnLeave(bool on) {
@@ -2040,6 +2089,8 @@ void Backend::power(const QString &what) {
     if (what == "reboot" || what == "poweroff") {
         QProcess::startDetached("omarchy-system", {what == "reboot" ? "reboot" : "shutdown"});
     } else if (what == "suspend") {
+        m_sleepAsked.start();
+        pauseEverything();
         const auto suspend = [] { QProcess::startDetached("systemctl", {"suspend"}); };
         if (m_beforeSleep)
             m_beforeSleep(suspend);

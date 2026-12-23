@@ -241,17 +241,29 @@ void SamsungTv::drop() {
 void SamsungTv::powerOn() {
     QElapsedTimer since;
     since.start();
+    m_silent = false;
     wake(++m_powerRevision, since);
 }
 
 void SamsungTv::wake(quint64 revision, QElapsedTimer since) {
-    if (revision != m_powerRevision || since.elapsed() > 45000)
+    if (revision != m_powerRevision || since.elapsed() > 120000)
         return;
     readInfo([this, revision, since](const QString &power) {
-        if (revision != m_powerRevision || power == "on")
+        if (revision != m_powerRevision)
             return;
+        if (power == "on") {
+            emit poweredOn();
+            return;
+        }
         int next = 1000;
-        if (power == "standby" && isConnected()) {
+        const bool wasSilent = std::exchange(m_silent, power.isEmpty());
+        if (power.isEmpty()) {
+            // Going off, it leaves the network about 15 s later, and for up
+            // to a minute hears nothing: call it until it answers.
+            emit unreachable();
+        } else if (power == "standby" && wasSilent) {
+            next = 2500; // it may be coming on already, and the key would undo it
+        } else if (power == "standby" && isConnected()) {
             sendKey("KEY_POWER");
             next = 6000; // it says standby for some seconds more
         } else if (power == "standby") {

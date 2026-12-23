@@ -476,7 +476,11 @@ private:
     void sleepFromRemote();
     // Before sleeping: the TV was on screen, on this monitor, with Couch's
     // own window in front (not one of its apps).
-    bool m_wakeTv = false, m_wakeHome = false;
+    bool m_wakeTv = false, m_wakeRestored = false;
+    QString m_wakeWindow; // in front on the TV as the box went to sleep
+    int m_wakeFullscreen = 0, m_wakeFullscreenClient = 0;
+    QElapsedTimer m_sleepAsked;
+    void pauseEverything();
     QString m_wakeMonitor;
     quint64 m_wakeRevision = 0;
     void restoreTvAfterWake();

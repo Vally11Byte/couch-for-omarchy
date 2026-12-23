@@ -76,6 +76,10 @@ signals:
     void connectedChanged();
     // After powerOff(), from a TV that can tell: it was told, or was off.
     void poweredOff();
+    // After powerOn(), from a TV that can tell: it is on.
+    void poweredOn();
+    // While powerOn() waits: the TV does not answer, Wake-on-LAN may help.
+    void unreachable();
     // Pairing: what the TV wants the user to do ("Accept Couch on the TV").
     void pairingPrompt(const QString &message);
     void paired(const QJsonObject &credentials);

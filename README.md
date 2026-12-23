@@ -138,7 +138,7 @@ to the TV, and Home brings you back.
 
 - **Play games from another PC** with Moonlight.
 - **Control your TV:** it turns on with the PC, and off when the PC sleeps, also
-  from the power key of the PC's remote;
+  from the power key of the PC's remote, which pauses what is playing first;
   and you change its volume from Couch. In the TV's own apps, the PC remote's arrows and volume
   keys work the TV, and Home brings the PC back. A USB HDMI-CEC adapter lets the TV's own remote
   drive Couch.

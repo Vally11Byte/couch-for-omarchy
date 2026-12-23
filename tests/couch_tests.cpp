@@ -2372,6 +2372,14 @@ while :; do /bin/sleep 0.02; done
         QVERIFY(volume.indexOf("hl.unbind(key)") < volume.indexOf("hl.bind(key"));
         QCOMPARE(Hyprland::tvKey("custom", {"couch-tv volumeup"}), QString("volumeup"));
         QCOMPARE(Hyprland::tvKey("custom", {"couch-tv reboot"}), QString());
+        // What the TV shows, wherever the focus is.
+        const auto client = [](const char *address, const char *workspace, int fullscreen) {
+            return QJsonObject{{"address", address}, {"workspace", QJsonObject{{"name", workspace}}}, {"fullscreen", fullscreen}};
+        };
+        const QJsonArray windows{client("0x1", "couch", 0), client("0x2", "couch", 2), client("0x3", "1", 2)};
+        QCOMPARE(Hyprland::frontWindow(windows, "couch", "0x3").value("address").toString(), QString("0x2"));
+        QCOMPARE(Hyprland::frontWindow({windows.at(0)}, "couch", "0x1").value("address").toString(), QString("0x1"));
+        QVERIFY(Hyprland::frontWindow({windows.at(0)}, "couch", "0x3").isEmpty());
         // A remote's power key, and Omarchy's menu back on it afterwards.
         QCOMPARE(Hyprland::tvKey("custom", {"couch-tv power"}), QString("power"));
         for (bool take : {true, false}) {

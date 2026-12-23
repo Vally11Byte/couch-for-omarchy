@@ -105,6 +105,14 @@ void TvControl::useNetworkTv(NetworkTv *tv) {
     }
     tv->setCredentials(m_config.value("credentials").toObject());
     connect(tv, &NetworkTv::connectedChanged, this, &TvControl::changed);
+    connect(tv, &NetworkTv::unreachable, this, &TvControl::wakeOnLan);
+    connect(tv, &NetworkTv::poweredOn, this, [this] {
+        // A moment more, for it to take commands.
+        QTimer::singleShot(3000, this, [this, revision = m_inputOnceOn] {
+            if (m_tv && revision == m_sourceRevision && !m_tvAppShown && !m_sourcePending)
+                returnToPc();
+        });
+    });
     connect(tv, &NetworkTv::macLearned, this, [this](const QString &mac) { set("mac", mac.toLower()); });
     tv->setPcSource(m_config.value("pcSource").toString());
     connect(tv, &NetworkTv::currentSource, this, [this, tv](const QString &source) {
@@ -464,8 +472,9 @@ void TvControl::powerOn() {
     wakeOnLan();
     m_tv->powerOn();
     // A TV that was off takes a while to listen; then it is asked for the
-    // PC's input.
-    if (m_tv->supports(NetworkTv::SwitchInput))
+    // PC's input. A Samsung says when it is on (see useNetworkTv).
+    m_inputOnceOn = revision;
+    if (m_tv->supports(NetworkTv::SwitchInput) && m_tv->brand() != "samsung")
         QTimer::singleShot(10000, this, [this, revision] {
             if (m_tv && revision == m_sourceRevision && !m_tvAppShown && !m_sourcePending)
                 returnToPc();

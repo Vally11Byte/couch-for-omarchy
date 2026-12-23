@@ -77,6 +77,7 @@ private:
     // when it does not answer (off, or an older model).
     void shut(quint64 revision, QElapsedTimer since);
     void wake(quint64 revision, QElapsedTimer since);
+    bool m_silent = false; // did not answer the last time it was asked
     quint64 m_powerRevision = 0; // a newer power command ends the last one
     void readInfo(std::function<void(const QString &power)> done);
 

@@ -174,6 +174,7 @@ private:
     void setAppShown(bool shown);
     void detectPcInput();
     void wakeWithPc();
+    quint64 m_inputOnceOn = 0; // the power-on that wants the PC's input
     bool m_offForSleep = false; // told before the sleep began
     void set(const QString &key, const QJsonValue &value);
     QString mac() const { return m_config.value("mac").toString(); }
