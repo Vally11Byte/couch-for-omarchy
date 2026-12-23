@@ -586,6 +586,9 @@ void TvControl::returnToPc() {
     } else if (m_tv && m_tv->supports(NetworkTv::SwitchInput)) {
         QTimer::singleShot(7000, this, [done] { done(false); });
         detectPcInput();
+        // The name the TV gave its input, unless another was chosen since.
+        const QString source = m_config.value("pcSource").toString();
+        m_tv->setPcSource(hdmiFromSource(source) == hdmiInput() ? source : QString());
         m_tv->switchInput(hdmiInput(), done);
     } else {
         done(false);

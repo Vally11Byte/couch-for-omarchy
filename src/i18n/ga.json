@@ -710,5 +710,6 @@
   "The language Couch shows, hears, and speaks.": "An teanga a thaispeánann, a chloiseann agus a labhraíonn Couch.",
   "%1 did not finish: check the connection and try again": "Níor críochnaíodh %1: seiceáil an nasc agus triail arís",
   "This PC's password": "Pasfhocal an ríomhaire seo",
-  "Wrong password, try again": "Pasfhocal mícheart, triail arís"
+  "Wrong password, try again": "Pasfhocal mícheart, triail arís",
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Léann Couch a fhreagraí os ard. Is féidir leat an guth agus a luas a athrú níos déanaí sna Socruithe."
 }

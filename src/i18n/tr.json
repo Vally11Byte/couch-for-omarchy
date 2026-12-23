@@ -704,5 +704,6 @@
   "The language Couch shows, hears, and speaks.": "Couch'un gösterdiği, duyduğu ve konuştuğu dil.",
   "%1 did not finish: check the connection and try again": "%1 tamamlanmadı: bağlantıyı denetleyip yeniden deneyin",
   "This PC's password": "Bu bilgisayarın parolası",
-  "Wrong password, try again": "Yanlış parola, yeniden deneyin"
+  "Wrong password, try again": "Yanlış parola, yeniden deneyin",
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch yanıtlarını sesli okur. Sesi ve hızını daha sonra Ayarlar'dan değiştirebilirsin."
 }

@@ -99,6 +99,12 @@ public:
     // The key in an event the Lua above sends, or nothing.
     static QString keyboardKey(const QString &name, const QStringList &fields);
     void takeKeyboardKeys(bool take);
+    // While the TV shows one of its own apps the volume keys are for it, not
+    // for this PC: they come as events (tvKeyPressed). Omarchy's own come
+    // back with a reload, which reads whatever the user has them do.
+    static QString volumeKeysLua();
+    static QString tvKey(const QString &name, const QStringList &fields);
+    void takeVolumeKeys(bool take);
 
     // Splits one line of Hyprland's event socket into its name and fields.
     static bool parseEvent(const QByteArray &line, QString *name, QStringList *fields);
@@ -113,6 +119,7 @@ signals:
     void bindingsUpdated();
     void workspaceChanged(const QString &name);
     void keyboardKeyPressed(const QString &key);
+    void tvKeyPressed(const QString &key); // "volumeup", "volumedown", "mute"
 
 private:
     void connectEvents();

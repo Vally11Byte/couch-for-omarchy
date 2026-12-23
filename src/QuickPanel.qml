@@ -408,7 +408,7 @@ Item {
         if (id === "output") return system.outputCount > 1 ? "›" : ""
         if (id === "bluetooth" || id === "settings" || id === "power") return "›"
         if (id === "tv") return (tv.configured ? tv.tvName : tv.cecReady ? qsTr("HDMI-CEC") : qsTr("Set up")) + "  ›"
-        if (id === "tvVolume") return selected ? "‹  " + qsTr("Mute") + "  ›" : ""
+        if (id === "tvVolume") return selected ? "‹  −   +  ›" : "" // the TV does not say its level
         if (id === "tvNetwork") return tv.configured ? tv.tvName + (tv.networkConnected ? "" : "  ·  " + qsTr("not answering")) + "  ›" : qsTr("Set up") + "  ›"
         if (id === "tvCec") return tv.cecReady ? qsTr("Connected") : tv.cecInstalled ? qsTr("Not found") : qsTr("Set up") + "  ›"
         if (id === "update") return system.checkingUpdates ? qsTr("Checking…")
@@ -1407,7 +1407,7 @@ Item {
                 return root.placeChoice && root.placeChoice !== root.place
                     ? [{ key: k.accept, label: qsTr("Apply") }, { key: "← →", label: qsTr("Change") }, close]
                     : [{ key: "← →", label: qsTr("Change") }, close]
-            if (row.id === "volume")
+            if (row.id === "volume" || row.id === "tvVolume")
                 return [{ key: "← →", label: qsTr("Volume") }, { key: k.mute, label: qsTr("Mute") }, close]
             if (row.id === "mic")
                 return [{ key: "← →", label: qsTr("Change"), action: () => system.nextInput() },

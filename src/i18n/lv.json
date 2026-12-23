@@ -706,5 +706,6 @@
   "The language Couch shows, hears, and speaks.": "Valoda, kurā Couch rāda, klausās un runā.",
   "%1 did not finish: check the connection and try again": "%1 netika pabeigts: pārbaudiet savienojumu un mēģiniet vēlreiz",
   "This PC's password": "Šī datora parole",
-  "Wrong password, try again": "Nepareiza parole, mēģiniet vēlreiz"
+  "Wrong password, try again": "Nepareiza parole, mēģiniet vēlreiz",
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch lasa savas atbildes skaļi. Balsi un tās ātrumu vēlāk var mainīt iestatījumos."
 }

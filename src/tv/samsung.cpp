@@ -216,11 +216,24 @@ void SamsungTv::powerOn() {
 }
 
 void SamsungTv::switchInput(int hdmi, Completion done) {
+    const auto named = [this](const QString &source, Completion done) {
+        sendTiles(tilesRequest("launch.extsource", QJsonObject{{"requestId", source}}), std::move(done));
+    };
     if (!m_pcSource.isEmpty()) {
-        sendTiles(tilesRequest("launch.extsource", QJsonObject{{"requestId", m_pcSource}}), std::move(done));
+        named(m_pcSource, std::move(done));
         return;
     }
-    send(keyMessage(hdmi >= 1 && hdmi <= 4 ? QString("KEY_HDMI%1").arg(hdmi) : QString("KEY_HDMI")), std::move(done));
+    if (hdmi < 1 || hdmi > 4) {
+        send(keyMessage("KEY_HDMI"), std::move(done));
+        return;
+    }
+    // Newer TVs take the HDMI keys and do nothing (seen on a 2022 QN90B),
+    // but switch to an input by its name even when they do not list any.
+    // Older ones have no channel for names, and follow the key.
+    send(keyMessage(QString("KEY_HDMI%1").arg(hdmi)), [named, hdmi, done](SourceResult key) {
+        named(QString("s/source.layer.hdmi@HDMI%1").arg(hdmi),
+              [done, key](SourceResult name) { done(name.ok || key.ok); });
+    });
 }
 
 QVariantList SamsungTv::parseApps(const QJsonObject &event) {

@@ -178,9 +178,12 @@ Backend::Backend(const QString &configPath, QObject *parent, const QString &data
     connect(&m_hyprland, &Hyprland::configReloaded, this, [this] {
         if (keyboardShown())
             m_hyprland.takeKeyboardKeys(true);
+        if (m_tvApp)
+            m_hyprland.takeVolumeKeys(true);
         m_rulesPending = true; // given once the bindings are read again
     });
     connect(&m_hyprland, &Hyprland::keyboardKeyPressed, this, &Backend::keyboardKey);
+    connect(&m_hyprland, &Hyprland::tvKeyPressed, this, &Backend::tvKey);
     connect(&m_hyprland, &Hyprland::windowClosed, this, [this](const QString &window) {
         if (m_screensavers.remove(window)) {
             if (m_screensavers.isEmpty()) {
@@ -335,7 +338,10 @@ void Backend::noteInput() {
 }
 
 void Backend::setTvApp(bool shown) {
-    m_tvApp = shown;
+    if (shown != m_tvApp) {
+        m_tvApp = shown;
+        m_hyprland.takeVolumeKeys(shown);
+    }
     if (shown)
         m_sleep.stop();
     noteInput();
@@ -661,6 +667,8 @@ void Backend::quit(bool closeApps) {
     // desktop window, as any app would.
     QFile::remove(runningFile());
     leaveWorkspace();
+    if (m_tvApp)
+        m_hyprland.takeVolumeKeys(false);
     m_hyprland.takeBackRules();
     // Off the screen at once: the window would otherwise stay up, still,
     // until Hyprland has answered and Couch has wound down, which reads

@@ -456,6 +456,14 @@ int main(int argc, char *argv[]) {
         tv.launchApp(id);
     });
     app.installEventFilter(new TvKeys(&tv, &app));
+    QObject::connect(&backend, &Backend::tvKey, &tv, [&tv](const QString &key) {
+        if (key == "volumeup")
+            tv.volumeUp();
+        else if (key == "volumedown")
+            tv.volumeDown();
+        else
+            tv.mute();
+    });
     QObject::connect(&tv, &TvControl::tvAppShownChanged, &backend, [&] { backend.setTvApp(tv.tvAppShown()); });
     QObject::connect(&backend, &Backend::terminalTaskClosed, &tv, [&tv](const QString &task) {
         if (task == "cec-setup")

@@ -702,5 +702,6 @@
   "The language Couch shows, hears, and speaks.": "ภาษาที่ Couch แสดง ฟัง และพูด",
   "%1 did not finish: check the connection and try again": "%1 ไม่เสร็จสมบูรณ์: ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
   "This PC's password": "รหัสผ่านของพีซีเครื่องนี้",
-  "Wrong password, try again": "รหัสผ่านไม่ถูกต้อง ลองอีกครั้ง"
+  "Wrong password, try again": "รหัสผ่านไม่ถูกต้อง ลองอีกครั้ง",
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch อ่านคำตอบออกเสียง คุณเปลี่ยนเสียงและความเร็วได้ภายหลังในการตั้งค่า"
 }

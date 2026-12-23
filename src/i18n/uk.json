@@ -708,5 +708,6 @@
   "The language Couch shows, hears, and speaks.": "Мова, якою Couch показує, слухає та говорить.",
   "%1 did not finish: check the connection and try again": "%1: не завершено. Перевірте з'єднання й спробуйте ще раз",
   "This PC's password": "Пароль цього комп'ютера",
-  "Wrong password, try again": "Неправильний пароль, спробуйте ще раз"
+  "Wrong password, try again": "Неправильний пароль, спробуйте ще раз",
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch читає свої відповіді вголос. Голос і його швидкість можна змінити пізніше в налаштуваннях."
 }

@@ -706,5 +706,6 @@
   "The language Couch shows, hears, and speaks.": "Limba pe care Couch o afișează, o ascultă și o vorbește.",
   "%1 did not finish: check the connection and try again": "%1 nu s-a terminat: verifică conexiunea și încearcă din nou",
   "This PC's password": "Parola acestui PC",
-  "Wrong password, try again": "Parolă greșită, încearcă din nou"
+  "Wrong password, try again": "Parolă greșită, încearcă din nou",
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch își citește răspunsurile cu voce tare. Poți schimba vocea și viteza ei mai târziu în Setări."
 }

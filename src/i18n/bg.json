@@ -704,5 +704,6 @@
   "The language Couch shows, hears, and speaks.": "Езикът, който Couch показва, чува и говори.",
   "%1 did not finish: check the connection and try again": "%1 не завърши: проверете връзката и опитайте отново",
   "This PC's password": "Паролата на този компютър",
-  "Wrong password, try again": "Грешна парола, опитайте отново"
+  "Wrong password, try again": "Грешна парола, опитайте отново",
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch чете отговорите си на глас. Можете да смените гласа и скоростта му по-късно в Настройки."
 }

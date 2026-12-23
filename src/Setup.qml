@@ -7,7 +7,7 @@ import Couch
 // on, B goes back. Down reaches the buttons under it (Back, Skip, Next, Skip
 // all), so a keyboard or a remote can do all a mouse can; the held combo, or
 // a remote's Home key, leaves them all.
-// Pages for what already works (the voice, an AI model,
+// Pages for what already works (the voice, a reading voice, an AI model,
 // Jellyfin or Kodi) are left out. Hyprland's part (Couch's workspace and Super + Alt + T)
 // needs no question: Couch does it either way.
 Item {
@@ -39,6 +39,28 @@ Item {
             .sort((a, b) => a.name.localeCompare(b.name)))
     property string languageChoice: ""
     property string languageBefore: ""
+    // The voice that reads the answers: those of Couch's language, or none.
+    readonly property var readingVoices: {
+        const list = [].concat(...speaker.languages.filter((entry) => entry.family === spoken).map((entry) => entry.voices))
+        const usual = speaker.voiceFor(spoken)
+        // Its own first, and alone when the list could not be loaded.
+        if (usual !== "" && !list.some((entry) => entry.id === usual))
+            list.unshift({ id: usual, name: usual.split("-")[1].replace(/_/g, " ") })
+        return list
+    }
+    readonly property var readingSteps: readingVoices.map((entry) => entry.id).concat(["off"])
+    property string readingPick: "" // "" until another is picked
+    readonly property string readingVoice: {
+        if (readingSteps.indexOf(readingPick) >= 0) return readingPick
+        if (backend.speakVoice !== "" && readingSteps.indexOf(backend.speakVoice) >= 0) return backend.speakVoice
+        const usual = speaker.voiceFor(spoken)
+        return usual !== "" ? usual : readingSteps[0]
+    }
+    readonly property var speedSteps: [60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160]
+    property int speedPick: 0 // 0 until one is picked: the voice's own
+    readonly property int readingSpeed: speedPick > 0 ? speedPick : speaker.naturalSpeed(readingVoice)
+    // Heard once settled on, when the voice is already on this PC.
+    Timer { id: previewTimer; interval: 700; onTriggered: if (root.shown) speaker.preview(root.readingVoice, root.readingSpeed) }
     property bool aiNow: true
     // Asked to add a model: Main opens that page once the tour is over.
     property bool wantsAi: false
@@ -62,6 +84,10 @@ Item {
         { id: "voice", icon: "mic", title: qsTr("Voice"),
           text: (gamepad.inUse ? qsTr("Hold R3, speak, and let go.") : qsTr("Press the remote's microphone key, or hold V, and speak."))
                 + " " + qsTr("Opens apps, finds films, and types for you.") },
+        { id: "reading", icon: "volume", title: qsTr("Reading voice"),
+          text: qsTr("Couch reads its answers aloud. You can change the voice and its speed later under Settings.") },
+        { id: "readingSpeed", icon: "bolt", title: qsTr("Reading speed"),
+          text: qsTr("Couch reads its answers aloud. You can change the voice and its speed later under Settings.") },
         { id: "ai", icon: "cloud", title: qsTr("AI assistant"),
           text: qsTr("Ask it anything, or have it open screens and change settings, with an AI model of yours: a server at home or an online service. You can add one later under Settings.") }
     ]
@@ -72,7 +98,17 @@ Item {
         const id = pages[Math.min(page, pages.length - 1)].id
         return allPages.find((entry) => entry.id === id)
     }
-    readonly property bool last: page === pages.length - 1
+    // Without a voice there is nothing to read with, or no speed to give it.
+    function leftOut(id) {
+        return ((id === "reading" || id === "readingSpeed") && asked("voice") && voiceChoice === "later")
+            || (id === "readingSpeed" && readingVoice === "off")
+    }
+    function beside(direction) {
+        let to = page + direction
+        while (to >= 0 && to < pages.length && leftOut(pages[to].id)) to += direction
+        return to
+    }
+    readonly property bool last: beside(1) >= pages.length
 
     // Where the selection is: the answer, or one of the buttons under it.
     // Nothing skips the questions: each already holds the usual answer, so
@@ -125,6 +161,15 @@ Item {
         if (id === "screensaver") return minutes(screensaver)
         if (id === "sleep") return minutes(sleep)
         if (id === "autostart") return autostart ? qsTr("On") : qsTr("Off")
+        if (id === "reading") {
+            const entry = readingVoices.find((one) => one.id === readingVoice)
+            if (!entry) return qsTr("Off")
+            const name = entry.name.charAt(0).toUpperCase() + entry.name.slice(1)
+            const quality = ({ x_low: qsTr("very light"), low: qsTr("light"), medium: qsTr("medium"), high: qsTr("best") })[entry.quality]
+            return [name, quality, entry.installed ? qsTr("Downloaded") : entry.megabytes ? qsTr("%1 MB").arg(entry.megabytes) : ""]
+                .filter((part) => !!part).join("  ·  ")
+        }
+        if (id === "readingSpeed") return qsTr("%1%").arg(readingSpeed)
         if (id === "ai") return aiNow ? qsTr("Set up now") : qsTr("Later")
         return voiceChoice === "later" ? qsTr("Later")
              : (voiceChoice === "voxtype" ? "Voxtype" : "Superwhisper") + "  ·  "
@@ -138,6 +183,7 @@ Item {
         const skip = []
         if ((watching.jellyfinEnabled || watching.kodiEnabled) && !everything) skip.push("films")
         if (voice.ready && !everything) skip.push("voice")
+        if (speaker.ready && !everything) skip.push("reading", "readingSpeed")
         if (backend.aiModels.length > 0 && !everything) skip.push("ai")
         pages = allPages.filter((entry) => skip.indexOf(entry.id) < 0)
         languageBefore = backend.appLanguage
@@ -148,6 +194,8 @@ Item {
         sleep = 15
         autostart = true
         voiceChoice = voice.engine === "voxtype" ? "voxtype" : backend.voiceCloud ? "superwhisper-cloud" : "superwhisper"
+        readingPick = everything && !backend.speakAnswers ? "off" : ""
+        speedPick = backend.speakSpeed !== 100 ? backend.speakSpeed : 0
         aiNow = true
         wantsAi = false
         rest()
@@ -159,18 +207,20 @@ Item {
         else if (id === "sleep") sleep = stepped(sleepSteps, sleep, direction)
         else if (id === "autostart") autostart = !autostart
         else if (id === "voice") voiceChoice = stepped(voiceSteps, voiceChoice, direction)
+        else if (id === "reading") { readingPick = stepped(readingSteps, readingVoice, direction); speedPick = 0; previewTimer.restart() }
+        else if (id === "readingSpeed") { speedPick = stepped(speedSteps, readingSpeed, direction); previewTimer.restart() }
         else if (id === "ai") aiNow = !aiNow
     }
     function next() {
         if (last) finish(true)
-        else page += 1
+        else page = beside(1)
     }
     // Back again stays on Back, to go back several pages in a row.
     function back() {
         if (connect.shown) { connect.handle(Gamepad.Back); return }
         if (languageSheet.shown) { languageSheet.close(); return }
         if (page === 0) return
-        page -= 1
+        page = beside(-1)
         if (page > 0) { atButtons = true; button = 0 }
     }
     function press(id) {
@@ -205,9 +255,15 @@ Item {
             if (!same)
                 voice.setUp()
         }
-        // Answers are read aloud from the start, with nothing to ask: who
-        // does not like it turns it off under Settings, and it stays off.
-        if (apply && voiceChoice !== "later" && backend.speakAnswers) {
+        if (apply && asked("reading") && !leftOut("reading")) {
+            backend.speakAnswers = readingVoice !== "off"
+            if (readingVoice !== "off") {
+                backend.speakVoice = readingVoice
+                backend.speakSpeed = readingSpeed
+                // Once the voice is in place.
+                Qt.callLater(() => { if (!speaker.ready) speaker.setUp() })
+            }
+        } else if (apply && voiceChoice !== "later" && backend.speakAnswers) {
             const chosen = speaker.voiceFor(spoken)
             // One of this language already there: no terminal for it.
             const already = speaker.ready && (chosen === "" || speaker.voice.split("_")[0] === spoken)

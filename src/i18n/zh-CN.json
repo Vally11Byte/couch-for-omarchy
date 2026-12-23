@@ -702,5 +702,6 @@
   "The language Couch shows, hears, and speaks.": "Couch 显示、聆听和说话所用的语言。",
   "%1 did not finish: check the connection and try again": "%1未完成:请检查连接后重试",
   "This PC's password": "这台电脑的密码",
-  "Wrong password, try again": "密码错误,请重试"
+  "Wrong password, try again": "密码错误,请重试",
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch 会朗读它的回答。之后可以在设置中更改声音和语速。"
 }

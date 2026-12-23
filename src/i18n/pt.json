@@ -706,5 +706,6 @@
   "The language Couch shows, hears, and speaks.": "A língua que o Couch mostra, ouve e fala.",
   "%1 did not finish: check the connection and try again": "%1 não terminou: verifique a ligação e tente novamente",
   "This PC's password": "A palavra-passe deste PC",
-  "Wrong password, try again": "Palavra-passe errada, tente novamente"
+  "Wrong password, try again": "Palavra-passe errada, tente novamente",
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "O Couch lê as respostas em voz alta. Pode mudar a voz e a velocidade mais tarde nas Definições."
 }

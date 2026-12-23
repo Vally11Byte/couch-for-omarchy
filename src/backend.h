@@ -354,6 +354,8 @@ signals:
     void keyboardChanged();
     // Arrows, Enter, or Escape pressed for Couch's keyboard over an app.
     void keyboardKey(const QString &key);
+    // A volume key while the TV shows one of its own apps.
+    void tvKey(const QString &key);
     void mouseModeChanged();
     void pointerUnavailable();
     void appInputTargetChanged();

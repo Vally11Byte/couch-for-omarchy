@@ -43,6 +43,10 @@ public:
     Q_INVOKABLE void setUp();
     // A sentence to hear the voice and its speed by.
     Q_INVOKABLE void sample();
+    // The same by another voice, when it is already here.
+    Q_INVOKABLE void preview(const QString &voice, int speed);
+    // The speed a voice sounds natural at: some were recorded in a hurry.
+    Q_INVOKABLE static int naturalSpeed(const QString &voice);
     void say(const QString &text);
     void stop();
     // As Voice's: the sample is in the voice's own language.
@@ -69,7 +73,7 @@ signals:
     void setupNeeded(const QString &task);
 
 private:
-    void speak(const QString &text);
+    void speak(const QString &text, const QString &voice, int speed);
     void markInstalled();
     static bool installed(const QString &voice);
 

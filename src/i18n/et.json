@@ -704,5 +704,6 @@
   "The language Couch shows, hears, and speaks.": "Keel, mida Couch näitab, kuulab ja räägib.",
   "%1 did not finish: check the connection and try again": "%1 jäi pooleli: kontrolli ühendust ja proovi uuesti",
   "This PC's password": "Selle arvuti parool",
-  "Wrong password, try again": "Vale parool, proovi uuesti"
+  "Wrong password, try again": "Vale parool, proovi uuesti",
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch loeb oma vastused ette. Häält ja selle kiirust saab hiljem seadetes muuta."
 }

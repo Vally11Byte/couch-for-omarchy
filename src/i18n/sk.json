@@ -706,5 +706,6 @@
   "The language Couch shows, hears, and speaks.": "Jazyk, ktorý Couch zobrazuje, počúva a hovorí.",
   "%1 did not finish: check the connection and try again": "%1 sa nedokončilo: skontrolujte pripojenie a skúste to znova",
   "This PC's password": "Heslo tohto počítača",
-  "Wrong password, try again": "Nesprávne heslo, skúste to znova"
+  "Wrong password, try again": "Nesprávne heslo, skúste to znova",
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch číta svoje odpovede nahlas. Hlas a jeho rýchlosť môžete neskôr zmeniť v Nastaveniach."
 }

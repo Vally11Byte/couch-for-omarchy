@@ -712,5 +712,6 @@
   "The language Couch shows, hears, and speaks.": "اللغة التي يعرضها Couch ويسمعها ويتحدث بها.",
   "%1 did not finish: check the connection and try again": "لم يكتمل %1: تحقق من الاتصال وحاول مجددًا",
   "This PC's password": "كلمة مرور هذا الحاسوب",
-  "Wrong password, try again": "كلمة المرور خاطئة، حاول مجددًا"
+  "Wrong password, try again": "كلمة المرور خاطئة، حاول مجددًا",
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "يقرأ Couch إجاباته بصوت عالٍ. يمكنك تغيير الصوت وسرعته لاحقًا من الإعدادات."
 }

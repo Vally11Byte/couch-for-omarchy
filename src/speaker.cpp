@@ -221,23 +221,34 @@ QString Speaker::speakable(const QString &text) {
 }
 
 void Speaker::say(const QString &text) {
-    if (m_on)
-        speak(text);
+    if (m_on && m_ready)
+        speak(text, voice(), m_speed);
+}
+
+int Speaker::naturalSpeed(const QString &voice) {
+    return voice.startsWith("it_IT-paola-") ? 80 : 100;
 }
 
 void Speaker::sample() {
+    if (m_ready)
+        preview(voice(), m_speed);
+}
+
+void Speaker::preview(const QString &voice, int speed) {
+    if (!installed(voice) || !QFileInfo(program()).isExecutable())
+        return;
     if (m_answerScope)
         m_answerScope(true);
     const QString words = tr("This is how I read my answers.");
     if (m_answerScope)
         m_answerScope(false);
-    speak(words);
+    speak(words, voice, speed);
 }
 
-void Speaker::speak(const QString &text) {
+void Speaker::speak(const QString &text, const QString &voice, int speed) {
     stop();
     const QString words = speakable(text);
-    if (!m_ready || words.isEmpty())
+    if (words.isEmpty())
         return;
     m_piper = new QProcess(this);
     m_player = new QProcess(this);
@@ -271,13 +282,13 @@ void Speaker::speak(const QString &text) {
         if (error == QProcess::FailedToStart)
             player->closeWriteChannel();
     });
-    const int rate = sampleRate(voice());
+    const int rate = sampleRate(voice);
     player->start("pw-play", {"--raw", "--format", "s16", "--channels", "1", "--rate", QString::number(rate),
                               "--media-role", "Accessibility", "-"});
     player->write(silence(rate, 600));
     // Piper stretches each sound: twice as long is half the speed.
-    piper->start(program(), {"-m", modelPath(voice()), "--output-raw",
-                             "--length-scale", QString::number(100.0 / m_speed, 'f', 2)});
+    piper->start(program(), {"-m", modelPath(voice), "--output-raw",
+                             "--length-scale", QString::number(100.0 / qBound(60, speed, 160), 'f', 2)});
     piper->write(words.toUtf8() + '\n');
     piper->closeWriteChannel();
 }

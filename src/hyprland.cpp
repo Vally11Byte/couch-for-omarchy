@@ -58,6 +58,8 @@ Hyprland::Hyprland(QObject *parent)
                 refreshClients();
             } else if (const QString key = keyboardKey(name, fields); !key.isEmpty()) {
                 emit keyboardKeyPressed(key);
+            } else if (const QString key = tvKey(name, fields); !key.isEmpty()) {
+                emit tvKeyPressed(key);
             } else if (name == "configreloaded") {
                 refreshBindings();
                 emit configReloaded();
@@ -225,6 +227,36 @@ QString Hyprland::keyboardKey(const QString &name, const QStringList &fields) {
         return {};
     const QString key = fields.first().mid(10);
     return keys.contains(key) ? key : QString();
+}
+
+QString Hyprland::volumeKeysLua() {
+    // Should Couch be gone without giving them back, they are the PC's.
+    return "function() "
+           "for key, act in pairs({ XF86AudioRaiseVolume = { \"volumeup\", \"raise\" }, "
+           "XF86AudioLowerVolume = { \"volumedown\", \"lower\" }, XF86AudioMute = { \"mute\", \"mute-toggle\" } }) do "
+           "hl.unbind(key) "
+           "hl.bind(key, function() "
+           "for _, window in ipairs(hl.get_windows()) do "
+           "if window.class == \"couch\" then hl.dispatch(hl.dsp.event(\"couch-tv \" .. act[1])) return end end "
+           "hl.dispatch(hl.dsp.exec_cmd(\"omarchy-audio-output-volume \" .. act[2])) "
+           "end, { repeating = act[1] ~= \"mute\", description = \"Couch TV \" .. act[1] }) end end";
+}
+
+QString Hyprland::tvKey(const QString &name, const QStringList &fields) {
+    static const QStringList keys{"volumeup", "volumedown", "mute"};
+    if (name != "custom" || fields.size() != 1 || !fields.first().startsWith("couch-tv "))
+        return {};
+    const QString key = fields.first().mid(9);
+    return keys.contains(key) ? key : QString();
+}
+
+void Hyprland::takeVolumeKeys(bool take) {
+    if (!running())
+        return;
+    if (take)
+        dispatch(volumeKeysLua());
+    else
+        reloadConfig();
 }
 
 void Hyprland::takeKeyboardKeys(bool take) {

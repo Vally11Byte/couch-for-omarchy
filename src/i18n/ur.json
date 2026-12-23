@@ -704,5 +704,6 @@
   "The language Couch shows, hears, and speaks.": "وہ زبان جو Couch دکھاتا، سنتا اور بولتا ہے۔",
   "%1 did not finish: check the connection and try again": "%1 مکمل نہیں ہوا: کنکشن چیک کریں اور دوبارہ کوشش کریں",
   "This PC's password": "اس پی سی کا پاس ورڈ",
-  "Wrong password, try again": "غلط پاس ورڈ، دوبارہ کوشش کریں"
+  "Wrong password, try again": "غلط پاس ورڈ، دوبارہ کوشش کریں",
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch اپنے جوابات بلند آواز میں پڑھتا ہے۔ آواز اور اس کی رفتار بعد میں ترتیبات میں بدلی جا سکتی ہے۔"
 }
