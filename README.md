@@ -37,7 +37,7 @@ full screen.
 
 Netflix, YouTube, Steam, or any app opens full screen. Go home when you like:
 the app stays open, ready to resume, and what was playing pauses in the apps
-that allow it, such as browsers and mpv.
+that allow it, such as browsers, mpv, and Kodi.
 
 ![Opening Twitch full screen and returning home from the panel while Twitch stays open](docs/media/launch.gif)
 
@@ -100,7 +100,10 @@ quality the TV has, up to 4K and HDR, next to everything on the PC.
 
 ### And also
 
-- **Continue watching** films and episodes from Jellyfin or Kodi.
+- **Your films and series** from Jellyfin or Kodi: the newest on the home, and
+  Continue watching with the next episode. Jellyfin needs no app of its own.
+- **Search** every film, series, game, and app from one place, or pick a genre.
+- **Ask by voice** for a film or a series, or to go on with what you left halfway.
 - **Browse photos, videos, and music**, on the PC or a USB drive.
 - **Play games from another PC** with Moonlight.
 - **Control your TV:** it turns on with the PC, and off when the PC sleeps;
@@ -157,7 +160,8 @@ everything it connects to.
   instead of recognition on your PC.
 - **Hugging Face and PyPI**, for the list of reading voices when you open it,
   and to download Piper and a voice when you set it up.
-- **Jellyfin or Kodi**, for Continue watching. Jellyfin also receives how far
+- **Jellyfin or Kodi**, for Continue watching and the rows of films and series.
+  Jellyfin also receives how far
   you watched.
 - **Your TV**, on your local network. Looking for one sends an SSDP search and
   tries each local address at the TV ports below. Once paired, Couch uses the
@@ -186,7 +190,7 @@ Couch runs on Omarchy with Hyprland's Lua configuration. The installer adds Qt
 | For | You need |
 | --- | --- |
 | Websites and streaming | Firefox or Chromium |
-| Videos and music | mpv |
+| Videos and music | mpv, and mpv-mpris to pause it (the installer adds it) |
 | Typing into other apps | wtype |
 | Wi-Fi | NetworkManager |
 | Previews of open apps, and letting an AI model see the screen | grim |

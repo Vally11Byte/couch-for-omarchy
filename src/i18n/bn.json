@@ -682,5 +682,7 @@
   "Uninstalling %1": "%1 আনইনস্টল হচ্ছে",
   "Search for an app…": "অ্যাপ খুঁজুন…",
   "%1 is installed, but has no app to open": "%1 ইনস্টল আছে কিন্তু খোলার মতো কোনো অ্যাপ নেই",
-  "%1 was not uninstalled": "%1 আনইনস্টল হয়নি"
+  "%1 was not uninstalled": "%1 আনইনস্টল হয়নি",
+  "TV series": "টিভি সিরিজ",
+  "Could not find an episode to play": "চালানোর মতো কোনো পর্ব পাওয়া যায়নি"
 }

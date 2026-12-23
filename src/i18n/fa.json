@@ -682,5 +682,7 @@
   "Uninstalling %1": "در حال حذف نصب %1",
   "Search for an app…": "جستجوی برنامه…",
   "%1 is installed, but has no app to open": "%1 نصب است اما برنامه‌ای برای باز کردن ندارد",
-  "%1 was not uninstalled": "نصب %1 حذف نشد"
+  "%1 was not uninstalled": "نصب %1 حذف نشد",
+  "TV series": "سریال‌ها",
+  "Could not find an episode to play": "قسمتی برای پخش پیدا نشد"
 }

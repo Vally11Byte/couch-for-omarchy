@@ -684,5 +684,7 @@
   "Uninstalling %1": "Atinstalē %1",
   "Search for an app…": "Meklēt lietotni…",
   "%1 is installed, but has no app to open": "%1 ir instalēts, bet tam nav lietotnes, ko atvērt",
-  "%1 was not uninstalled": "%1 netika atinstalēts"
+  "%1 was not uninstalled": "%1 netika atinstalēts",
+  "TV series": "Seriāli",
+  "Could not find an episode to play": "Neizdevās atrast atskaņojamu sēriju"
 }

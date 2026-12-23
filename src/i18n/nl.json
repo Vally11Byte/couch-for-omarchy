@@ -682,5 +682,7 @@
   "Uninstalling %1": "%1 verwijderen",
   "Search for an app…": "Zoek een app…",
   "%1 is installed, but has no app to open": "%1 is geïnstalleerd, maar heeft geen app om te openen",
-  "%1 was not uninstalled": "%1 is niet verwijderd"
+  "%1 was not uninstalled": "%1 is niet verwijderd",
+  "TV series": "Series",
+  "Could not find an episode to play": "Geen aflevering gevonden om af te spelen"
 }

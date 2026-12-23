@@ -11,6 +11,7 @@
 #include <QKeyEvent>
 #include <QLockFile>
 #include <QElapsedTimer>
+#include <QRegularExpression>
 #include <QThread>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -230,6 +231,10 @@ int main(int argc, char *argv[]) {
     QObject::connect(&voice, &Voice::interrupted, &assistant, &Assistant::cancel);
     int questions = 0;
     std::function<QStringList()> watched;
+    // Set once the servers are there, further down.
+    std::function<void(const QString &, std::function<void(const QString &)>)> watch;
+    std::function<QString(const QString &)> resumed; // goes on with something left halfway, and names it
+    std::function<QString(const QString &)> genreNamed;
     QObject::connect(&voice, &Voice::interrupted, &assistant, [&questions] { ++questions; });
     QObject::connect(&assistant, &Assistant::progress, &voice, &Voice::progress);
     QObject::connect(&assistant, &Assistant::pictureRefused, &backend, [&backend] { backend.setAiScreen(false); });
@@ -294,10 +299,54 @@ int main(int argc, char *argv[]) {
     QObject::connect(&voice, &Voice::settingsRequested, &backend, &Backend::showTv);
     QObject::connect(&voice, &Voice::actionRequested, &backend,
                      [&](Intents::Action action, const QString &argument, const QString &sentence) {
+        // Nothing on the home has that name: a film or series may, and then
+        // it is for the assistant.
+        const auto otherwise = [&, sentence] {
+            // "Play me something relaxing": no app's name, but a sentence.
+            if (assistant.ready() && !voice.obeying())
+                voice.ask(sentence);
+            else
+                voice.conclude(Voice::tr("Sorry, I didn't get that"), sentence);
+        };
+        const auto fromLibrary = [&, argument, sentence, otherwise] {
+            // Spoken over meanwhile, the answer is dropped.
+            watch(argument, [&, argument, sentence, otherwise, question = questions](const QString &title) {
+                if (question != questions)
+                    return;
+                if (title.isEmpty()) {
+                    // "A horror film": no title, but there are those to show.
+                    const QString genre = genreNamed(Intents::title(argument).name);
+                    if (genre.isEmpty()) {
+                        otherwise();
+                        return;
+                    }
+                    emit controls.screenRequested("search", genre);
+                    voice.conclude(Voice::tr("Opening %1").arg(genre), sentence, !backend.conciseAnswers());
+                }
+                else
+                    voice.conclude(Voice::tr("Opening %1").arg(title), sentence, !backend.conciseAnswers());
+            });
+        };
+        if (action == Intents::Resume) {
+            if (const QString title = resumed(argument); !title.isEmpty()) {
+                voice.conclude(Voice::tr("Opening %1").arg(title), sentence, !backend.conciseAnswers());
+                return;
+            }
+            if (Intents::title(argument).name.isEmpty()) {
+                otherwise();
+                return;
+            }
+        }
+        // "The film of Minecraft" is not the game.
+        const bool opens = action == Intents::Open || action == Intents::Resume;
+        if (opens && Intents::title(argument).library) {
+            fromLibrary();
+            return;
+        }
         const QString outcome = backend.executeVoice(action, argument, system);
         if (outcome.isEmpty()) {
             // "Open the settings", with or without a model.
-            if (action == Intents::Open) {
+            if (opens) {
                 // In the language spoken, then the interface's.
                 QString heard = voice.language().section(',', 0, 0).section('-', 0, 0);
                 if (heard.isEmpty() || heard == "auto")
@@ -311,12 +360,10 @@ int main(int argc, char *argv[]) {
                     plan.run();
                     return;
                 }
+                fromLibrary();
+                return;
             }
-            // "Play me something relaxing": no app's name, but a sentence.
-            if (assistant.ready() && !voice.obeying())
-                voice.ask(sentence);
-            else
-                voice.conclude(Voice::tr("Sorry, I didn't get that"), sentence);
+            otherwise();
             return;
         }
         // Concise: what is heard or seen at once needs no words over it.
@@ -435,6 +482,7 @@ int main(int argc, char *argv[]) {
         backend.openCommand(name, "play", command);
     });
     QObject::connect(&backend, &Backend::tilesChanged, &watching, &Watching::reload);
+    backend.setKodiMedia([&watching](const QString &method, std::function<void(bool)> done) { watching.kodiMedia(method, std::move(done)); });
     engine.rootContext()->setContextProperty("watching", &watching);
     assistant.setInfo([&](const QString &topic) {
         // In the language the user hears, as the names in the commands are.
@@ -454,12 +502,62 @@ int main(int argc, char *argv[]) {
                     apps << tile.toMap().value("name").toString();
                 for (const auto &game : backend.games())
                     games << game.toMap().value("name").toString();
-                text = Assistant::library(apps, games, watched());
+                QStringList where;
+                for (const auto &entry : watching.items()) {
+                    const auto item = entry.toMap();
+                    const int left = int((item.value("duration").toDouble() - item.value("position").toDouble()) / 60);
+                    where << QStringList{item.value("episode").toString(), left > 0 ? QString("%1 min left").arg(left) : QString()}.filter(QRegularExpression(".")).join(", ");
+                }
+                const auto titlesOf = [](const QVariantList &items) {
+                    QStringList titles;
+                    for (const auto &item : items)
+                        titles << item.toMap().value("title").toString();
+                    return titles;
+                };
+                text = Assistant::library(apps, games, watched(), where, titlesOf(watching.films()), titlesOf(watching.series()), watching.genres());
             }
         }
         translator.speaking(false);
         return text;
     });
+    watch = [&watching](const QString &spoken, std::function<void(const QString &)> done) { watching.watch(spoken, std::move(done)); };
+    genreNamed = [&watching](const QString &words) { return watching.genreNamed(words); };
+    resumed = [&](const QString &spoken) {
+        const auto wanted = Intents::title(spoken);
+        const auto items = watching.items();
+        QStringList titles, open;
+        QList<QVariantMap> candidates;
+        for (const auto &entry : items) {
+            const auto item = entry.toMap();
+            // An episode has its number; a film has none.
+            if (wanted.kind != Intents::Title::Any && (wanted.kind == Intents::Title::Film) != item.value("episode").toString().isEmpty())
+                continue;
+            candidates << item;
+            titles << item.value("title").toString();
+        }
+        for (const auto &app : backend.running())
+            open << app.toMap().value("name").toString();
+        QString title = wanted.name.isEmpty() ? titles.value(0) : QString();
+        if (!wanted.name.isEmpty()) {
+            // Anything still open is there to go back to, films or not.
+            if (const auto app = Intents::matchTitle(wanted.name, open); app.index >= 0 && app.confidence >= 0.85)
+                title = open.at(app.index);
+            else if (const auto match = Intents::matchTitle(wanted.name, titles); match.index >= 0 && match.confidence >= 0.85)
+                title = titles.at(match.index);
+        }
+        if (title.isEmpty())
+            return QString();
+        // Opened again, a film would play twice.
+        if (const int at = int(open.indexOf(title)); at >= 0) {
+            backend.resume(at);
+            if (titles.contains(title))
+                QTimer::singleShot(800, &backend, [&] { backend.executeVoice(Intents::Play, {}, system); });
+        } else {
+            const auto item = candidates.at(titles.indexOf(title));
+            watching.play(item.value("provider").toString(), item.value("id").toString());
+        }
+        return title;
+    };
     watched = [&watching] {
         QStringList titles;
         for (const auto &item : watching.items())

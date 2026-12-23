@@ -61,6 +61,8 @@ ApplicationWindow {
         if (name === "Tour") { tour.open(); return }
         if (name === "Setup") { openSetup(); return }
         if (name === "Releases" && home.item) { home.item.openSystem("releases"); return }
+        if (name === "Search" && home.item) { home.item.openScreen("search", ""); return }
+        if (name === "Watching" && home.item) { home.item.openSystem("watching"); return }
         if (screenFit.shown) { if (Gamepad[name] !== undefined) screenFit.handle(Gamepad[name]); return }
         if (setup.shown) { if (Gamepad[name] !== undefined) setup.handle(Gamepad[name]); return }
         if (tour.shown) tour.hide()

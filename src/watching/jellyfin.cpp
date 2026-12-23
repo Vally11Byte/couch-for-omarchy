@@ -10,6 +10,7 @@
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QUuid>
+#include <memory>
 
 namespace {
 
@@ -20,9 +21,7 @@ QUrl endpoint(QUrl server, const QString &path) {
 
 QNetworkRequest request(const QUrl &url, const QString &token = {}) {
     QNetworkRequest result(url);
-    result.setRawHeader("Authorization", "MediaBrowser Client=\"Couch\", Device=\"Couch for Omarchy\", DeviceId=\"omarchy-couch\", Version=\"1.0\"");
-    if (!token.isEmpty())
-        result.setRawHeader("X-Emby-Token", token.toUtf8());
+    result.setRawHeader("Authorization", Jellyfin::authorization(token));
     return result;
 }
 
@@ -34,13 +33,16 @@ public:
           m_session(QUuid::createUuid().toString(QUuid::Id128)), m_position(item.position),
           m_finished(std::move(finished)), m_failure(std::move(failure)) {}
 
+    QList<QJsonArray> subtitles;
+
     QStringList command(const QStringList &input) {
-        if (!m_dir.isValid() || m_token.contains('\n') || m_token.contains('\r') || m_token.contains('"'))
+        if (!m_dir.isValid() || m_token.contains('\n') || m_token.contains('\r') || m_token.contains('"') || m_token.contains('\'') || m_token.contains(','))
             return {};
         QFile config(m_dir.filePath("mpv.conf"));
         if (!config.open(QIODevice::WriteOnly))
             return {};
-        const QByteArray header = "http-header-fields=\"X-Emby-Token: " + m_token.toUtf8() + "\"\n";
+        // The token alone: mpv splits this option at commas.
+        const QByteArray header = "http-header-fields='Authorization: MediaBrowser Token=\"" + m_token.toUtf8() + "\"'\n";
         if (config.write(header) != header.size() || !config.flush())
             return {};
 
@@ -67,6 +69,9 @@ public:
                     if (!m_reported) {
                         m_reported = true;
                         report("Playing");
+                        // mpv takes them only once the film is open.
+                        for (const auto &subtitle : subtitles)
+                            m_socket.write(QJsonDocument(QJsonObject{{"command", subtitle}}).toJson(QJsonDocument::Compact) + '\n');
                     }
                 } else if (name == "pause" && message.value("data").isBool())
                     m_paused = message.value("data").toBool();
@@ -144,6 +149,14 @@ private:
 
 }
 
+// The token goes in here: Jellyfin 12 refuses the older X-Emby-Token header.
+QByteArray Jellyfin::authorization(const QString &token) {
+    QByteArray value = "MediaBrowser Client=\"Couch\", Device=\"Couch for Omarchy\", DeviceId=\"omarchy-couch\", Version=\"1.0\"";
+    if (!token.isEmpty())
+        value += ", Token=\"" + token.toUtf8() + '"';
+    return value;
+}
+
 void Jellyfin::configure(const QJsonObject &config) { m_config = config; }
 
 bool Jellyfin::configured() const {
@@ -174,23 +187,89 @@ void Jellyfin::signIn(const QString &server, const QString &user, const QString 
     });
 }
 
+void Jellyfin::get(const QString &path, const QString &query, WatchHttp::Response done) {
+    auto url = endpoint(QUrl(m_config.value("url").toString()), path);
+    url.setQuery(query);
+    WatchHttp::request(m_network, request(url, m_config.value("token").toString()), {}, std::move(done));
+}
+
 void Jellyfin::refresh(Completion done) {
+    struct Lists {
+        std::optional<Items> halfway, next, films, series;
+        int pending = 4;
+    };
+    const auto lists = std::make_shared<Lists>();
     const QUrl server(m_config.value("url").toString());
-    auto url = endpoint(server, "/Users/" + m_config.value("userId").toString() + "/Items/Resume");
+    const QString user = m_config.value("userId").toString();
+    const auto ask = [&](const QString &path, const QString &query, WatchItems::Which which, std::optional<Items> Lists::*list) {
+        get(path, query, [=](int status, const QJsonObject &reply) {
+            if (status >= 200 && status < 300 && reply.value("Items").isArray())
+                (*lists).*list = WatchItems::jellyfin(reply, server, which);
+            if (--lists->pending)
+                return;
+            Shelves shelves{lists->halfway, lists->films, lists->series};
+            if (shelves.watching && lists->next)
+                shelves.watching = WatchItems::withNext(*shelves.watching, *lists->next);
+            done(shelves);
+        });
+    };
     // The resume DTO includes the series, episode numbers and runtime.
     // Enable user data separately to include the saved playback position.
-    url.setQuery("MediaTypes=Video&Fields=SeriesPrimaryImage&EnableUserData=true&EnableImages=true&Limit=30");
-    WatchHttp::request(m_network, request(url, m_config.value("token").toString()), {},
-                       [server, done](int status, const QJsonObject &reply) {
+    const QString common = "EnableUserData=true&EnableImages=true&EnableTotalRecordCount=false";
+    ask("/Users/" + user + "/Items/Resume", "MediaTypes=Video&Fields=SeriesPrimaryImage&Limit=30&" + common, WatchItems::Halfway, &Lists::halfway);
+    ask("/Shows/NextUp", "UserId=" + user + "&EnableResumable=false&Limit=10&" + common, WatchItems::All, &Lists::next);
+    const QString newest = "Recursive=true&SortOrder=Descending&Limit=20&" + common;
+    ask("/Users/" + user + "/Items", "IncludeItemTypes=Movie&SortBy=DateCreated&Fields=DateCreated&" + newest, WatchItems::All, &Lists::films);
+    ask("/Users/" + user + "/Items", "IncludeItemTypes=Series&SortBy=DateLastContentAdded,DateCreated&Fields=DateCreated,DateLastMediaAdded&" + newest,
+        WatchItems::All, &Lists::series);
+}
+
+void Jellyfin::episodes(const WatchItem &series, Episodes done) {
+    const QUrl server(m_config.value("url").toString());
+    get("/Shows/" + series.id + "/Episodes", "UserId=" + m_config.value("userId").toString() + "&IsMissing=false&EnableUserData=true",
+        [server, done](int status, const QJsonObject &reply) {
         if (status < 200 || status >= 300 || !reply.value("Items").isArray())
             done(std::nullopt);
         else
-            done(WatchItems::jellyfin(reply, server));
+            done(WatchItems::jellyfin(reply, server, WatchItems::All));
+    });
+}
+
+void Jellyfin::genres(std::function<void(QStringList)> done) {
+    get("/Genres", "UserId=" + m_config.value("userId").toString() + "&IncludeItemTypes=Movie,Series&Recursive=true&EnableImages=false",
+        [done](int, const QJsonObject &reply) {
+        QStringList names;
+        for (const auto &genre : reply.value("Items").toArray())
+            names << genre.toObject().value("Name").toString();
+        done(names);
+    });
+}
+
+void Jellyfin::search(const QString &words, By by, Episodes done) {
+    const QUrl server(m_config.value("url").toString());
+    get("/Users/" + m_config.value("userId").toString() + "/Items",
+        "Recursive=true&IncludeItemTypes=Movie,Series&EnableUserData=true&EnableImages=true&EnableTotalRecordCount=false&"
+            + QString(by == Genre ? "Limit=60&SortBy=DateCreated&SortOrder=Descending&Genres=" : "Limit=24&SearchTerm=") + QString::fromLatin1(QUrl::toPercentEncoding(words)),
+        [server, done](int status, const QJsonObject &reply) {
+        if (status < 200 || status >= 300 || !reply.value("Items").isArray())
+            done(std::nullopt);
+        else
+            done(WatchItems::jellyfin(reply, server, WatchItems::All));
     });
 }
 
 void Jellyfin::play(const WatchItem &item) {
+    // Subtitles in files of their own are not in the video's stream: the
+    // server lists them. Without its answer the film plays all the same.
+    const QUrl server(m_config.value("url").toString());
+    get("/Users/" + m_config.value("userId").toString() + "/Items/" + item.id, {}, [this, item, server](int, const QJsonObject &reply) {
+        start(item, WatchItems::subtitleCommands(reply, server));
+    });
+}
+
+void Jellyfin::start(const WatchItem &item, const QList<QJsonArray> &subtitles) {
     auto *session = new Playback(QUrl(m_config.value("url").toString()), m_config.value("token").toString(), item, updated, failure, this);
+    session->subtitles = subtitles;
     const auto command = session->command(mpvInput ? mpvInput() : QStringList());
     if (command.isEmpty()) {
         delete session;

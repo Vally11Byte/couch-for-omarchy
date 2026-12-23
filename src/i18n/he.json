@@ -684,5 +684,7 @@
   "Uninstalling %1": "מסיר את %1",
   "Search for an app…": "חיפוש אפליקציה…",
   "%1 is installed, but has no app to open": "%1 מותקן אבל אין לו אפליקציה לפתוח",
-  "%1 was not uninstalled": "ההתקנה של %1 לא הוסרה"
+  "%1 was not uninstalled": "ההתקנה של %1 לא הוסרה",
+  "TV series": "סדרות",
+  "Could not find an episode to play": "לא נמצא פרק להפעלה"
 }

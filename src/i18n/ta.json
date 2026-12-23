@@ -682,5 +682,7 @@
   "Uninstalling %1": "%1 நிறுவல் நீக்கப்படுகிறது",
   "Search for an app…": "ஆப்பைத் தேடு…",
   "%1 is installed, but has no app to open": "%1 நிறுவப்பட்டுள்ளது ஆனால் திறக்க ஆப் எதுவும் இல்லை",
-  "%1 was not uninstalled": "%1 நிறுவல் நீக்கப்படவில்லை"
+  "%1 was not uninstalled": "%1 நிறுவல் நீக்கப்படவில்லை",
+  "TV series": "டிவி தொடர்கள்",
+  "Could not find an episode to play": "இயக்க எந்த எபிசோடும் கிடைக்கவில்லை"
 }

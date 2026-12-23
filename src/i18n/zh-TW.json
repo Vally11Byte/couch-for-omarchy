@@ -680,5 +680,7 @@
   "Uninstalling %1": "正在解除安裝 %1",
   "Search for an app…": "搜尋應用程式…",
   "%1 is installed, but has no app to open": "%1 已安裝，但沒有可開啟的應用程式",
-  "%1 was not uninstalled": "%1 未解除安裝成功"
+  "%1 was not uninstalled": "%1 未解除安裝成功",
+  "TV series": "影集",
+  "Could not find an episode to play": "找不到可播放的集數"
 }

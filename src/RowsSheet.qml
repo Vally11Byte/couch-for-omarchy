@@ -19,6 +19,7 @@ Item {
     function titleFor(row) {
         return row.title || ({
             running: qsTr("In progress"), watching: qsTr("Continue watching"),
+            "library-films": qsTr("Films"), "library-series": qsTr("TV series"),
             drives: qsTr("Drives"), apps: qsTr("Apps"), games: qsTr("Games")
         })[row.id] || row.id
     }
@@ -45,7 +46,8 @@ Item {
 
     // The glyph a row wears, as the home's section pill shows it.
     function glyphFor(row) {
-        return row.id === "running" ? "play" : row.id === "watching" ? "film" : row.id === "drives" ? "usb"
+        return row.id === "running" ? "play" : row.id === "watching" || row.id === "library-films" ? "film"
+             : row.id === "library-series" ? "tv" : row.id === "drives" ? "usb"
              : row.id === "apps" ? "apps" : row.id === "games" ? "gamepad" : (row.icon || "row")
     }
     // The names of the glyphs a row of the user's own can wear.
@@ -117,7 +119,7 @@ Item {
             ]
             if (at >= 0 && !entry.builtIn)
                 entries.splice(1, 0, {id: "icon", label: qsTr("Icon"), icon: root.glyphFor(entry), hint: root.iconName(entry.icon || "row")})
-            if (entry.id === "watching")
+            if (entry.id === "watching" || String(entry.id).startsWith("library-"))
                 entries.push({id: "watchingSettings", label: qsTr("Settings")})
             if (at >= 0 && !entry.builtIn)
                 entries.push({id: "delete", label: qsTr("Delete row"), icon: "close", danger: true})

@@ -7,7 +7,13 @@
 #include <QLocalServer>
 #include <QSignalSpy>
 #include <QScopeGuard>
+#include <QBuffer>
+#include <QImage>
+#include <QSqlDatabase>
+#include <QSqlQuery>
 #include <QTemporaryDir>
+#include <QTcpServer>
+#include <QTcpSocket>
 #include <QtTest>
 #include <linux/input.h>
 #include <utility>
@@ -18,6 +24,9 @@
 #include "filebrowser.h"
 #include "rows.h"
 #include "watching/items.h"
+#include "watching/jellyfin.h"
+#include "watching/kodi.h"
+#include "watching/watching.h"
 #include "intents.h"
 #include "voice.h"
 #include "speaker.h"
@@ -137,8 +146,11 @@ private slots:
     {
         QTemporaryDir root;
         // Home, moving between rows, help, the add page, the quick panel,
-        // a tile's menu, and the first run.
-        const QStringList runs{"", "Down,Down,Up,Right", "Menu", "X", "Up,Accept", "Options", "Setup,Accept,Accept"};
+        // a tile's menu, the first run, typing Jellyfin's address,
+        // and a search that opens what it finds.
+        const QStringList runs{"", "Down,Down,Up,Right", "Menu", "X", "Up,Accept", "Options", "Setup,Accept,Accept",
+                               "Watching,Accept,Accept,Accept",
+                               "Search,Down,Down,Right,Accept,Menu,Accept"};
         QList<QProcess *> processes;
         for (const QString &presses : runs) {
             // A home and a runtime folder each: Couch is one per session,
@@ -265,7 +277,7 @@ private slots:
         QStringList ids;
         for (const auto &row : rows)
             ids.append(row.id);
-        QCOMPARE(ids, (QStringList{"family", "games", "running", "watching", "drives", "apps"}));
+        QCOMPARE(ids, (QStringList{"family", "games", "running", "watching", "library-films", "library-series", "drives", "apps"}));
         QCOMPARE(rows.first().title, QString("Kids"));
         QVERIFY(rows.first().hidden);
         // A row's glyph is one of the known names, or none.
@@ -311,6 +323,15 @@ private slots:
         QCOMPARE(merged.value("watching"), saved.value("watching"));
     }
 
+    void jellyfinAuthorization()
+    {
+        // Signing in has no token yet; after it, the token is in this header.
+        QVERIFY(!Jellyfin::authorization({}).contains("Token"));
+        const QByteArray signedIn = Jellyfin::authorization("abc123");
+        QVERIFY(signedIn.startsWith("MediaBrowser Client=\"Couch\", "));
+        QVERIFY(signedIn.endsWith(", Token=\"abc123\""));
+    }
+
     void resumeProviders()
     {
         const auto jellyfin = WatchItems::jellyfin(QJsonDocument::fromJson(R"({
@@ -349,6 +370,285 @@ private slots:
         QCOMPARE(combined.at(0).id, episodes.first().id);
         QCOMPARE(combined.at(1).id, jellyfin.first().id);
         QCOMPARE(combined.at(2).id, movies.first().id);
+    }
+
+    void kodiIsPausedAndGoesOn()
+    {
+        // A Kodi with the film 7 open, or with nothing.
+        QTcpServer server;
+        QVERIFY(server.listen(QHostAddress::LocalHost));
+        bool playing = true;
+        QStringList asked;
+        connect(&server, &QTcpServer::newConnection, &server, [&] {
+            auto *socket = server.nextPendingConnection();
+            auto data = std::make_shared<QByteArray>();
+            connect(socket, &QTcpSocket::readyRead, socket, [&, socket, data] {
+                *data += socket->readAll();
+                const auto call = QJsonDocument::fromJson(data->mid(data->indexOf("\r\n\r\n") + 4)).object();
+                if (call.isEmpty())
+                    return;
+                data->clear();
+                const QString method = call.value("method").toString();
+                const auto params = call.value("params").toObject();
+                QJsonValue result("OK");
+                if (method == "JSONRPC.Ping")
+                    result = "pong";
+                else if (method == "Player.GetActivePlayers")
+                    result = playing ? QJsonArray{QJsonObject{{"playerid", 1}, {"type", "video"}}} : QJsonArray();
+                else if (method == "Player.GetItem")
+                    result = QJsonObject{{"item", QJsonObject{{"id", 7}, {"type", "movie"}}}};
+                else
+                    asked << method + (params.contains("play") ? params.value("play").toBool() ? " on" : " off" : "");
+                const auto body = QJsonDocument(QJsonObject{{"id", 1}, {"jsonrpc", "2.0"}, {"result", result}}).toJson();
+                socket->write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: "
+                              + QByteArray::number(body.size()) + "\r\n\r\n" + body);
+                socket->disconnectFromHost();
+            });
+        });
+        Kodi kodi;
+        QStringList failures;
+        kodi.failure = [&](const QString &message) { failures << message; };
+        kodi.configure({{"enabled", true}, {"url", QString("http://127.0.0.1:%1/jsonrpc").arg(server.serverPort())}});
+        const auto media = [&](const QString &method) {
+            std::optional<bool> done;
+            kodi.media(method, [&](bool ok) { done = ok; });
+            return QTest::qWaitFor([&] { return done.has_value(); }, 3000) && *done;
+        };
+        QVERIFY(media("Pause"));
+        QVERIFY(media("Play"));
+        QVERIFY(media("Stop"));
+        QCOMPARE(asked, (QStringList{"Player.PlayPause off", "Player.PlayPause on", "Player.Stop"}));
+
+        // The film it holds goes on; another one, or none open, is opened.
+        WatchItem film;
+        const auto play = [&](const QString &id) {
+            asked.clear();
+            film.id = id;
+            kodi.play(film);
+            return QTest::qWaitFor([&] { return !asked.isEmpty(); }, 3000) ? asked.first() : QString();
+        };
+        QCOMPARE(play("movie:7"), QString("Player.PlayPause on"));
+        QCOMPARE(play("movie:8"), QString("Player.Open"));
+        QCOMPARE(play("episode:7"), QString("Player.Open"));
+        playing = false;
+        QCOMPARE(play("movie:7"), QString("Player.Open"));
+        QVERIFY(!media("Pause"));
+        QCOMPARE(failures, QStringList());
+    }
+
+    void askingForAFilm()
+    {
+        const auto asked = [](const QString &sentence) {
+            const auto intent = Intents::parse(sentence);
+            return intent.action == Intents::Open ? Intents::title(intent.argument) : Intents::Title();
+        };
+        for (const char *sentence : {"Mettimi il film di Minecraft", "metti il film Minecraft", "Fammi vedere il film di Minecraft.",
+                                     "voglio guardare il film di Minecraft", "Play the Minecraft movie", "watch the movie Minecraft"}) {
+            const auto title = asked(sentence);
+            QVERIFY2(title.name == "minecraft" && title.kind == Intents::Title::Film && title.library, sentence);
+        }
+        const auto series = asked("mettimi la prossima puntata di Breaking Bad");
+        QCOMPARE(series.name, QString("breaking bad"));
+        QCOMPARE(series.kind, Intents::Title::Series);
+        QCOMPARE(asked("metti la serie Breaking Bad").name, QString("breaking bad"));
+        QCOMPARE(asked("metti Inception su Jellyfin").name, QString("inception"));
+        QVERIFY(asked("metti Inception su Jellyfin").library);
+        // Just a name may be an app; no name at all is for the assistant.
+        QCOMPARE(asked("Mettimi Netflix").name, QString("netflix"));
+        QVERIFY(!asked("Mettimi Netflix").library);
+        QVERIFY(asked("metti un film").name.isEmpty());
+
+        // Going on with something, by its name or without one.
+        const auto resumes = [](const QString &sentence) {
+            const auto intent = Intents::parse(sentence);
+            return intent.action == Intents::Resume ? "resume " + Intents::title(intent.argument).name : QString();
+        };
+        QCOMPARE(resumes("Riprendi Breaking Bad"), QString("resume breaking bad"));
+        QCOMPARE(resumes("continua a guardare la serie Breaking Bad"), QString("resume breaking bad"));
+        for (const char *sentence : {"Riprendi il film", "continua a guardare", "riprendi quello che stavo guardando", "keep watching",
+                                     "resume what I was watching", "riprendi da dove eravamo rimasti"})
+            QCOMPARE(resumes(sentence), QString("resume "));
+        QCOMPARE(Intents::parse("riprendi").action, Intents::Play);
+        QCOMPARE(Intents::parse("continua").action, Intents::Play);
+
+        // A kind of film.
+        const QStringList genres{"Azione", "Commedia", "Horror"};
+        QCOMPARE(asked("metti un film horror").name, QString("horror"));
+        QCOMPARE(asked("metti un film d'azione").name, QString("azione"));
+        QCOMPARE(Watching::genreIn(genres, "horror"), QString("Horror"));
+        QCOMPARE(Watching::genreIn(genres, "comm"), QString("Commedia"));
+        QCOMPARE(Watching::genreIn(genres, "co"), QString());
+        QCOMPARE(Watching::genreIn(genres, "minecraft"), QString());
+
+        const QStringList titles{"Inception", "Un film Minecraft", "Il Signore degli Anelli - La Compagnia dell'Anello", "The Matrix"};
+        QCOMPARE(Intents::matchTitle("minecraft", titles).index, 1);
+        QVERIFY(Intents::matchTitle("minecraft", titles).confidence > 0.85);
+        QCOMPARE(Intents::matchTitle("signore degli anelli", titles).index, 2);
+        QCOMPARE(Intents::matchTitle("incepton", titles).index, 0);
+        QCOMPARE(Intents::matchTitle("matrix", titles).index, 3);
+        QCOMPARE(Intents::matchTitle("porta", titles).index, -1);
+    }
+
+    void libraryItems()
+    {
+        const auto films = WatchItems::jellyfin(QJsonDocument::fromJson(R"({"Items":[
+            {"Id":"f","Name":"A film","Type":"Movie","RunTimeTicks":60000000000,"DateCreated":"2026-01-02T00:00:00Z",
+             "ImageTags":{"Primary":"tag"},"UserData":{"PlaybackPositionTicks":0,"Played":true}},
+            {"Id":"gone","Name":"No file","Type":"Movie","LocationType":"Virtual"}]})").object(),
+            QUrl("https://example.invalid"), WatchItems::All);
+        QCOMPARE(films.size(), 1);
+        QCOMPARE(films.first().type, WatchItem::Film);
+        QVERIFY(films.first().watched);
+        QCOMPARE(films.first().art.toString(), QString("https://example.invalid/Items/f/Images/Primary?maxHeight=720"));
+
+        // moc loses its way at a // in here, so the address is put in after.
+        const auto kodi = QJsonDocument::fromJson(QByteArray(R"({"result":{
+            "movies":[{"movieid":3,"label":"Other","runtime":5400,"playcount":1,"dateadded":"2026-03-01 10:00:00",
+                       "resume":{"position":0,"total":0},"art":{"thumb":"SITE/t","poster":"SITE/p"}}],
+            "tvshows":[{"tvshowid":7,"label":"Show","playcount":0,"dateadded":"2026-02-01 10:00:00","art":{"poster":"SITE/s"}}]}})").replace("SITE", "https://x.invalid")).object();
+        const auto others = WatchItems::kodi(kodi, false, {}, WatchItems::All);
+        QCOMPARE(others.size(), 1);
+        QCOMPARE(others.first().duration, 5400.0);
+        QCOMPARE(others.first().art.toString(), QString("https://x.invalid/p"));
+        const auto series = WatchItems::kodiSeries(kodi);
+        QCOMPARE(series.first().id, QString("tvshow:7"));
+        QCOMPARE(series.first().type, WatchItem::Series);
+
+        // Two servers together: the newest first, whichever has it.
+        const auto both = WatchItems::newest({films, others});
+        QCOMPARE(both.first().title, QString("Other"));
+        QCOMPARE(both.last().title, QString("A film"));
+    }
+
+    void theNextEpisode()
+    {
+        const auto episode = [](int season, int number, bool watched = false, double position = 0, const QString &played = {}) {
+            WatchItem item;
+            item.type = WatchItem::Episode;
+            item.id = QString("%1x%2").arg(season).arg(number);
+            item.series = "show";
+            item.season = season;
+            item.number = number;
+            item.watched = watched;
+            item.position = position;
+            item.lastPlayed = QDateTime::fromString(played, Qt::ISODate);
+            return item;
+        };
+        const auto next = [](const WatchProvider::Items &items) { const auto one = WatchItems::nextEpisode(items); return one ? one->id : QString(); };
+        QCOMPARE(next({}), QString());
+        // Never begun: the first one, not a special, in whatever order they come.
+        QCOMPARE(next({episode(0, 1), episode(1, 2), episode(1, 1)}), QString("1x1"));
+        QCOMPARE(next({episode(0, 1)}), QString("0x1"));
+        // Over to the next season.
+        QCOMPARE(next({episode(1, 1, true), episode(1, 2, true), episode(2, 1)}), QString("2x1"));
+        // Left halfway.
+        QCOMPARE(next({episode(1, 1, true, 0, "2026-01-01T00:00:00Z"), episode(1, 2, false, 300, "2026-01-02T00:00:00Z"), episode(1, 3)}), QString("1x2"));
+        // Seen again from an earlier one: it goes on from there, past the seen.
+        QCOMPARE(next({episode(1, 1, true, 0, "2026-03-01T00:00:00Z"), episode(1, 2, true, 0, "2026-01-02T00:00:00Z"), episode(1, 3)}), QString("1x3"));
+        // One skipped comes back at the end, and a series all seen starts over.
+        QCOMPARE(next({episode(1, 1), episode(1, 2, true)}), QString("1x1"));
+        QCOMPARE(next({episode(1, 1, true), episode(1, 2, true)}), QString("1x1"));
+
+        // A series left halfway does not show its next episode as well.
+        auto other = episode(1, 4);
+        other.series = "other";
+        const auto shown = WatchItems::withNext({episode(1, 2, false, 300)}, {episode(1, 3), other});
+        QCOMPARE(shown.size(), 2);
+        QCOMPARE(shown.last().series, QString("other"));
+        // Without a date it goes after what has one.
+        const auto sorted = WatchItems::sorted({other, episode(1, 2, false, 300, "2026-01-02T00:00:00Z")});
+        QCOMPARE(sorted.last().series, QString("other"));
+    }
+
+    void subtitlesInFilesOfTheirOwn()
+    {
+        const auto commands = WatchItems::subtitleCommands(QJsonDocument::fromJson(R"({"Id":"film","MediaSources":[{"Id":"src","DefaultSubtitleStreamIndex":0,
+            "MediaStreams":[{"Type":"Subtitle","Index":0,"Codec":"subrip","IsExternal":true,"IsTextSubtitleStream":true,"DisplayTitle":"Italian","Language":"ita"},
+                            {"Type":"Subtitle","Index":1,"Codec":"ass","IsExternal":true,"IsTextSubtitleStream":true},
+                            {"Type":"Subtitle","Index":2,"Codec":"PGSSUB","IsExternal":true,"IsTextSubtitleStream":false},
+                            {"Type":"Video","Index":3},
+                            {"Type":"Subtitle","Index":4,"Codec":"subrip","IsExternal":false,"IsTextSubtitleStream":true}]}]})").object(),
+            QUrl("http://example.invalid/media"));
+        QCOMPARE(commands.size(), 2);
+        QCOMPARE(commands.first(), (QJsonArray{"sub-add", "http://example.invalid/media/Videos/film/src/Subtitles/0/0/Stream.srt", "select", "Italian", "ita"}));
+        QCOMPARE(commands.last().at(2).toString(), QString("auto"));
+        QVERIFY(commands.last().at(1).toString().endsWith("/1/0/Stream.ass"));
+        QVERIFY(WatchItems::subtitleCommands({}, QUrl("http://example.invalid")).isEmpty());
+    }
+
+    void kodiPicturesAreToldByTheirData()
+    {
+        QImage image(4, 6, QImage::Format_RGB32);
+        image.fill(Qt::red);
+        for (const char *format : {"PNG", "JPG"}) {
+            QByteArray data;
+            QBuffer buffer(&data);
+            QVERIFY(buffer.open(QIODevice::WriteOnly) && image.save(&buffer, format));
+            QVERIFY(Kodi::isPicture(data));
+        }
+        QVERIFY(!Kodi::isPicture("<html><body>Not found</body></html>"));
+        QVERIFY(!Kodi::isPicture({}));
+    }
+
+    void kodiLibraryWhileClosed()
+    {
+        QTemporaryDir folder;
+        {
+            auto database = QSqlDatabase::addDatabase("QSQLITE", "kodi-test");
+            database.setDatabaseName(folder.filePath("MyVideos131.db"));
+            QVERIFY(database.open());
+            for (const char *statement : {
+                     "CREATE TABLE files(idFile INTEGER PRIMARY KEY, playCount INTEGER, lastPlayed TEXT, dateAdded TEXT)",
+                     "CREATE TABLE bookmark(idFile INTEGER, timeInSeconds DOUBLE, totalTimeInSeconds DOUBLE, type INTEGER)",
+                     "CREATE TABLE art(media_id INTEGER, media_type TEXT, type TEXT, url TEXT)",
+                     "CREATE TABLE movie(idMovie INTEGER, idFile INTEGER, c00 TEXT)",
+                     "CREATE TABLE genre(genre_id INTEGER, name TEXT)",
+                     "CREATE TABLE genre_link(genre_id INTEGER, media_id INTEGER, media_type TEXT)",
+                     "INSERT INTO genre VALUES (1,'Horror'),(2,'Drama'),(3,'Unused')",
+                     "INSERT INTO genre_link VALUES (1,2,'movie'),(1,9,'tvshow'),(2,1,'movie')",
+                     "CREATE TABLE tvshow(idShow INTEGER, c00 TEXT)",
+                     "CREATE TABLE episode(idEpisode INTEGER, idFile INTEGER, c00 TEXT, c12 TEXT, c13 TEXT, idShow INTEGER)",
+                     "INSERT INTO files VALUES (1,NULL,'2026-01-05 20:00:00','2026-01-01 10:00:00'),(2,1,NULL,'2026-02-01 10:00:00'),"
+                     "(3,1,'2026-01-06 20:00:00','2026-01-03 10:00:00'),(4,NULL,NULL,'2026-01-04 10:00:00')",
+                     "INSERT INTO bookmark VALUES (1,600,5400,1)",
+                     "INSERT INTO art VALUES (2,'movie','thumb','https://x.invalid/t'),(2,'movie','poster','https://x.invalid/p')",
+                     "INSERT INTO movie VALUES (1,1,'Halfway'),(2,2,'Newest')",
+                     "INSERT INTO tvshow VALUES (9,'Show')",
+                     "INSERT INTO episode VALUES (31,3,'Pilot','1','1',9),(32,4,'Second','1','2',9)"}) {
+                QSqlQuery query(database);
+                QVERIFY2(query.exec(statement), statement);
+            }
+        }
+        QSqlDatabase::removeDatabase("kodi-test");
+        const auto shelves = Kodi::localShelves(folder.path());
+        QVERIFY(shelves.watching && shelves.films && shelves.series);
+        QCOMPARE(shelves.watching->size(), 2);
+        QCOMPARE(shelves.watching->first().title, QString("Halfway"));
+        QCOMPARE(shelves.watching->last().id, QString("episode:32"));
+        QCOMPARE(shelves.films->size(), 2);
+        QCOMPARE(shelves.films->first().title, QString("Newest"));
+        QCOMPARE(shelves.films->first().art.toString(), QString("https://x.invalid/p"));
+        QCOMPARE(shelves.series->first().id, QString("tvshow:9"));
+        QVERIFY(!shelves.series->first().watched);
+        QCOMPARE(Kodi::localEpisodes(folder.path(), 9)->size(), 2);
+        QVERIFY(!Kodi::localShelves(folder.filePath("none")).films);
+
+        const auto search = [&](const QString &words) {
+            QStringList titles;
+            for (const auto &item : Kodi::localSearch(folder.path(), words).value_or(WatchProvider::Items()))
+                titles << item.title;
+            return titles;
+        };
+        QCOMPARE(search("new"), QStringList{"Newest"});
+        QCOMPARE(search("sho"), QStringList{"Show"});
+        QCOMPARE(search("%"), QStringList());
+        QCOMPARE(search("it's"), QStringList());
+        QCOMPARE(Kodi::localGenres(folder.path()), (QStringList{"Drama", "Horror"}));
+        const auto horror = Kodi::localSearch(folder.path(), "Horror", WatchProvider::Genre);
+        QVERIFY(horror);
+        QCOMPARE(horror->size(), 2);
+        QCOMPARE(horror->first().title, QString("Newest"));
+        QCOMPARE(horror->last().title, QString("Show"));
     }
 
     void fileBrowserSortKindsAndCache()
@@ -2371,6 +2671,9 @@ while :; do /bin/sleep 0.02; done
         QVERIFY(text.contains("Playing: \"Dune\""));
         QVERIFY(!text.contains("Installed games"));
         QVERIFY(Assistant::library({"Netflix"}, {}, {}).contains("Installed games: none"));
+        const QString library = Assistant::library({}, {}, {"Show"}, {"S1 E2, 45 min left"}, {"A film"}, {"Show"}, {"Horror"});
+        QVERIFY(library.contains("\"Show\" (S1 E2, 45 min left)"));
+        QVERIFY(library.contains("films in their library: \"A film\"") && library.contains("Genres in their library: \"Horror\""));
         QVERIFY(Assistant::describe({}).contains("Couch's home"));
         QCOMPARE(Assistant::playing("Playing", "Song", {"A", "B"}, "Album", "spotify"), QString("Playing: \"Song\" by A, B, from \"Album\", in spotify"));
         QVERIFY(Assistant::playing("Stopped", "Song", {}, {}, "mpv").isEmpty());

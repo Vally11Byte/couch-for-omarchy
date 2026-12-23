@@ -31,6 +31,7 @@ Item {
             [qsTr("Y, or hold A"), qsTr("Hold OK, or E"), qsTr("Move, recolor, or remove a tile")],
             ["LB / RB", "1–9", qsTr("Jump between sections")],
             [qsTr("↑ from the first row"), "", qsTr("The quick panel button, at the top right")],
+            [qsTr("↑ from the first row") + ", ←", "/", qsTr("Search")],
             ["Start", "?", qsTr("This help")],
             [qsTr("Hold %1").arg(combo), qsTr("Home, or Esc"), qsTr("Quick panel: sound, Wi-Fi, Bluetooth, settings, power")],
             ["", "D", qsTr("Go to the desktop")],

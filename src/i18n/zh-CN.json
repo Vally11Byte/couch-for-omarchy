@@ -680,5 +680,7 @@
   "Uninstalling %1": "正在卸载 %1",
   "Search for an app…": "搜索应用…",
   "%1 is installed, but has no app to open": "%1 已安装，但没有可打开的应用",
-  "%1 was not uninstalled": "%1 未卸载成功"
+  "%1 was not uninstalled": "%1 未卸载成功",
+  "TV series": "剧集",
+  "Could not find an episode to play": "找不到可播放的剧集"
 }

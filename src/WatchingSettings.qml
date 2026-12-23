@@ -34,6 +34,7 @@ Item {
     MenuSheet {
         id: providers
         unit: root.unit
+        covered: settings.shown
         title: qsTr("Continue watching")
         choices: [
             {id: "jellyfin", label: qsTr("Jellyfin"), checked: watching.jellyfinEnabled, enabled: !watching.busy},
@@ -52,6 +53,9 @@ Item {
     MenuSheet {
         id: settings
         unit: root.unit
+        nested: true
+        covered: editor.shown
+        crumb: qsTr("Continue watching")
         title: root.provider === "kodi" ? qsTr("Kodi") : qsTr("Jellyfin")
         subtitle: watching.status
         choices: {
@@ -90,6 +94,7 @@ Item {
 
     EditTextSheet {
         id: editor
+        z: 40 // over the menus, whose veil would cover it
         unit: root.unit
         title: root.fieldTitle
         secret: root.editing === "password"

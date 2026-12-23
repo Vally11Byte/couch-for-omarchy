@@ -682,5 +682,7 @@
   "Uninstalling %1": "Ina-uninstall ang %1",
   "Search for an app…": "Maghanap ng app…",
   "%1 is installed, but has no app to open": "Naka-install ang %1 pero walang app na mabubuksan",
-  "%1 was not uninstalled": "Hindi na-uninstall ang %1"
+  "%1 was not uninstalled": "Hindi na-uninstall ang %1",
+  "TV series": "Mga serye sa TV",
+  "Could not find an episode to play": "Walang nahanap na episode na mape-play"
 }

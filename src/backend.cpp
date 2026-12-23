@@ -1431,6 +1431,17 @@ void Backend::mediaCommand(const QString &method, bool onlyPlaying, const QStrin
     if (target == m_hyprland.ownWindow() && !m_running.isEmpty())
         target = m_running.first().address;
     const auto pid = m_hyprland.windowPid(target);
+    // An add-on can give Kodi the desktop's controls: they are the second try.
+    if (m_kodiMedia && m_hyprland.windowClass(target).contains("kodi", Qt::CaseInsensitive))
+        m_kodiMedia(method, [this, method, onlyPlaying, pid](bool done) {
+            if (!done)
+                mprisCommand(method, onlyPlaying, pid);
+        });
+    else
+        mprisCommand(method, onlyPlaying, pid);
+}
+
+void Backend::mprisCommand(const QString &method, bool onlyPlaying, qint64 pid) {
     const auto bus = QDBusConnection::sessionBus();
     auto unavailable = [this, onlyPlaying] {
         if (!onlyPlaying)
@@ -1831,6 +1842,7 @@ QString Backend::openByVoice(const QString &name) {
 QString Backend::executeVoice(Intents::Action action, const QString &argument, System &system) {
     switch (action) {
     case Intents::Open:
+    case Intents::Resume:
         return openByVoice(argument);
     case Intents::YouTube: {
         Tile search;

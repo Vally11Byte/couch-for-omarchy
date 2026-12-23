@@ -302,7 +302,7 @@ QByteArray Tiles::merge(const QByteArray &existing, const QList<Tile> &tiles, co
 }
 
 QStringList Tiles::builtInRows() {
-    return {"running", "watching", "drives", "apps", "games"};
+    return {"running", "watching", "library-films", "library-series", "drives", "apps", "games"};
 }
 
 QList<Tiles::Row> Tiles::parseRows(const QJsonArray &array) {

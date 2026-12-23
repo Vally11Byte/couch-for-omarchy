@@ -94,11 +94,13 @@ QString percent(const QString &value) { return value + "%"; }
 
 QString Skills::manual() {
     return R"(You are the expert on Couch itself, and explain it when asked. What there is to know:
-- The home has sections one above the other: Resume (apps in progress and things to keep watching), Apps, Games, Drives while one is plugged in, Files, and the user's own rows. Up and down change section, left and right move along it, OK (A on a controller) opens. The last tile of a section, +, adds an app, a site, or a TV app.
+- The home has sections one above the other: Resume (apps in progress and things to keep watching), Films and TV series (the newest on the user's Jellyfin or Kodi, when one is connected; a series opens at the next episode to watch), Apps, Games, Drives while one is plugged in, Files, and the user's own rows. Up and down change section, left and right move along it, OK (A on a controller) opens. The last tile of a section, +, adds an app, a site, or a TV app.
+- Search finds films, series, games, and apps by name, and films and series by genre: the magnifying glass at the top right, or / on a keyboard.
 - Holding OK on a tile (Y on a controller, E on a keyboard) opens its menu: move it, change its row, color, or browser, close it, remove it. With a mouse, press and hold a tile and drag it.
 - The quick panel has the volume, audio output, microphone, Bluetooth, Wi-Fi, TV, Settings, and Power. It opens with the button at the top right, Home on a remote, Esc on a keyboard, or by holding Select and Start on a controller, also over an app. From there a second press goes back to the home.
 - Inside an app, a short press of Select shows the on-screen keyboard, and L3 on a controller turns mouse mode on and off: the left stick moves the pointer, the right one scrolls.
 - Voice: hold R3 on a controller or V on a keyboard, speak, and let go; or press a remote's microphone key and speak.
+- Asked to put on a film or a series, use COMMAND: do watch: <title>, when Jellyfin or Kodi is connected (it is then in INFO: actions). For a kind of film, or when unsure which one, COMMAND: do find: <genre or words> shows them on the screen. What they have, and what they left halfway, is in INFO: library.
 - Back goes back one level. ? or Start opens the page with all the controls.
 - Settings has pages for voice and the assistant, web apps, continue watching (Jellyfin and Kodi), the screen, starting and sleeping, the controller and remote, and the release notes. The desktop theme and wallpaper belong to Omarchy, not to Couch.
 What only the user can do: type passwords, tokens, and addresses, pair a new Bluetooth device or TV, and drag a tile to another place in its row. For those, show the right screen and say what to press.)";
@@ -148,6 +150,7 @@ void Skills::teach(Controls &controls) const {
     screen("release-notes", QT_TR_NOOP("Release notes"), "what is new in Couch");
     screen("add-app", QT_TR_NOOP("Add an app"), "search and add apps, sites, and TV apps");
     screen("manage-rows", QT_TR_NOOP("Manage rows"), "create, rename, hide, and order the home's rows");
+    screen("search", QT_TR_NOOP("Search"), "find a film, a series, a game, or an app by its name");
     screen("files", QT_TR_NOOP("Files"), "browse videos, music, pictures, and drives");
 
     // Settings.
@@ -289,7 +292,8 @@ void Skills::teach(Controls &controls) const {
     // The home's sections, by their names on the screen.
     const auto sectionNames = [](const QVariantList &rows, bool all) {
         const QHash<QString, QString> builtIn{{"apps", Controls::tr("Apps")}, {"games", Controls::tr("Games")}, {"drives", Controls::tr("Drives")},
-                                              {"running", Controls::tr("In progress")}, {"watching", Controls::tr("Continue watching")}};
+                                              {"running", Controls::tr("In progress")}, {"watching", Controls::tr("Continue watching")},
+                                              {"library-films", Controls::tr("Films")}, {"library-series", Controls::tr("TV series")}};
         QList<QPair<QString, QString>> names;
         for (const auto &entry : rows) {
             const auto row = entry.toMap();
@@ -413,6 +417,24 @@ void Skills::teach(Controls &controls) const {
     item.values = [=] { return titles(sectionNames(r->list(), true)); };
     item.personal = item.asks = true;
     item.question = QT_TR_NOOP("Show or hide the row %1?");
+    controls.add(item);
+    item = action("watch", "play a film, or the next episode of a series, from the user's own Jellyfin or Kodi library, by its title", [w, b](const QString &name, const QString &) {
+        w->watch(name, [b, name](const QString &title) {
+            if (title.isEmpty())
+                emit b->operationFailed(Controls::tr("Could not find %1").arg(name));
+        });
+    });
+    item.values = [] { return QStringList(); };
+    item.free = true;
+    item.shown = [w] { return w->jellyfinEnabled() || w->kodiEnabled(); };
+    item.done = QT_TR_NOOP("Opening %1");
+    controls.add(item);
+    item = action("find", "show on the screen what there is by a name or a genre: films, series, games, apps", [c](const QString &words, const QString &) {
+        emit c->screenRequested("search", words);
+    });
+    item.values = [] { return QStringList(); };
+    item.free = true;
+    item.done = QT_TR_NOOP("Opening %1");
     controls.add(item);
     item = action("keep-watching", "go on with a film or series left halfway", [w](const QString &name, const QString &) {
         const auto one = named(w->items(), name, "title");

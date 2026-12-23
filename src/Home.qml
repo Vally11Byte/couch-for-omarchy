@@ -26,7 +26,7 @@ Item {
     function escapePressed() {
         if (launchOverlay.visible)
             launchOverlay.cancel()
-        else if (homeConfirm.shown || aiPage.shown || help.shown || releaseNotes.shown || quickPanel.shown || addSheet.shown || colorSheet.shown || moving
+        else if (homeConfirm.shown || aiPage.shown || help.shown || releaseNotes.shown || quickPanel.shown || addSheet.shown || searchPage.shown || colorSheet.shown || moving
                 || tileMenu.shown || engineMenu.shown || quitSheet.shown || rowsSheet.shown || watchingSettings.shown || filesPage.shown)
             handle(Gamepad.Back)
         else if (tv.tvAppShown)
@@ -45,6 +45,7 @@ Item {
         else if (rowsSheet.typing) rowsSheet.dismissEditor()
         else if (watchingSettings.typing) watchingSettings.dismissEditor()
         else if (addSheet.keyboardShown) addSheet.dismissKeyboard()
+        else if (searchPage.keyboardShown) searchPage.dismissKeyboard()
         else handle(Gamepad.Back)
     }
     // The home's sections, one above the other, numbered in the pill at
@@ -96,6 +97,13 @@ Item {
                     result.push({ key: "resume", title: rowTitle({ id: "watching", title: qsTr("Resume") }), glyph: "resume", items: items, adds: false })
                 continue
             }
+            // The newest films and series of Jellyfin and Kodi.
+            if (row.id === "library-films" || row.id === "library-series") {
+                const items = row.id === "library-films" ? watching.films : watching.series
+                if (items.length)
+                    result.push({ key: row.id, title: rowTitle(row), glyph: rowsSheet.glyphFor(row), items: items, adds: false })
+                continue
+            }
             // Drives and Files come right after Games, before the user's
             // own rows.
             if (row.id === "drives")
@@ -144,6 +152,8 @@ Item {
     readonly property bool onTile: currentItem.tileIndex !== undefined
     readonly property bool canMove: !!currentItem.key // tiles and Steam's games
 
+    // Rows of covers, which stand upright.
+    function portraitRow(key) { return key === "games" || key.startsWith("library-") }
     function rowNumber(key) {
         for (let i = 0; i < homeRows.length; ++i)
             if (homeRows[i].key === key)
@@ -258,7 +268,7 @@ Item {
     }
 
     // Something is open over the home, with keys and hints of its own.
-    readonly property bool covered: aiPage.shown || help.shown || releaseNotes.shown || quickPanel.shown || addSheet.shown || filesPage.shown || rowsSheet.shown
+    readonly property bool covered: aiPage.shown || help.shown || releaseNotes.shown || quickPanel.shown || addSheet.shown || searchPage.shown || filesPage.shown || rowsSheet.shown
         || tileMenu.shown || engineMenu.shown || quitSheet.shown || colorSheet.shown || watchingSettings.shown || homeConfirm.shown
 
     // Accept on something with a menu acts when let go, so that holding it
@@ -318,6 +328,7 @@ Item {
         if (watchingSettings.shown) { watchingSettings.handle(button); return }
         if (filesPage.shown) { filesPage.handle(button); return }
         if (rowsSheet.shown) { rowsSheet.handle(button); return }
+        if (searchPage.shown) { searchPage.handle(button); return }
         if (addSheet.shown) { addSheet.handle(button, usingPad); return }
         if (colorSheet.shown) { colorSheet.handle(button); return }
         for (const sheet of [tileMenu, engineMenu, quitSheet]) {
@@ -363,7 +374,7 @@ Item {
     property bool navigated: false
     // Couch's own update goes first; Omarchy's stays in the quick panel.
     readonly property bool couchUpdate: updater.available && !updater.busy
-    readonly property var topRight: (notesPill ? ["notes"] : []).concat(couchUpdate || system.updateAvailable ? ["update", "panel"] : ["panel"])
+    readonly property var topRight: (notesPill ? ["notes"] : []).concat(couchUpdate || system.updateAvailable ? ["update"] : []).concat(["search", "panel"])
     function handleTop(button) {
         const at = topRight.indexOf(topFocus)
         switch (button) {
@@ -373,6 +384,7 @@ Item {
         case Gamepad.Accept:
             if (topFocus === "notes") { topFocus = ""; releaseNotes.open(notesVersion) }
             else if (topFocus === "update") { topFocus = ""; openUpdate() }
+            else if (topFocus === "search") { topFocus = ""; searchPage.open(true) }
             else { topFocus = ""; quickPanel.open() }
             break
         }
@@ -404,8 +416,13 @@ Item {
     }
 
     function open() {
-        const item = currentItem
-        if (item.kind === "watching") { watching.play(item.provider, item.id); return }
+        const strip = rowsRepeater.itemAt(rowIndex)
+        const tile = strip ? strip.strip.itemAtIndex(current) : null
+        openItem(currentItem, tile ? tile.card : null)
+    }
+    // Opens anything the home or the search shows, from its card.
+    function openItem(item, card) {
+        if (item.kind === "watching" || item.kind === "library") { watching.play(item.provider, item.id); return }
         if (item.kind === "manage") { rowsSheet.open(rowKey); return }
         if (item.kind === "add") {
             addSheet.open(item.row)
@@ -427,10 +444,8 @@ Item {
             filesPage.open(item.path || "", item.kind === "drive" ? item.name : "")
             return
         }
-        const strip = rowsRepeater.itemAt(rowIndex)
-        const tile = strip ? strip.strip.itemAtIndex(current) : null
-        if (tile)
-            launchOverlay.prepare(tile.card.mapToItem(launchOverlay, 0, 0, tile.card.width, tile.card.height), item)
+        if (card)
+            launchOverlay.prepare(card.mapToItem(launchOverlay, 0, 0, card.width, card.height), item)
         if (item.kind === "steam")
             backend.playGame(backend.games[item.gameIndex].id)
         else
@@ -486,7 +501,7 @@ Item {
     function closeSheets() {
         panelReturn = null
         if (quickPanel.typing) quickPanel.dismissTyping()
-        for (const sheet of [quickPanel, addSheet, releaseNotes, tileMenu, engineMenu, quitSheet])
+        for (const sheet of [quickPanel, addSheet, searchPage, releaseNotes, tileMenu, engineMenu, quitSheet])
             if (sheet.shown) sheet.close()
         for (const sheet of [homeConfirm, help, colorSheet, filesPage]) sheet.shown = false
         rowsSheet.closeAll()
@@ -507,6 +522,7 @@ Item {
         else if (name === "controls") openHelp()
         else if (name === "continue-watching") watchingSettings.open()
         else if (name === "release-notes") releaseNotes.open("")
+        else if (name === "search") searchPage.open(!row, row)
         else if (name === "add-app") addSheet.open("apps")
         else if (name === "manage-rows") rowsSheet.open(rowKey)
         else if (name === "files") filesPage.open("", "")
@@ -543,6 +559,8 @@ Item {
                 backend.hideKeyboard()
             else if (win.Window.active && addSheet.keyboardShown)
                 addSheet.dismissKeyboard()
+            else if (win.Window.active && searchPage.keyboardShown)
+                searchPage.dismissKeyboard()
             else if (win.Window.active && watchingSettings.typing)
                 watchingSettings.dismissEditor()
             else if (win.Window.active && rowsSheet.typing)
@@ -647,7 +665,7 @@ Item {
 
     // Typing a custom address turns the single-key shortcuts off.
     // The panel over an app has the keyboard while it is up.
-    readonly property bool keys: !(Window.window && Window.window.overlayShown) && !addSheet.typing && !rowsSheet.typing && !watchingSettings.typing && !quickPanel.typing && !backend.panelShown && !backend.keyboardShown && !backend.mouseMode
+    readonly property bool keys: !(Window.window && Window.window.overlayShown) && !addSheet.typing && !searchPage.typing && !rowsSheet.typing && !watchingSettings.typing && !quickPanel.typing && !backend.panelShown && !backend.keyboardShown && !backend.mouseMode
     Shortcut { enabled: win.keys; sequence: "Left"; context: Qt.ApplicationShortcut; onActivated: win.arrowPressed(Gamepad.Left) }
     Shortcut { enabled: win.keys; sequence: "Right"; context: Qt.ApplicationShortcut; onActivated: win.arrowPressed(Gamepad.Right) }
     Shortcut { enabled: win.keys; sequence: "Up"; context: Qt.ApplicationShortcut; onActivated: win.arrowPressed(Gamepad.Up) }
@@ -690,12 +708,13 @@ Item {
     }
     Connections { target: assistant; function onPageOpened() { quickPanel.close() } }
 
-    readonly property bool letters: win.keys && !addSheet.shown
+    readonly property bool letters: win.keys && !addSheet.shown && !searchPage.shown
     Shortcut { enabled: win.letters; sequences: ["E", "Menu"]; context: Qt.ApplicationShortcut; onActivated: { win.usingPad = false; win.handle(Gamepad.Options) } }
     Shortcut { enabled: win.letters; sequence: "?"; context: Qt.ApplicationShortcut; onActivated: { win.usingPad = false; help.shown = !help.shown } }
     // M mutes while the quick panel is open, wherever its selection is.
     Shortcut { enabled: win.keys && quickPanel.shown; sequence: "M"; context: Qt.ApplicationShortcut; onActivated: { win.usingPad = false; system.toggleMute() } }
     Shortcut { enabled: win.keys && addSheet.shown; sequence: "/"; context: Qt.ApplicationShortcut; onActivated: { win.usingPad = false; addSheet.focusSearch() } }
+    Shortcut { enabled: win.letters && !win.covered && !win.moving; sequence: "/"; context: Qt.ApplicationShortcut; onActivated: { win.usingPad = false; win.topFocus = ""; searchPage.open(false) } }
     Shortcut { enabled: win.letters; sequence: "D"; context: Qt.ApplicationShortcut; onActivated: { win.usingPad = false; backend.showDesktop() } }
     Shortcut { enabled: win.letters; sequence: "X"; context: Qt.ApplicationShortcut; onActivated: { win.usingPad = false; win.handle(Gamepad.X) } }
     // 1 to 9 go straight to a section; Page Up and Down step through them.
@@ -767,7 +786,7 @@ Item {
             anchors { left: parent.left; right: parent.right; top: parent.top
                       leftMargin: parent.side; rightMargin: parent.side; topMargin: parent.topEdge }
             height: win.unit * 6.3
-            opacity: win.introRest * (1 - addSheet.opacity) * (1 - aiPage.opacity)
+            opacity: win.introRest * (1 - addSheet.opacity) * (1 - searchPage.opacity) * (1 - aiPage.opacity)
 
             // Anchored rather than placed, so right to left puts it on the right.
             SectionPill {
@@ -882,17 +901,24 @@ Item {
                         color: modelData.alert ? theme.urgent : theme.textMuted
                     }
                 }
-                Rectangle {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: win.unit * 5.2; height: width
-                    radius: theme.radius > 0 ? height / 2 : 0
-                    border.color: theme.panelBorder
-                    border.width: theme.borderWidth
-                    color: win.topFocus === "panel" ? theme.accent : theme.surface
-                    FocusRing { shown: win.topFocus === "panel"; radius: parent.radius }
-                    Glyph { anchors.centerIn: parent; name: "tune"; size: win.unit * 2.8
-                            color: win.topFocus === "panel" ? theme.accentForeground : theme.foreground }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: quickPanel.open() }
+                // The search and the quick panel.
+                Repeater {
+                    model: [{ id: "search", glyph: "search" }, { id: "panel", glyph: "tune" }]
+                    delegate: Rectangle {
+                        required property var modelData
+                        readonly property bool picked: win.topFocus === modelData.id
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: win.unit * 5.2; height: width
+                        radius: theme.radius > 0 ? height / 2 : 0
+                        border.color: theme.panelBorder
+                        border.width: theme.borderWidth
+                        color: picked ? theme.accent : theme.surface
+                        FocusRing { shown: parent.picked; radius: parent.radius }
+                        Glyph { anchors.centerIn: parent; name: modelData.glyph; size: win.unit * 2.8
+                                color: parent.picked ? theme.accentForeground : theme.foreground }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                    onClicked: { win.topFocus = ""; if (modelData.id === "search") searchPage.open(true); else quickPanel.open() } }
+                    }
                 }
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
@@ -979,7 +1005,7 @@ Item {
             // the scroll knows where a row will be once the sizes settle.
             function headerHeight(u) { return u * 6 }
             function stripHeight(key, u) {
-                return key === "resume" || key === "drives" ? u * 28.5 : key === "games" ? u * 33.5 : u * 25
+                return key === "resume" || key === "drives" ? u * 28.5 : win.portraitRow(key) ? u * 33.5 : u * 25
             }
             function rowHeight(index, u) {
                 const row = win.homeRows[index]
@@ -1007,7 +1033,7 @@ Item {
             Component.onCompleted: contentY = scrollTarget()
             // Gone under the + screen: in Glassy only the frosted desktop
             // shows through it, not the tiles.
-            opacity: win.introRest * (1 - addSheet.opacity) * (1 - aiPage.opacity)
+            opacity: win.introRest * (1 - addSheet.opacity) * (1 - searchPage.opacity) * (1 - aiPage.opacity)
 
             Column {
                 id: rowsColumn
@@ -1122,7 +1148,7 @@ Item {
                                     y: homeRow.u * 1.6
                                     unit: homeRow.u
                                     fullUnit: win.unit
-                                    portrait: homeRow.key === "games"
+                                    portrait: win.portraitRow(homeRow.key)
                                     tile: strip.tiles[model.name] || ({})
                                     selected: homeRow.open && index === strip.picked && win.topFocus === ""
                                     lifted: selected && win.moving
@@ -1161,7 +1187,8 @@ Item {
                             { key: k.accept, label: qsTr("Done"), action: () => { win.moving = false } }]
                 if (win.topFocus !== "")
                     return [{ key: k.accept, label: win.topFocus === "notes" ? qsTr("What's new")
-                                                  : win.topFocus === "update" ? (win.couchUpdate ? qsTr("Update Couch") : qsTr("Update system")) : qsTr("Quick panel") },
+                                                  : win.topFocus === "update" ? (win.couchUpdate ? qsTr("Update Couch") : qsTr("Update system"))
+                                                  : win.topFocus === "search" ? qsTr("Search") : qsTr("Quick panel") },
                             ...(win.topRight.length > 1 ? [{ key: "← →", label: qsTr("Move") }] : []),
                             { key: "↓", label: qsTr("Content") }]
                 const hints = []
@@ -1178,6 +1205,7 @@ Item {
                             pad ? { key: x, label: qsTr("Remove from the list"), action: () => win.secondary() }
                                 : { key: k.edit, label: qsTr("Options"), action: edit }, ...more]
                 if (item.kind === "add") hints.push({ key: k.accept, label: qsTr("Add"), action: accept })
+                else if (item.kind === "library" && item.position > 0) hints.push({ key: k.accept, label: qsTr("Resume"), action: accept })
                 else if (item.kind === "steam") hints.push({ key: k.accept, label: qsTr("Play"), action: accept })
                 else hints.push({ key: k.accept, label: qsTr("Open"), action: accept })
                 if (win.canMove || item.kind === "drive")
@@ -1258,7 +1286,7 @@ Item {
                     return [{ id: "openDrive", label: qsTr("Open"), icon: "folder" }, { id: "externalFiles", label: qsTr("Open in Files"), icon: "desktop" },
                             { id: "eject", label: qsTr("Eject"), icon: "usb" }, { id: "manageRows", label: qsTr("Manage rows"), icon: "settings", section: " " }]
                 if (tile.kind === "watching")
-                    return [{ id: "play", label: qsTr("Play"), icon: "play" }, { id: "dismiss", label: qsTr("Remove from Continue watching"), icon: "close" },
+                    return [{ id: "play", label: qsTr("Resume"), icon: "play" }, { id: "dismiss", label: qsTr("Remove from Continue watching"), icon: "close" },
                             { id: "manageRows", label: qsTr("Manage rows"), icon: "settings", section: " " }]
                 if (tile.kind === "steam")
                     return [{ id: "play", label: qsTr("Play"), icon: "play" }, { id: "move", label: qsTr("Move tile"), icon: "switch" },
@@ -1439,6 +1467,13 @@ Item {
             keyNames: win.keyNames
             onAdded: (name) => win.showToast(qsTr("%1 added").arg(name))
             onNotice: (message) => win.showToast(message)
+        }
+
+        SearchPage {
+            id: searchPage
+            unit: win.unit
+            keyNames: win.keyNames
+            onChosen: (item, card) => win.openItem(item, card)
         }
 
         FileBrowserPage {

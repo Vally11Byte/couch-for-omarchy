@@ -32,7 +32,9 @@ needs_password() {
     fi
 }
 
-missing=$(pacman -T qt6-base qt6-declarative qt6-wayland qt6-svg qt6-imageformats layer-shell-qt gcc make cmake || true)
+# mpv-mpris lets Couch and the media keys pause mpv, which cannot be asked to
+# by itself.
+missing=$(pacman -T mpv-mpris qt6-base qt6-declarative qt6-wayland qt6-svg qt6-imageformats layer-shell-qt gcc make cmake || true)
 if [ -n "$missing" ]; then
     needs_password
     # shellcheck disable=SC2086

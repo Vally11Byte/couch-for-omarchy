@@ -682,5 +682,7 @@
   "Uninstalling %1": "Poistetaan %1",
   "Search for an app…": "Hae sovellusta…",
   "%1 is installed, but has no app to open": "%1 on asennettu, mutta siinä ei ole avattavaa sovellusta",
-  "%1 was not uninstalled": "Kohdetta %1 ei poistettu"
+  "%1 was not uninstalled": "Kohdetta %1 ei poistettu",
+  "TV series": "TV-sarjat",
+  "Could not find an episode to play": "Toistettavaa jaksoa ei löytynyt"
 }

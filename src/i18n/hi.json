@@ -682,5 +682,7 @@
   "Uninstalling %1": "%1 अनइंस्टॉल हो रहा है",
   "Search for an app…": "ऐप खोजें…",
   "%1 is installed, but has no app to open": "%1 इंस्टॉल है लेकिन खोलने के लिए कोई ऐप नहीं है",
-  "%1 was not uninstalled": "%1 अनइंस्टॉल नहीं हुआ"
+  "%1 was not uninstalled": "%1 अनइंस्टॉल नहीं हुआ",
+  "TV series": "टीवी सीरीज़",
+  "Could not find an episode to play": "चलाने के लिए कोई एपिसोड नहीं मिला"
 }

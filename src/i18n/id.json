@@ -680,5 +680,7 @@
   "Uninstalling %1": "Mencopot %1",
   "Search for an app…": "Cari aplikasi…",
   "%1 is installed, but has no app to open": "%1 terpasang tetapi tidak punya aplikasi untuk dibuka",
-  "%1 was not uninstalled": "%1 tidak dicopot"
+  "%1 was not uninstalled": "%1 tidak dicopot",
+  "TV series": "Serial TV",
+  "Could not find an episode to play": "Tidak dapat menemukan episode untuk diputar"
 }

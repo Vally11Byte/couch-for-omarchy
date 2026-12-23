@@ -684,5 +684,7 @@
   "Uninstalling %1": "Šalinama %1",
   "Search for an app…": "Ieškoti programos…",
   "%1 is installed, but has no app to open": "%1 įdiegta, bet neturi programos, kurią būtų galima atverti",
-  "%1 was not uninstalled": "%1 nebuvo pašalinta"
+  "%1 was not uninstalled": "%1 nebuvo pašalinta",
+  "TV series": "Serialai",
+  "Could not find an episode to play": "Nepavyko rasti serijos, kurią būtų galima paleisti"
 }

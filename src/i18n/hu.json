@@ -682,5 +682,7 @@
   "Uninstalling %1": "%1 eltávolítása",
   "Search for an app…": "Alkalmazás keresése…",
   "%1 is installed, but has no app to open": "%1 telepítve van, de nincs megnyitható alkalmazása",
-  "%1 was not uninstalled": "%1 nem lett eltávolítva"
+  "%1 was not uninstalled": "%1 nem lett eltávolítva",
+  "TV series": "Sorozatok",
+  "Could not find an episode to play": "Nem található lejátszható epizód"
 }

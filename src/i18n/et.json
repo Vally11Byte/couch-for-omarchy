@@ -682,5 +682,7 @@
   "Uninstalling %1": "Eemaldan %1",
   "Search for an app…": "Otsi rakendust…",
   "%1 is installed, but has no app to open": "%1 on paigaldatud, kuid sel pole avatavat rakendust",
-  "%1 was not uninstalled": "%1 jäi eemaldamata"
+  "%1 was not uninstalled": "%1 jäi eemaldamata",
+  "TV series": "Sarjad",
+  "Could not find an episode to play": "Esitatavat osa ei leitud"
 }

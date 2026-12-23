@@ -682,5 +682,7 @@
   "Uninstalling %1": "%1 kaldırılıyor",
   "Search for an app…": "Uygulama ara…",
   "%1 is installed, but has no app to open": "%1 yüklü ama açılacak bir uygulaması yok",
-  "%1 was not uninstalled": "%1 kaldırılmadı"
+  "%1 was not uninstalled": "%1 kaldırılmadı",
+  "TV series": "Diziler",
+  "Could not find an episode to play": "Oynatılacak bölüm bulunamadı"
 }

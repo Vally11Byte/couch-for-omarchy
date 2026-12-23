@@ -184,7 +184,9 @@ QStringList FileBrowser::mpvInputArguments() const {
         "GAMEPAD_ACTION_DOWN cycle pause\n"
         "GAMEPAD_DPAD_LEFT seek -10\nGAMEPAD_DPAD_RIGHT seek 10\n"
         "GAMEPAD_ACTION_UP cycle sub\nGAMEPAD_ACTION_LEFT cycle audio\n"
-        "GAMEPAD_ACTION_RIGHT quit\n";
+        "GAMEPAD_ACTION_RIGHT quit\n"
+        // A remote's OK arrives as Enter, which mpv keeps for playlists.
+        "ENTER cycle pause\nKP_ENTER cycle pause\n";
     if (!input.open(QIODevice::WriteOnly) || input.write(bindings) != bindings.size() || !input.commit())
         return {};
     return {"--input-gamepad=yes", "--input-conf=" + input.fileName()};

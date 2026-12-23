@@ -690,5 +690,7 @@
   "Uninstalling %1": "جارٍ إلغاء تثبيت %1",
   "Search for an app…": "ابحث عن تطبيق…",
   "%1 is installed, but has no app to open": "%1 مثبّت لكن ليس له تطبيق لفتحه",
-  "%1 was not uninstalled": "لم يُلغَ تثبيت %1"
+  "%1 was not uninstalled": "لم يُلغَ تثبيت %1",
+  "TV series": "مسلسلات",
+  "Could not find an episode to play": "تعذّر العثور على حلقة لتشغيلها"
 }

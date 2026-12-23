@@ -684,5 +684,7 @@
   "Uninstalling %1": "Деинсталирам %1",
   "Search for an app…": "Тражи апликацију…",
   "%1 is installed, but has no app to open": "%1 је инсталиран, али нема апликацију за отварање",
-  "%1 was not uninstalled": "%1 није деинсталиран"
+  "%1 was not uninstalled": "%1 није деинсталиран",
+  "TV series": "Серије",
+  "Could not find an episode to play": "Није пронађена епизода за репродукцију"
 }

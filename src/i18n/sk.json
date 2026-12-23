@@ -684,5 +684,7 @@
   "Uninstalling %1": "Odinštalúvam %1",
   "Search for an app…": "Hľadať aplikáciu…",
   "%1 is installed, but has no app to open": "%1 je nainštalované, ale nemá žiadnu aplikáciu na otvorenie",
-  "%1 was not uninstalled": "%1 sa neodinštalovalo"
+  "%1 was not uninstalled": "%1 sa neodinštalovalo",
+  "TV series": "Seriály",
+  "Could not find an episode to play": "Nenašla sa epizóda na prehratie"
 }

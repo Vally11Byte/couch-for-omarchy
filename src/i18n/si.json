@@ -682,5 +682,7 @@
   "Uninstalling %1": "%1 අස්ථාපනය වෙමින්",
   "Search for an app…": "යෙදුමක් සොයන්න…",
   "%1 is installed, but has no app to open": "%1 ස්ථාපනය කර ඇති නමුත් විවෘත කිරීමට යෙදුමක් නැත",
-  "%1 was not uninstalled": "%1 අස්ථාපනය නොවීය"
+  "%1 was not uninstalled": "%1 අස්ථාපනය නොවීය",
+  "TV series": "ටීවී කතා මාලා",
+  "Could not find an episode to play": "වාදනය කිරීමට කථාංගයක් සොයාගත නොහැකි විය"
 }

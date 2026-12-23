@@ -682,5 +682,7 @@
   "Uninstalling %1": "Fjarlægi %1",
   "Search for an app…": "Leita að forriti…",
   "%1 is installed, but has no app to open": "%1 er uppsett en hefur ekkert forrit til að opna",
-  "%1 was not uninstalled": "%1 var ekki fjarlægt"
+  "%1 was not uninstalled": "%1 var ekki fjarlægt",
+  "TV series": "Þáttaraðir",
+  "Could not find an episode to play": "Enginn þáttur fannst til að spila"
 }

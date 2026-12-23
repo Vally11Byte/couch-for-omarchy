@@ -680,5 +680,7 @@
   "Uninstalling %1": "กำลังถอนการติดตั้ง %1",
   "Search for an app…": "ค้นหาแอป…",
   "%1 is installed, but has no app to open": "ติดตั้ง %1 แล้วแต่ไม่มีแอปให้เปิด",
-  "%1 was not uninstalled": "ไม่ได้ถอนการติดตั้ง %1"
+  "%1 was not uninstalled": "ไม่ได้ถอนการติดตั้ง %1",
+  "TV series": "ซีรีส์",
+  "Could not find an episode to play": "ไม่พบตอนที่จะเล่น"
 }

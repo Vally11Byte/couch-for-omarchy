@@ -680,5 +680,7 @@
   "Uninstalling %1": "%1 をアンインストール中",
   "Search for an app…": "アプリを検索…",
   "%1 is installed, but has no app to open": "%1 はインストールされていますが、開けるアプリがありません",
-  "%1 was not uninstalled": "%1 はアンインストールされませんでした"
+  "%1 was not uninstalled": "%1 はアンインストールされませんでした",
+  "TV series": "TVシリーズ",
+  "Could not find an episode to play": "再生するエピソードが見つかりませんでした"
 }

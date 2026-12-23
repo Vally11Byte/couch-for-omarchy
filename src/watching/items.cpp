@@ -21,9 +21,32 @@ QString episodeLabel(int season, int episode) {
     return QCoreApplication::translate("Watching", "S%1 E%2").arg(season).arg(episode);
 }
 
+QDateTime kodiDate(const QString &text) {
+    const auto date = QDateTime::fromString(text, Qt::ISODate);
+    return date.isValid() ? date : QDateTime::fromString(text, "yyyy-MM-dd HH:mm:ss");
 }
 
-WatchProvider::Items WatchItems::jellyfin(const QJsonObject &response, const QUrl &server) {
+QUrl kodiArt(const QString &picture, const QUrl &endpoint) {
+    if (picture.startsWith('/') && QFileInfo::exists(picture))
+        return QUrl::fromLocalFile(picture);
+    if (picture.startsWith("image://") && !endpoint.isEmpty()) {
+        QUrl art = endpoint;
+        art.setPath("/image/" + QString::fromLatin1(QUrl::toPercentEncoding(picture)), QUrl::TolerantMode);
+        return art;
+    }
+    if (picture.startsWith("https://") || picture.startsWith("http://") || picture.startsWith("file://"))
+        return QUrl(picture);
+    return {};
+}
+
+// Dates that are missing go last, in the order they came.
+bool later(const QDateTime &left, const QDateTime &right) {
+    return left.isValid() && (!right.isValid() || left > right);
+}
+
+}
+
+WatchProvider::Items WatchItems::jellyfin(const QJsonObject &response, const QUrl &server, Which which) {
     WatchProvider::Items items;
     for (const auto &value : response.value("Items").toArray()) {
         const auto entry = value.toObject();
@@ -33,9 +56,17 @@ WatchProvider::Items WatchItems::jellyfin(const QJsonObject &response, const QUr
         item.id = entry.value("Id").toString();
         item.position = progress.value("PlaybackPositionTicks").toDouble() / 10000000;
         item.duration = entry.value("RunTimeTicks").toDouble() / 10000000;
-        if (item.id.isEmpty() || item.position <= 0)
+        // An episode a server only knows about has no file to play.
+        if (item.id.isEmpty() || (which == Halfway && item.position <= 0) || entry.value("LocationType") == "Virtual")
             continue;
         item.title = entry.value("Name").toString();
+        const QString type = entry.value("Type").toString();
+        item.type = type == "Series" ? WatchItem::Series : type == "Episode" ? WatchItem::Episode : WatchItem::Film;
+        item.watched = progress.value("Played").toBool();
+        item.series = entry.value("SeriesId").toString();
+        item.season = entry.value("ParentIndexNumber").toInt(-1);
+        item.number = entry.value("IndexNumber").toInt(-1);
+        item.added = QDateTime::fromString(entry.value("DateLastMediaAdded").toString(entry.value("DateCreated").toString()), Qt::ISODate);
         const QString series = entry.value("SeriesName").toString();
         if (!series.isEmpty()) {
             item.subtitle = episodeSubtitle(item.title, entry.value("ParentIndexNumber").toInt(-1),
@@ -52,12 +83,15 @@ WatchProvider::Items WatchItems::jellyfin(const QJsonObject &response, const QUr
             item.art.setPath(server.path() + "/Items/" + seriesId + "/Images/Backdrop/0");
         else
             item.art = QUrl();
+        // Posters come much larger than a tile.
+        if (which == All && !item.art.isEmpty())
+            item.art.setQuery("maxHeight=720");
         items.append(item);
     }
     return items;
 }
 
-WatchProvider::Items WatchItems::kodi(const QJsonObject &response, bool episodes, const QUrl &endpoint) {
+WatchProvider::Items WatchItems::kodi(const QJsonObject &response, bool episodes, const QUrl &endpoint, Which which) {
     WatchProvider::Items items;
     const auto entries = response.value("result").toObject().value(episodes ? "episodes" : "movies").toArray();
     for (const auto &value : entries) {
@@ -68,8 +102,16 @@ WatchProvider::Items WatchItems::kodi(const QJsonObject &response, bool episodes
         item.provider = "kodi";
         item.position = resume.value("position").toDouble();
         item.duration = resume.value("total").toDouble();
-        if (id < 0 || item.position <= 0)
+        if (item.duration <= 0)
+            item.duration = entry.value("runtime").toDouble();
+        if (id < 0 || (which == Halfway && item.position <= 0))
             continue;
+        item.type = episodes ? WatchItem::Episode : WatchItem::Film;
+        item.watched = entry.value("playcount").toInt() > 0;
+        if (episodes && entry.contains("tvshowid"))
+            item.series = "tvshow:" + QString::number(entry.value("tvshowid").toInt());
+        item.season = entry.value("season").toInt(-1);
+        item.number = entry.value("episode").toInt(-1);
         item.id = (episodes ? "episode:" : "movie:") + QString::number(id);
         item.title = entry.value("label").toString();
         const QString show = entry.value("showtitle").toString();
@@ -79,27 +121,117 @@ WatchProvider::Items WatchItems::kodi(const QJsonObject &response, bool episodes
             item.title = show;
         }
         const auto art = entry.value("art").toObject();
-        const QString picture = art.value("thumb").toString(art.value("poster").toString(art.value("tvshow.poster").toString()));
-        if (picture.startsWith('/') && QFileInfo::exists(picture))
-            item.art = QUrl::fromLocalFile(picture);
-        else if (picture.startsWith("image://") && !endpoint.isEmpty()) {
-            item.art = endpoint;
-            item.art.setPath("/image/" + QString::fromLatin1(QUrl::toPercentEncoding(picture)), QUrl::TolerantMode);
-        } else if (picture.startsWith("https://") || picture.startsWith("http://") || picture.startsWith("file://")) {
-            item.art = QUrl(picture);
-        }
-        const auto lastPlayed = entry.value("lastplayed").toString();
-        item.lastPlayed = QDateTime::fromString(lastPlayed, Qt::ISODate);
-        if (!item.lastPlayed.isValid())
-            item.lastPlayed = QDateTime::fromString(lastPlayed, "yyyy-MM-dd HH:mm:ss");
+        QString picture = art.value("thumb").toString(art.value("poster").toString(art.value("tvshow.poster").toString()));
+        // The row of films stands its pictures upright.
+        if (!episodes && which == All)
+            picture = art.value("poster").toString(picture);
+        item.art = kodiArt(picture, endpoint);
+        item.lastPlayed = kodiDate(entry.value("lastplayed").toString());
+        item.added = kodiDate(entry.value("dateadded").toString());
         items.append(item);
     }
     return items;
 }
 
+WatchProvider::Items WatchItems::kodiSeries(const QJsonObject &response, const QUrl &endpoint) {
+    WatchProvider::Items items;
+    for (const auto &value : response.value("result").toObject().value("tvshows").toArray()) {
+        const auto entry = value.toObject();
+        const int id = entry.value("tvshowid").toInt(-1);
+        if (id < 0)
+            continue;
+        const auto art = entry.value("art").toObject();
+        WatchItem item;
+        item.provider = "kodi";
+        item.type = WatchItem::Series;
+        item.id = "tvshow:" + QString::number(id);
+        item.title = entry.value("label").toString();
+        item.watched = entry.value("playcount").toInt() > 0;
+        item.art = kodiArt(art.value("poster").toString(art.value("thumb").toString()), endpoint);
+        item.lastPlayed = kodiDate(entry.value("lastplayed").toString());
+        item.added = kodiDate(entry.value("dateadded").toString());
+        items.append(item);
+    }
+    return items;
+}
+
+std::optional<WatchItem> WatchItems::nextEpisode(WatchProvider::Items episodes) {
+    // Specials are not part of the story, unless there is nothing else.
+    const auto special = [](const WatchItem &item) { return item.season == 0; };
+    if (!std::all_of(episodes.cbegin(), episodes.cend(), special))
+        episodes.erase(std::remove_if(episodes.begin(), episodes.end(), special), episodes.end());
+    if (episodes.isEmpty())
+        return {};
+    std::stable_sort(episodes.begin(), episodes.end(), [](const auto &left, const auto &right) {
+        return left.season != right.season ? left.season < right.season : left.number < right.number;
+    });
+    // From the one played last: itself when left halfway, or the first one
+    // after it not seen yet. Seen episodes may carry no date; then the last
+    // of them counts.
+    qsizetype last = -1;
+    for (qsizetype i = 0; i < episodes.size(); ++i) {
+        const auto &item = episodes.at(i);
+        if ((item.watched || item.position > 0) && (last < 0 || !later(episodes.at(last).lastPlayed, item.lastPlayed)))
+            last = i;
+    }
+    if (last >= 0 && episodes.at(last).position > 0)
+        return episodes.at(last);
+    for (qsizetype step = 1; step <= episodes.size(); ++step) {
+        const auto &item = episodes.at((last + step) % episodes.size());
+        if (!item.watched)
+            return item;
+    }
+    return episodes.first(); // all seen: again from the start
+}
+
+WatchProvider::Items WatchItems::withNext(WatchProvider::Items halfway, const WatchProvider::Items &next) {
+    for (const auto &item : next) {
+        const bool there = std::any_of(halfway.cbegin(), halfway.cend(), [&](const WatchItem &other) {
+            return other.id == item.id || (!item.series.isEmpty() && other.series == item.series);
+        });
+        if (!there)
+            halfway << item;
+    }
+    return halfway;
+}
+
+WatchProvider::Items WatchItems::newest(const QList<WatchProvider::Items> &lists) {
+    WatchProvider::Items all;
+    int filled = 0;
+    for (const auto &list : lists) {
+        filled += !list.isEmpty();
+        all += list;
+    }
+    if (filled > 1)
+        std::stable_sort(all.begin(), all.end(), [](const auto &left, const auto &right) { return later(left.added, right.added); });
+    return all;
+}
+
+QList<QJsonArray> WatchItems::subtitleCommands(const QJsonObject &item, const QUrl &server) {
+    QList<QJsonArray> commands;
+    const auto source = item.value("MediaSources").toArray().first().toObject();
+    const int chosen = source.value("DefaultSubtitleStreamIndex").toInt(-1);
+    for (const auto &value : source.value("MediaStreams").toArray()) {
+        const auto stream = value.toObject();
+        // Those inside the file mpv finds by itself.
+        if (stream.value("Type") != "Subtitle" || !stream.value("IsExternal").toBool() || !stream.value("IsTextSubtitleStream").toBool())
+            continue;
+        const QString codec = stream.value("Codec").toString().toLower();
+        const QString format = codec == "ass" || codec == "ssa" ? codec : codec == "webvtt" || codec == "vtt" ? "vtt" : "srt";
+        const int index = stream.value("Index").toInt();
+        QUrl url = server;
+        url.setPath(server.path() + QString("/Videos/%1/%2/Subtitles/%3/0/Stream.%4")
+                                        .arg(item.value("Id").toString(), source.value("Id").toString()).arg(index).arg(format));
+        // The one the user's Jellyfin settings pick is shown at once.
+        commands << QJsonArray{"sub-add", url.toString(QUrl::FullyEncoded), index == chosen ? "select" : "auto",
+                               stream.value("DisplayTitle").toString(), stream.value("Language").toString()};
+    }
+    return commands;
+}
+
 WatchProvider::Items WatchItems::sorted(WatchProvider::Items items) {
     std::stable_sort(items.begin(), items.end(), [](const auto &left, const auto &right) {
-        return left.lastPlayed > right.lastPlayed;
+        return later(left.lastPlayed, right.lastPlayed);
     });
     return items;
 }

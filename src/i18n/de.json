@@ -682,5 +682,7 @@
   "Uninstalling %1": "%1 wird deinstalliert",
   "Search for an app…": "Nach einer App suchen…",
   "%1 is installed, but has no app to open": "%1 ist installiert, hat aber keine App zum Öffnen",
-  "%1 was not uninstalled": "%1 wurde nicht deinstalliert"
+  "%1 was not uninstalled": "%1 wurde nicht deinstalliert",
+  "TV series": "Serien",
+  "Could not find an episode to play": "Keine Folge zum Abspielen gefunden"
 }

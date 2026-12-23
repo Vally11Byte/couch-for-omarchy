@@ -686,5 +686,7 @@
   "Uninstalling %1": "Удаление %1",
   "Search for an app…": "Найти приложение…",
   "%1 is installed, but has no app to open": "%1 установлено, но в нём нет приложения, которое можно открыть",
-  "%1 was not uninstalled": "%1 не удалено"
+  "%1 was not uninstalled": "%1 не удалено",
+  "TV series": "Сериалы",
+  "Could not find an episode to play": "Не удалось найти серию для воспроизведения"
 }

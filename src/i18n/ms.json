@@ -680,5 +680,7 @@
   "Uninstalling %1": "Menyahpasang %1",
   "Search for an app…": "Cari apl…",
   "%1 is installed, but has no app to open": "%1 dipasang tetapi tiada apl untuk dibuka",
-  "%1 was not uninstalled": "%1 tidak dinyahpasang"
+  "%1 was not uninstalled": "%1 tidak dinyahpasang",
+  "TV series": "Siri TV",
+  "Could not find an episode to play": "Tidak dapat mencari episod untuk dimainkan"
 }

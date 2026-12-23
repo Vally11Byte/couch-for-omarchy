@@ -686,5 +686,7 @@
   "Uninstalling %1": "Odstranjujem %1",
   "Search for an app…": "Poišči aplikacijo…",
   "%1 is installed, but has no app to open": "%1 je nameščen, vendar nima aplikacije za odpiranje",
-  "%1 was not uninstalled": "%1 ni bil odstranjen"
+  "%1 was not uninstalled": "%1 ni bil odstranjen",
+  "TV series": "Serije",
+  "Could not find an episode to play": "Ni bilo mogoče najti epizode za predvajanje"
 }

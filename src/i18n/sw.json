@@ -682,5 +682,7 @@
   "Uninstalling %1": "Inaondoa %1",
   "Search for an app…": "Tafuta programu…",
   "%1 is installed, but has no app to open": "%1 imesakinishwa lakini haina programu ya kufungua",
-  "%1 was not uninstalled": "%1 haikuondolewa"
+  "%1 was not uninstalled": "%1 haikuondolewa",
+  "TV series": "Mfululizo wa TV",
+  "Could not find an episode to play": "Hakuna kipindi cha kucheza kilichopatikana"
 }

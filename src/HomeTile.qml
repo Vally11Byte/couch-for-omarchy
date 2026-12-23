@@ -38,7 +38,7 @@ Item {
     readonly property string kind: tile.kind || ""
     readonly property bool resume: kind === "running" || kind === "watching" || kind === "drive"
     readonly property bool system: kind === "add" || kind === "manage" || kind === "place" || tile.action === "browser"
-    readonly property string picture: kind === "watching" || kind === "steam" ? (tile.art || "")
+    readonly property string picture: kind === "watching" || kind === "library" || kind === "steam" ? (tile.art || "")
                                     : kind === "running" ? (tile.thumb || "") : ""
     readonly property bool available: tile.available !== false
     function ms(value) { return theme.motion ? value : 0 }
@@ -61,8 +61,18 @@ Item {
     // Something to keep watching: where, and how much is left.
     function watchingLine() {
         const source = tile.provider === "kodi" ? "Kodi" : tile.provider === "jellyfin" ? "Jellyfin" : ""
-        const left = tile.duration > 0 ? qsTr("%1 left").arg(minutes((tile.duration - tile.position) / 60)) : ""
+        // The next episode of a series has all of its time ahead.
+        const left = !(tile.duration > 0) ? "" : tile.position > 0 ? qsTr("%1 left").arg(minutes((tile.duration - tile.position) / 60))
+                                                                   : minutes(tile.duration / 60)
         return [source, left].filter(part => part !== "").join(" · ")
+    }
+    // A film or series of the library, in the little room under a cover:
+    // a mark once seen, then its server when there are two, or how long it is.
+    function libraryLine() {
+        const both = watching.jellyfinEnabled && watching.kodiEnabled
+        const about = both ? (tile.provider === "kodi" ? "Kodi" : "Jellyfin")
+                           : !tile.watched && tile.duration > 0 ? minutes(tile.duration / 60) : ""
+        return [tile.watched ? theme.glyph("check") : "", about].filter(part => part !== "").join(" ")
     }
 
     // Every tile has the same size, whatever it holds, and so has every
@@ -123,7 +133,7 @@ Item {
         Image {
             readonly property bool corner: root.kind === "running" && picture.visible
             visible: !root.system && root.kind !== "drive"
-                     && !((root.kind === "watching" || root.kind === "steam") && picture.visible)
+                     && !((root.kind === "watching" || root.kind === "library" || root.kind === "steam") && picture.visible)
             anchors.centerIn: corner ? undefined : root.resume ? pictureArea : parent
             x: root.unit * 1.2
             y: pictureArea.height - height - root.unit * 1.2
@@ -140,11 +150,12 @@ Item {
         // System tiles and drives: a glyph of the theme's font.
         Glyph {
             anchors.centerIn: root.resume ? pictureArea : parent
-            visible: root.system || root.kind === "drive" || (root.kind === "watching" && !picture.visible)
+            visible: root.system || root.kind === "drive" || ((root.kind === "watching" || root.kind === "library") && !picture.visible)
             size: root.system ? root.unit * 4 : root.unit * 7
             color: root.selected ? theme.foreground : theme.textMuted
             name: root.kind === "add" ? "plus" : root.kind === "manage" ? "settings"
                 : root.kind === "drive" ? "usb" : root.kind === "watching" ? "play"
+                : root.kind === "library" ? (tile.series ? "tv" : "film")
                 : root.kind === "place" ? (tile.glyph || "folder") : tile.action === "browser" ? "globe" : ""
         }
 
@@ -178,8 +189,10 @@ Item {
 
         // How far along: a thin bar along the foot of the picture.
         Rectangle {
-            visible: root.kind === "watching" && tile.duration > 0
-            anchors { left: pictureArea.left; right: pictureArea.right; bottom: pictureArea.bottom }
+            // On a cover it sits inside, clear of the round corners.
+            readonly property bool cover: root.kind === "library"
+            visible: (root.kind === "watching" || cover) && tile.duration > 0 && tile.position > 0
+            anchors { left: pictureArea.left; right: pictureArea.right; bottom: pictureArea.bottom; margins: cover ? root.unit * 1.2 : 0 }
             height: root.unit * 0.75
             color: theme.surfaceStrong
             Rectangle {
@@ -216,6 +229,7 @@ Item {
             textFormat: Text.PlainText
             active: root.selected
             text: root.kind === "watching" ? root.watchingLine()
+                : root.kind === "library" ? root.libraryLine()
                 : root.kind === "drive" ? [qsTr("USB drive"), tile.size || ""].filter(part => part !== "").join(" · ")
                 : root.kind === "running" ? root.openFor()
                 : !root.available ? qsTr("Not installed")

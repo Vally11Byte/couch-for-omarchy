@@ -682,5 +682,7 @@
   "Uninstalling %1": "%1 ان انسٹال ہو رہا ہے",
   "Search for an app…": "ایپ تلاش کریں…",
   "%1 is installed, but has no app to open": "%1 انسٹال ہے لیکن کھولنے کو کوئی ایپ نہیں",
-  "%1 was not uninstalled": "%1 ان انسٹال نہیں ہوا"
+  "%1 was not uninstalled": "%1 ان انسٹال نہیں ہوا",
+  "TV series": "ٹی وی سیریز",
+  "Could not find an episode to play": "چلانے کے لیے کوئی قسط نہیں ملی"
 }

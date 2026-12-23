@@ -3,9 +3,9 @@
 #include <QRegularExpression>
 #include <QHash>
 #include <QList>
+#include <algorithm>
 
-namespace {
-QString folded(const QString &text) {
+QString Intents::folded(const QString &text) {
     QString result;
     for (const auto c : text.toCaseFolded().normalized(QString::NormalizationForm_D)) {
         if (c.category() == QChar::Mark_NonSpacing)
@@ -14,6 +14,8 @@ QString folded(const QString &text) {
     }
     return result.simplified();
 }
+
+namespace {
 
 const QRegularExpression filler(R"(\b(?:per favore|please|puoi|can you)\b)");
 const QRegularExpression article(R"(^(?:(?:the|il|lo|la|i|gli|le|un|una|l) )+)");
@@ -48,7 +50,7 @@ Intents::Result Intents::parse(const QString &sentence) {
     static const QHash<QString, Action> commands{
         {"home", Home}, {"torna alla home", Home}, {"go home", Home},
         {"chiudi", Close}, {"close", Close}, {"desktop", Desktop},
-        {"pausa", Pause}, {"pause", Pause}, {"riprendi", Play}, {"play", Play}, {"resume", Play},
+        {"pausa", Pause}, {"pause", Pause}, {"riprendi", Play}, {"play", Play}, {"resume", Play}, {"continua", Play}, {"continue", Play},
         {"muto", Mute}, {"mute", Mute}, {"togli il muto", Unmute}, {"togli muto", Unmute}, {"unmute", Unmute},
         {"alza il volume", Louder}, {"alza volume", Louder}, {"volume up", Louder},
         {"abbassa il volume", Quieter}, {"abbassa volume", Quieter}, {"volume down", Quieter},
@@ -90,7 +92,16 @@ Intents::Result Intents::parse(const QString &sentence) {
             return {YouTube, query, 1};
     }
 
-    static const QRegularExpression open(R"(^(?:apri|metti|avvia|open|play) (.+)$)");
+    // "Keep watching", "resume the film", "resume what I was watching".
+    static const QRegularExpression resume(R"(^(?:riprendi(?:mi)?|continua|resume|continue|keep)(?: (?:a )?(?:vedere|guardare|watching))?(?: (.+))?$)");
+    static const QRegularExpression unnamed(R"(^(?:(?:quello|cio|what|da dove|where)(?: .*)?|da (?:li|qui))$)");
+    if (const auto again = resume.match(command); again.hasMatch()) {
+        const QString what = again.captured(1);
+        return {Resume, what.contains(unnamed) ? QString() : what, 1};
+    }
+
+    static const QRegularExpression open(R"(^(?:apri(?:mi)?|metti(?:mi)?|avvia(?:mi)?|riproduci|guarda|guardiamo|fammi (?:vedere|guardare|partire)|fai partire|)"
+                                         R"((?:voglio|vorrei) (?:vedere|guardare)|open|play|watch|put on|start|show me|i want to (?:see|watch)) (.+)$)");
     const auto app = open.match(command);
     if (app.hasMatch())
         return {Open, app.captured(1), 1};
@@ -107,6 +118,49 @@ Intents::Match Intents::match(const QString &name, const QStringList &candidates
         const QString candidate = withoutArticle(folded(candidates[i]));
         const double score = similarity(query, candidate);
         if (score >= 0.72 && score > best.confidence)
+            best = {int(i), score};
+    }
+    return best;
+}
+
+Intents::Title Intents::title(const QString &spoken) {
+    Title result;
+    QString text = withoutArticle(folded(spoken));
+    static const QRegularExpression server(R"( (?:su|da|on|from) (?:jellyfin|kodi)$)");
+    if (text.contains(server)) {
+        text.remove(server);
+        result.library = true;
+    }
+    static const QRegularExpression episode(R"(^(?:(?:prossim[oa]|next|ultim[oa]) )?(?:episodio|puntata|episode)(?: |$)(?:(?:di|d|del|dell|dello|della|dei|degli|delle|of) )?)");
+    static const QRegularExpression series(R"(^(?:serie(?: tv)?|telefilm|tv series|tv show|series|show)(?: |$)(?:(?:di|d|del|dell|dello|della|dei|degli|delle|su|about|called) )?)");
+    static const QRegularExpression film(R"(^(?:film|movie)(?: |$)(?:(?:di|d|del|dell|dello|della|dei|degli|delle|su|about|called) )?)");
+    static const QRegularExpression filmLast(R"( (?:film|movie)$)");
+    const auto cut = [&](const QRegularExpression &words, Title::Kind kind) {
+        if (!text.contains(words))
+            return false;
+        text.remove(words);
+        result.kind = kind;
+        result.library = true;
+        return true;
+    };
+    cut(episode, Title::Series) || cut(series, Title::Series) || cut(film, Title::Film) || cut(filmLast, Title::Film);
+    result.name = withoutArticle(text.simplified());
+    return result;
+}
+
+Intents::Match Intents::matchTitle(const QString &name, const QStringList &titles) {
+    Match best = match(name, titles);
+    const QString query = withoutArticle(folded(name));
+    const QStringList words = query.split(' ', Qt::SkipEmptyParts);
+    if (words.isEmpty())
+        return best;
+    for (qsizetype i = 0; i < titles.size(); ++i) {
+        const QString title = withoutArticle(folded(titles[i]));
+        const QStringList has = title.split(' ');
+        if (!std::all_of(words.cbegin(), words.cend(), [&](const QString &word) { return has.contains(word); }))
+            continue;
+        const double score = 0.75 + 0.25 * qMin(1.0, double(query.size()) / title.size());
+        if (score > best.confidence)
             best = {int(i), score};
     }
     return best;

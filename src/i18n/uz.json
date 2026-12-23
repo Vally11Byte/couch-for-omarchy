@@ -682,5 +682,7 @@
   "Uninstalling %1": "%1 oʻchirib tashlanmoqda",
   "Search for an app…": "Ilova qidirish…",
   "%1 is installed, but has no app to open": "%1 oʻrnatilgan, lekin ochiladigan ilovasi yoʻq",
-  "%1 was not uninstalled": "%1 oʻchirib tashlanmadi"
+  "%1 was not uninstalled": "%1 oʻchirib tashlanmadi",
+  "TV series": "Seriallar",
+  "Could not find an episode to play": "Ijro etiladigan qism topilmadi"
 }

@@ -682,5 +682,7 @@
   "Uninstalling %1": "Деинсталиране на %1",
   "Search for an app…": "Търсене на приложение…",
   "%1 is installed, but has no app to open": "%1 е инсталирано, но няма приложение за отваряне",
-  "%1 was not uninstalled": "%1 не беше деинсталирано"
+  "%1 was not uninstalled": "%1 не беше деинсталирано",
+  "TV series": "Сериали",
+  "Could not find an episode to play": "Не е намерен епизод за пускане"
 }

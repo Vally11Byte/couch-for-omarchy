@@ -84,7 +84,9 @@ public:
     // only the weather.
     static QString lookups(bool searches, bool screen = false);
     static QString describe(const Scene &scene);
-    static QString library(const QStringList &apps, const QStringList &games, const QStringList &watching);
+    // `where` says how far each of `watching` is; the rest is their library.
+    static QString library(const QStringList &apps, const QStringList &games, const QStringList &watching, const QStringList &where = {},
+                           const QStringList &films = {}, const QStringList &series = {}, const QStringList &genres = {});
     // How to make a page, on a background and in colors of the theme.
     static QString pageGuide(const QString &background, const QString &text, const QString &accent);
     // A line of `playing`, from what a player says; empty when nothing is on.

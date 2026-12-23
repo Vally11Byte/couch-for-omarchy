@@ -143,7 +143,7 @@ public:
     static QStringList builtInRows();
     // The rows Couch fills by itself (open apps, Continue watching, plugged-in
     // drives). A tile never goes in one: it would sit among things it is not.
-    static QStringList automaticRows() { return {"running", "watching", "drives"}; }
+    static QStringList automaticRows() { return {"running", "watching", "library-films", "library-series", "drives"}; }
     static QList<Row> parseRows(const QJsonArray &array);
     static QJsonArray serializeRows(const QList<Row> &rows);
     static QString resolveRow(const QString &id, const QList<Row> &rows);

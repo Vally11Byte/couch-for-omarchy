@@ -682,5 +682,7 @@
   "Uninstalling %1": "Avinstallerar %1",
   "Search for an app…": "Sök efter en app…",
   "%1 is installed, but has no app to open": "%1 är installerat men har ingen app att öppna",
-  "%1 was not uninstalled": "%1 avinstallerades inte"
+  "%1 was not uninstalled": "%1 avinstallerades inte",
+  "TV series": "Tv-serier",
+  "Could not find an episode to play": "Hittade inget avsnitt att spela upp"
 }

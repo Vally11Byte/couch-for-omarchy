@@ -684,5 +684,7 @@
   "Uninstalling %1": "Odinstalovávám %1",
   "Search for an app…": "Hledat aplikaci…",
   "%1 is installed, but has no app to open": "%1 je nainstalováno, ale nemá žádnou aplikaci k otevření",
-  "%1 was not uninstalled": "%1 nebylo odinstalováno"
+  "%1 was not uninstalled": "%1 nebylo odinstalováno",
+  "TV series": "Seriály",
+  "Could not find an episode to play": "Nepodařilo se najít epizodu k přehrání"
 }

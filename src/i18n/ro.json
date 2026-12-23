@@ -684,5 +684,7 @@
   "Uninstalling %1": "Se dezinstalează %1",
   "Search for an app…": "Caută o aplicație…",
   "%1 is installed, but has no app to open": "%1 este instalat, dar nu are nicio aplicație de deschis",
-  "%1 was not uninstalled": "%1 nu a fost dezinstalat"
+  "%1 was not uninstalled": "%1 nu a fost dezinstalat",
+  "TV series": "Seriale",
+  "Could not find an episode to play": "Nu s-a găsit niciun episod de redat"
 }

@@ -682,5 +682,7 @@
   "Uninstalling %1": "Απεγκατάσταση του %1",
   "Search for an app…": "Αναζήτηση εφαρμογής…",
   "%1 is installed, but has no app to open": "Το %1 είναι εγκατεστημένο αλλά δεν έχει εφαρμογή για άνοιγμα",
-  "%1 was not uninstalled": "Το %1 δεν απεγκαταστάθηκε"
+  "%1 was not uninstalled": "Το %1 δεν απεγκαταστάθηκε",
+  "TV series": "Σειρές",
+  "Could not find an episode to play": "Δεν βρέθηκε επεισόδιο για αναπαραγωγή"
 }

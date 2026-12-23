@@ -688,5 +688,7 @@
   "Uninstalling %1": "Ag díshuiteáil %1",
   "Search for an app…": "Cuardaigh aip…",
   "%1 is installed, but has no app to open": "Tá %1 suiteáilte ach níl aip ar bith aige le hoscailt",
-  "%1 was not uninstalled": "Níor díshuiteáladh %1"
+  "%1 was not uninstalled": "Níor díshuiteáladh %1",
+  "TV series": "Sraitheanna teilifíse",
+  "Could not find an episode to play": "Níor aimsíodh eipeasóid le seinm"
 }

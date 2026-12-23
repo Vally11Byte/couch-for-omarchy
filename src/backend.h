@@ -10,6 +10,8 @@
 #include <QTimer>
 #include <QVariantList>
 
+#include <functional>
+
 #include "hyprland.h"
 #include "intents.h"
 #include "pointer.h"
@@ -104,6 +106,9 @@ public:
     bool pauseOnLeave() const { return m_settings.pauseOnLeave; }
     static bool onOmarchy();
     void setPauseOnLeave(bool on);
+    // How Kodi, which the desktop's media controls do not reach, is told to
+    // play or pause; it answers whether it could.
+    void setKodiMedia(std::function<void(const QString &, std::function<void(bool)>)> media) { m_kodiMedia = std::move(media); }
     bool showWallpaper() const { return m_settings.showWallpaper; }
     void setShowWallpaper(bool on);
     QString wallpaperBlur() const { return m_settings.wallpaperBlur; }
@@ -360,6 +365,8 @@ private:
     void finishShowTv(bool fromApp);
     void pauseMedia(const QString &window);
     void mediaCommand(const QString &method, bool onlyPlaying = false, const QString &window = {});
+    void mprisCommand(const QString &method, bool onlyPlaying, qint64 pid);
+    std::function<void(const QString &, std::function<void(bool)>)> m_kodiMedia;
     void openTerminalTask(const QString &task, const QString &name, const QString &icon, const QString &command = {});
     QString openByVoice(const QString &name);
     void closeWindow(const QString &window);

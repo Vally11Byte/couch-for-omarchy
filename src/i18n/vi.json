@@ -680,5 +680,7 @@
   "Uninstalling %1": "Đang gỡ cài đặt %1",
   "Search for an app…": "Tìm ứng dụng…",
   "%1 is installed, but has no app to open": "%1 đã được cài đặt nhưng không có ứng dụng để mở",
-  "%1 was not uninstalled": "%1 chưa được gỡ cài đặt"
+  "%1 was not uninstalled": "%1 chưa được gỡ cài đặt",
+  "TV series": "Phim bộ",
+  "Could not find an episode to play": "Không tìm thấy tập nào để phát"
 }
