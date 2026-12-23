@@ -707,5 +707,7 @@
   "Wrong password, try again": "Forkert adgangskode, prøv igen",
   "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch læser sine svar højt. Du kan ændre stemmen og dens hastighed senere under Indstillinger.",
   "Listen": "Lyt",
-  "Which one?": "Hvilken?"
+  "Which one?": "Hvilken?",
+  "Sounds": "Lyde",
+  "Wood": "Træ"
 }

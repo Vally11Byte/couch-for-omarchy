@@ -579,7 +579,8 @@ void Voice::sampleLevel() {
         m_levels.removeFirst();
     emit feedbackChanged();
     emit levelsChanged();
-    if (!m_handsFree)
+    // Couch's own sound at the start is not the user speaking.
+    if (!m_handsFree || m_held.elapsed() < m_chime)
         return;
     const auto state = m_speech.feed(now, m_held.elapsed());
     if (state == SpeechEnd::Finished) {

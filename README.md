@@ -88,11 +88,11 @@ background, and asks for your password on screen when it needs it.
 
 Press the remote's microphone button and say "open Netflix", "pause", or
 "volume down". Speech is understood on your PC, unless you choose a cloud
-service. These quick commands work with no AI at all, in every language of
-Couch's interface, plus English and Italian. When a name fits several things
-("open YouTube" with YouTube TV there too), Couch shows them and asks which
-one. The phrases are in [src/voice-commands.txt](src/voice-commands.txt):
-corrections from people who speak the language are welcome.
+service. These quick commands work with no AI at all, in all 50 of Couch's
+languages. When a name fits several things ("open YouTube" with YouTube TV
+there too), Couch shows them and asks which one. The phrases are in
+[src/voice-commands.txt](src/voice-commands.txt): corrections from people who
+speak the language are welcome.
 
 ![Voice commands lower the volume and find adventure films and series](docs/media/voice.gif)
 
@@ -145,6 +145,8 @@ and Home brings you back.
   does the TV.
 - **Use the TV's own remote for Couch**, with a USB HDMI-CEC adapter.
 - **Manage the PC from the sofa:** sound, Wi-Fi, Bluetooth, updates, and power.
+- **Hear what you press:** short, quiet sounds in three styles, wood, kalimba, or
+  neon, or none at all.
 - **Fit any TV:** change the size of everything, and fix a picture that is cut
   off at the edges.
 

@@ -705,5 +705,7 @@
   "Wrong password, try again": "パスワードが違います。もう一度お試しください",
   "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch は回答を読み上げます。声と速さは後から設定で変更できます。",
   "Listen": "聴く",
-  "Which one?": "どれですか？"
+  "Which one?": "どれですか？",
+  "Sounds": "効果音",
+  "Wood": "木"
 }

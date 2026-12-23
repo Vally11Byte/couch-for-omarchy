@@ -705,5 +705,7 @@
   "Wrong password, try again": "密碼錯誤,請重試",
   "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch 會朗讀它的回答。之後可以在設定中變更聲音和語速。",
   "Listen": "試聽",
-  "Which one?": "哪一個？"
+  "Which one?": "哪一個？",
+  "Sounds": "音效",
+  "Wood": "木質"
 }

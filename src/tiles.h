@@ -55,6 +55,8 @@ public:
         bool showWallpaper = true;
         // How blurred the wallpaper is: none, light, medium, or strong.
         QString wallpaperBlur = "medium";
+        // The sounds of Couch's screens: a style of Sounds, or "off".
+        QString sounds = "wood";
         // After a resume from sleep, bring the TV's workspace back to the
         // screen (an app opened from Couch stays in front).
         bool wakeToTv = false;

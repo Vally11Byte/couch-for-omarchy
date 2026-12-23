@@ -1,4 +1,5 @@
 #include "backend.h"
+#include "sounds.h"
 #include "voice.h"
 
 #include <QNetworkInterface>
@@ -932,6 +933,13 @@ void Backend::setWallpaperBlur(const QString &blur) {
     if (!blurs.contains(blur) || blur == m_settings.wallpaperBlur)
         return;
     m_settings.wallpaperBlur = blur;
+    save();
+}
+
+void Backend::setSounds(const QString &style) {
+    if (!Sounds::styles().contains(style) || style == m_settings.sounds)
+        return;
+    m_settings.sounds = style;
     save();
 }
 

@@ -135,6 +135,7 @@ ApplicationWindow {
     }
 
     function handle(button) {
+        sounds.pressed(button)
         if (confirm.shown) { confirm.handle(button); return }
         // The help pages with left and right; back leaves it.
         if (page === "help") {

@@ -57,6 +57,7 @@ Item {
         else tried("move")
     }
     function handle(button) {
+        sounds.pressed(button)
         if (button === Gamepad.X) finish()
         else if (button === Gamepad.Accept) accept()
         else if (button === Gamepad.Back) tried("back")

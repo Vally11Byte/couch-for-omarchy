@@ -30,6 +30,7 @@
 #include "intents.h"
 #include "backend.h"
 #include "voice.h"
+#include "sounds.h"
 #include "speaker.h"
 #include "assistant.h"
 #include "lookup.h"
@@ -149,11 +150,13 @@ private slots:
     {
         QTemporaryDir root;
         // Home, moving between rows, help, the add page, the quick panel,
-        // a tile's menu, the first run, typing Jellyfin's address,
+        // a tile's menu, the first run, typing Jellyfin's address
+        // and leaving it, which has to give the arrows back to the home,
         // a search that opens what it finds, the library, and connecting a
         // server from the first run.
         const QStringList runs{"", "Down,Down,Up,Right", "Menu", "X", "Up,Accept", "Options", "Setup,Accept,Accept",
                                "Watching,Accept,Accept,Accept",
+                               "Watching,Accept,Accept,Accept,Back,Back,Back,Back",
                                "Search,Down,Down,Right,Accept,Menu,Accept",
                                "Films,Up,Accept,R1,Down,Accept,Back",
                                "Setup,Accept,Accept,Accept,Accept,Accept,Up,Accept,Down,Accept,Accept"};
@@ -165,7 +168,8 @@ private slots:
             QVERIFY(QDir(home).mkpath(".config/couch"));
             QFile tiles(home + "/.config/couch/tiles.json");
             QVERIFY(tiles.open(QIODevice::WriteOnly));
-            tiles.write("{\"setupAsked\": true, \"tiles\": ["
+            // The tour would take the presses for itself.
+            tiles.write("{\"setupAsked\": true, \"tourDone\": true, \"tiles\": ["
                         "{\"name\": \"Wikipedia\", \"url\": \"https://www.wikipedia.org\", \"row\": \"apps\"},"
                         "{\"name\": \"Terminal\", \"action\": \"terminal\", \"row\": \"apps\"},"
                         "{\"name\": \"A game\", \"command\": \"true\", \"row\": \"games\"}]}");
@@ -1164,6 +1168,33 @@ private slots:
         QCOMPARE(Voice::transcript(progress + " Apri\n YouTube.\n"), QString("Apri YouTube."));
         QCOMPARE(Voice::transcript(progress), QString());
         QCOMPARE(Voice::transcript("2026-01-01T12:00:00Z INFO Model ready\nHome\n"), QString("Home"));
+    }
+
+    void soundsOfEachStyle()
+    {
+        for (const auto &style : Sounds::styles()) {
+            for (int sound = Sounds::Move; sound <= Sounds::Error; ++sound) {
+                const QByteArray bytes = Sounds::samples(style, Sounds::Sound(sound));
+                if (style == "off") {
+                    QVERIFY(bytes.isEmpty());
+                    continue;
+                }
+                int loudest = 0;
+                for (qsizetype i = 0; i + 1 < bytes.size(); i += 2)
+                    loudest = qMax(loudest, qAbs(int(qint16(uchar(bytes[i]) | uchar(bytes[i + 1]) << 8))));
+                // Heard, never loud, and over quickly.
+                QVERIFY2(loudest > 800 && loudest < 14000, qPrintable(style + QString::number(sound) + ' ' + QString::number(loudest)));
+                QVERIFY(Sounds::milliseconds(style, Sounds::Sound(sound)) < (sound == Sounds::Move ? 100 : 700));
+            }
+        }
+        QVERIFY(!Sounds::heldArrow(-1));
+        QVERIFY(!Sounds::heldArrow(180));
+        QVERIFY(Sounds::heldArrow(Gamepad::repeatInterval(1)));
+        QCOMPARE(Tiles::parseSettings(R"({"tiles":[]})").sounds, QString("wood"));
+        QCOMPARE(Tiles::parseSettings(R"({"sounds":"drums"})").sounds, QString("wood"));
+        Tiles::Settings settings;
+        settings.sounds = "off";
+        QCOMPARE(Tiles::parseSettings(Tiles::serialize(Tiles::defaults(), settings)).sounds, QString("off"));
     }
 
     void voicePowerNeedsFreshConfirmation()

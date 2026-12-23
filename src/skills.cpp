@@ -1,4 +1,5 @@
 #include "skills.h"
+#include "sounds.h"
 
 #include "assistant.h"
 #include "backend.h"
@@ -184,6 +185,12 @@ void Skills::teach(Controls &controls) const {
         [b] { return b->showWallpaper(); });
     item.named = [](const QString &value) {
         return value == "none" ? Controls::tr("None") : value == "light" ? Controls::tr("Light") : value == "strong" ? Controls::tr("Strong") : Controls::tr("Medium");
+    };
+    controls.add(item);
+    item = setting("sounds", "the short sounds of the buttons and the voice, by style", QT_TR_NOOP("Sounds"), "settings", "sounds",
+        [] { return Sounds::styles(); }, [b] { return b->sounds(); }, [b](const QString &to) { b->setSounds(to); });
+    item.named = [](const QString &value) {
+        return value == "off" ? Controls::tr("Off") : value == "wood" ? Controls::tr("Wood") : value == "neon" ? QString("Neon") : QString("Kalimba");
     };
     controls.add(item);
     item = setting("web-apps-browser", "the browser sites open in; Firefox blocks ads", QT_TR_NOOP("Web apps"), "settings", "browser",

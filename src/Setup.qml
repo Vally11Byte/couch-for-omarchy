@@ -286,6 +286,7 @@ Item {
 
     function handle(button) {
         if (fitting) return
+        sounds.pressed(button)
         if (connect.shown) { connect.handle(button); return }
         if (languageSheet.shown) { languageSheet.handle(button); return }
         if (button === Gamepad.Down) { atButtons = true; return }

@@ -1,5 +1,6 @@
 #include "gamepad.h"
 #include "tiles.h"
+#include "sounds.h"
 
 #include <cmath>
 
@@ -152,6 +153,8 @@ Tiles::Settings Tiles::parseSettings(const QByteArray &json) {
     static const QStringList blurs{"none", "light", "medium", "strong"};
     if (const QString blur = object.value("wallpaperBlur").toString(); blurs.contains(blur))
         settings.wallpaperBlur = blur;
+    if (const QString sounds = object.value("sounds").toString(); Sounds::styles().contains(sounds))
+        settings.sounds = sounds;
     settings.pauseOnLeave = object.value("pauseOnLeave").toBool(settings.pauseOnLeave);
     settings.wakeToTv = object.value("wakeToTv").toBool(settings.wakeToTv);
     settings.guideButton = object.value("guideButton").toBool(settings.guideButton);
@@ -224,6 +227,7 @@ QByteArray Tiles::serialize(const QList<Tile> &tiles, const Settings &settings) 
                                      {"pauseOnLeave", settings.pauseOnLeave},
                                      {"showWallpaper", settings.showWallpaper},
                                      {"wallpaperBlur", settings.wallpaperBlur},
+                                     {"sounds", settings.sounds},
                                      {"wakeToTv", settings.wakeToTv},
                                      {"guideButton", settings.guideButton},
                                      {"remoteKeys", settings.remoteKeys},

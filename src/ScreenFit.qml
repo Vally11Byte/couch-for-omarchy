@@ -36,6 +36,7 @@ Item {
     }
 
     function handle(button) {
+        sounds.pressed(button)
         switch (button) {
         case Gamepad.Up: case Gamepad.Down: current = 1 - current; break
         case Gamepad.Left: change(-1); break

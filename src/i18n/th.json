@@ -705,5 +705,7 @@
   "Wrong password, try again": "รหัสผ่านไม่ถูกต้อง ลองอีกครั้ง",
   "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch อ่านคำตอบออกเสียง คุณเปลี่ยนเสียงและความเร็วได้ภายหลังในการตั้งค่า",
   "Listen": "ฟัง",
-  "Which one?": "อันไหน"
+  "Which one?": "อันไหน",
+  "Sounds": "เสียงเอฟเฟกต์",
+  "Wood": "ไม้"
 }

@@ -123,6 +123,9 @@ public:
     // Called around the making of an answer, whose words are then in the
     // language of the voice that reads them.
     void setAnswerScope(std::function<void(bool)> scope) { m_answerScope = std::move(scope); }
+    // How long the sound that says it listens lasts, in milliseconds: the
+    // microphone hears it too, and it is not speech.
+    void setChime(int milliseconds) { m_chime = milliseconds; }
     // The end of a sentence: shows an outcome and has it read aloud.
     void conclude(const QString &message, const QString &sentence = {}, bool aloud = true);
     void microphoneResult(bool on);
@@ -213,6 +216,7 @@ private:
     QString m_path, m_source, m_message, m_sentence, m_confirmationSentence, m_confirmationMessage;
     QProcess *m_recording = nullptr;
     bool m_confirmKey = false;
+    int m_chime = 0;
     bool m_stopping = false, m_discard = false, m_transcribing = false;
     bool m_handsFree = false; // started by toggle(): nobody will let go
     SpeechEnd m_speech;

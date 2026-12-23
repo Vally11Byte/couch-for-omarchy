@@ -118,6 +118,7 @@ Item {
             { id: "voice", label: qsTr("Voice and assistant"), icon: "mic", section: qsTr("General"), page: "voice" },
             { id: "browser", label: qsTr("Web apps"), icon: "globe" },
             { id: "pause", label: qsTr("Pause when leaving an app"), icon: "pause" },
+            { id: "sounds", label: qsTr("Sounds"), icon: "volume" },
             { id: "watching", label: qsTr("Continue watching"), icon: "film" },
             { id: "help", label: qsTr("All the controls"), icon: "help" },
             { id: "tour", label: qsTr("Tour of the controls"), icon: "play" },
@@ -361,6 +362,9 @@ Item {
         return value === "none" ? qsTr("None") : value === "light" ? qsTr("Light")
              : value === "strong" ? qsTr("Strong") : qsTr("Medium")
     }
+    function soundName(value) {
+        return value === "off" ? qsTr("Off") : value === "wood" ? qsTr("Wood") : value === "neon" ? "Neon" : "Kalimba"
+    }
     function stepped(steps, value, direction) {
         const at = Math.max(0, steps.indexOf(value))
         return steps[(at + direction + steps.length) % steps.length]
@@ -390,6 +394,7 @@ Item {
         else if (id === "sleep") backend.sleepMinutes = stepped(sleepSteps, backend.sleepMinutes, direction)
         else if (id === "pause") backend.pauseOnLeave = !backend.pauseOnLeave
         else if (id === "wallpaper") backend.showWallpaper = !backend.showWallpaper
+        else if (id === "sounds") backend.sounds = stepped(sounds.styles, backend.sounds, direction)
         else if (id === "blur") backend.wallpaperBlur = stepped(blurSteps, backend.wallpaperBlur, direction)
         else if (id === "autostart") session.setAutostart(!session.autostart)
         else if (id === "wake") backend.wakeToTv = !backend.wakeToTv
@@ -470,6 +475,7 @@ Item {
         else if (id === "sleep") value = minutes(backend.sleepMinutes)
         else if (id === "pause") value = backend.pauseOnLeave ? qsTr("Yes") : qsTr("No")
         else if (id === "wallpaper") value = backend.showWallpaper ? qsTr("On") : qsTr("Off")
+        else if (id === "sounds") value = soundName(backend.sounds)
         else if (id === "blur") value = blurName(backend.wallpaperBlur)
         else if (id === "autostart") value = session.busy ? qsTr("…") : session.autostart ? qsTr("On") : qsTr("Off")
         else if (id === "wake") value = backend.wakeToTv ? qsTr("On") : qsTr("Off")
@@ -693,7 +699,7 @@ Item {
         else if (id === "aiType") editor.ask("model", qsTr("Name of the model"), false)
         else if (id.startsWith("model:")) addModel(id.slice(6))
         else if (rows[index].page) goTo(rows[index].page, 0)
-        else if (id === "browser" || id === "voiceEngine" || id === "remote" || id === "screensaver" || id === "sleep" || id === "pause" || id === "wallpaper" || id === "blur"
+        else if (id === "browser" || id === "voiceEngine" || id === "remote" || id === "screensaver" || id === "sleep" || id === "pause" || id === "wallpaper" || id === "blur" || id === "sounds"
                  || id === "autostart" || id === "wake" || id === "guide") change(id, 1)
         else if (id === "tvVolume") tv.mute()
         else if (id === "tvNetwork") { close(); app.openTvSetup() }
@@ -768,7 +774,7 @@ Item {
 
     // Rows whose value steps left and right; a click on ‹ or › (the left or
     // right half of the value) steps it for the mouse.
-    readonly property var steppingRows: ["volume", "browser", "screensaver", "sleep", "pause", "wallpaper", "blur",
+    readonly property var steppingRows: ["volume", "browser", "screensaver", "sleep", "pause", "wallpaper", "blur", "sounds",
         "autostart", "wake", "guide", "tvVolume", "tvPowerOn", "tvPowerOff", "tvRemote", "tvInput", "speakSpeed"]
 
     function activateDevice(index) {

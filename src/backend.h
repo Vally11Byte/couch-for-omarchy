@@ -41,6 +41,7 @@ class Backend : public QObject {
     // { name, icon, color, art, thumb }.
     Q_PROPERTY(QVariantList running READ running NOTIFY runningChanged)
     Q_PROPERTY(bool showWallpaper READ showWallpaper WRITE setShowWallpaper NOTIFY tilesChanged)
+    Q_PROPERTY(QString sounds READ sounds WRITE setSounds NOTIFY tilesChanged)
     Q_PROPERTY(QString wallpaperBlur READ wallpaperBlur WRITE setWallpaperBlur NOTIFY tilesChanged)
     Q_PROPERTY(bool pauseOnLeave READ pauseOnLeave WRITE setPauseOnLeave NOTIFY tilesChanged)
     // Couch is made for Omarchy and uses its commands; without it, the home
@@ -119,6 +120,8 @@ public:
     void setShowWallpaper(bool on);
     QString wallpaperBlur() const { return m_settings.wallpaperBlur; }
     void setWallpaperBlur(const QString &blur);
+    QString sounds() const { return m_settings.sounds; }
+    void setSounds(const QString &style);
     bool screensaver() const { return !m_screensavers.isEmpty(); }
     int screensaverMinutes() const { return m_settings.screensaverMinutes; }
     int sleepMinutes() const { return m_settings.sleepMinutes; }

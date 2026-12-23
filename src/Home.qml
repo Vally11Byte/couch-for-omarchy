@@ -326,6 +326,7 @@ Item {
         // An app taking its time to open: B hides the opening card and
         // gives the home back; the app still comes up when it is ready.
         if (launchOverlay.visible) { if (button === Gamepad.Back || button === Gamepad.Home) launchOverlay.cancel(); return }
+        sounds.pressed(button)
         if (homeConfirm.shown) { homeConfirm.handle(button); return }
         if (aiPage.shown) { aiPage.handle(button); return }
         if (help.shown) { help.handle(button); return }

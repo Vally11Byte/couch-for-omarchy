@@ -11,6 +11,9 @@ TextField {
     signal keyboardWanted()
     Keys.onSelectPressed: keyboardWanted()
     onPressed: keyboardWanted()
+    // Hidden, it lets go of the keyboard: Qt would leave it the left and
+    // right arrows, and the home would only hear up and down.
+    onVisibleChanged: if (!visible) focus = false
     color: theme.foreground
     placeholderTextColor: theme.textMuted
     selectionColor: theme.states.selection.fill

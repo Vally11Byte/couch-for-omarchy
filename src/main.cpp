@@ -16,6 +16,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QtQml>
+#include <QQuickItem>
 #include <QQuickStyle>
 #include <QProcess>
 #include <QPointer>
@@ -39,6 +40,7 @@
 #include "typer.h"
 #include "updater.h"
 #include "voice.h"
+#include "sounds.h"
 #include "speaker.h"
 #include "assistant.h"
 #include "controls.h"
@@ -254,6 +256,7 @@ int main(int argc, char *argv[]) {
     });
     QObject::connect(&voice, &Voice::interrupted, &speaker, &Speaker::stop);
     QObject::connect(&voice, &Voice::interrupted, &assistant, &Assistant::cancel);
+    Sounds sounds;
     int questions = 0;
     std::function<QStringList()> watched;
     // Set once the servers are there, further down.
@@ -280,6 +283,43 @@ int main(int argc, char *argv[]) {
         });
     });
     QObject::connect(&assistant, &Assistant::answered, &voice, &Voice::answered);
+    // The sounds: what the buttons do is told by the screens themselves.
+    auto styleSounds = [&, style = QString()]() mutable {
+        const QString now = backend.sounds();
+        if (now == style)
+            return;
+        const bool changed = !style.isEmpty();
+        sounds.setStyle(style = now);
+        voice.setChime(now == "off" ? 0 : Sounds::milliseconds(now, Sounds::Listen) + 120);
+        if (changed)
+            sounds.play(Sounds::Open); // the new one, to hear it
+    };
+    styleSounds();
+    QObject::connect(&backend, &Backend::tilesChanged, &sounds, styleSounds);
+    QObject::connect(&voice, &Voice::feedbackChanged, &sounds, [&, listened = false, asked = false]() mutable {
+        if (const bool listens = voice.listening(); listens != listened) {
+            listened = listens;
+            sounds.play(listens ? Sounds::Listen : Sounds::Heard);
+        }
+        if (const bool asks = voice.confirmationPending(); asks != asked) {
+            asked = asks;
+            if (asks)
+                sounds.play(Sounds::Question);
+        }
+    });
+    QObject::connect(&assistant, &Assistant::pageOpened, &sounds, [&] {
+        if (assistant.choosing())
+            sounds.play(Sounds::Question);
+    });
+    QObject::connect(backend.jobs(), &Jobs::askingChanged, &sounds, [&] {
+        if (backend.jobs()->asking())
+            sounds.play(backend.jobs()->wrong() ? Sounds::Error : Sounds::Question);
+    });
+    const auto wentWrong = [&] { sounds.play(Sounds::Error); };
+    QObject::connect(&backend, &Backend::launchFailed, &sounds, wentWrong);
+    QObject::connect(&backend, &Backend::launchError, &sounds, wentWrong);
+    QObject::connect(&backend, &Backend::launchTimedOut, &sounds, wentWrong);
+    QObject::connect(&backend, &Backend::operationFailed, &sounds, wentWrong);
     // "Which one?": asked on the assistant's page, with a model or without.
     QObject::connect(&backend, &Backend::choicesOffered, &assistant, &Assistant::offer);
     QObject::connect(&backend, &Backend::somethingOpened, &assistant, &Assistant::dropChoices);
@@ -527,6 +567,7 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("typer", &typer);
     engine.rootContext()->setContextProperty("voice", &voice);
     engine.rootContext()->setContextProperty("speaker", &speaker);
+    engine.rootContext()->setContextProperty("sounds", &sounds);
     engine.rootContext()->setContextProperty("assistant", &assistant);
     engine.rootContext()->setContextProperty("lookup", assistant.lookup());
     engine.rootContext()->setContextProperty("session", &session);
@@ -728,6 +769,10 @@ int main(int argc, char *argv[]) {
                         QMetaObject::invokeMethod(window, "press", Q_ARG(QVariant, press));
                     });
                 QTimer::singleShot(300 * presses.size() + settle, window, [window, grab, &app] {
+                    // A field left in use after it is hidden keeps the left and
+                    // right arrows for itself: the tests look for this line.
+                    if (const auto *item = window->activeFocusItem(); item && !item->isVisible() && item->inherits("QQuickTextInput"))
+                        qWarning("QML: a hidden text field still has the keyboard");
                     window->grabWindow().save(grab);
                     app.quit();
                 });
