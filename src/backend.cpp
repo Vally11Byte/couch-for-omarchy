@@ -555,6 +555,7 @@ QVariantList Backend::running() const {
 void Backend::resume(int index) {
     if (index < 0 || index >= m_running.size())
         return;
+    emit somethingOpened();
     cancelReturn();
     const auto &app = m_running.at(index);
     const QString window = app.address;
@@ -1844,6 +1845,7 @@ void Backend::openCommand(const QString &name, const QString &icon, const QStrin
 }
 
 bool Backend::launch(const Tile &tile) {
+    emit somethingOpened();
     if (tile.kind() == "tvapp") {
         emit tvAppRequested(tile.tvApp, tile.name);
         return true;
@@ -1964,19 +1966,37 @@ bool Backend::launch(const Tile &tile) {
 }
 
 QString Backend::openByVoice(const QString &name) {
-    QStringList names;
-    QList<Tile> candidates = m_tiles;
+    struct Found { QString name; Tile tile; QString game, art; };
+    QList<Found> found;
+    QStringList names, keys;
+    // The same thing twice (a tile and the app or game it is) counts once,
+    // the home's first; on the TV and on this PC, it is two.
+    const auto add = [&](const Found &one) {
+        const QString key = Intents::folded(one.name);
+        if (keys.contains(key))
+            return;
+        keys << key;
+        names << one.name;
+        found << one;
+    };
+    QSet<QString> onPc;
     for (const auto &tile : m_tiles)
-        names << tile.name;
+        if (tile.tvApp.isEmpty())
+            onPc << Intents::folded(tile.name);
+    for (const auto &entry : m_games)
+        onPc << Intents::folded(entry.toMap().value("name").toString());
+    for (const auto &tile : m_tiles) {
+        const bool twin = !tile.tvApp.isEmpty() && onPc.contains(Intents::folded(tile.name))
+            && !Intents::folded(tile.name).endsWith(" tv");
+        add({twin ? tile.name + " TV" : tile.name, tile, {}, {}});
+    }
     for (const auto &entry : m_games) {
         const auto game = entry.toMap();
-        names << game.value("name").toString();
+        add({game.value("name").toString(), {}, game.value("id").toString(), game.value("art").toString()});
     }
-    const qsizetype appStart = names.size();
-    const QString language = Translator::readLanguage(QDir::homePath() + "/.config/omarchy/language");
-    auto match = Intents::match(name, names);
-    // A perfect tile/game match already wins. Skip scanning desktop entries in that case.
-    if (match.confidence < 1) {
+    // Something on the home of exactly that name: no need to scan the apps.
+    if (Intents::match(name, names).confidence < 1) {
+        const QString language = Translator::readLanguage(QDir::homePath() + "/.config/omarchy/language");
         for (const auto &entry : DesktopApps::list(language)) {
             if (entry.id == "couch.desktop")
                 continue;
@@ -1984,23 +2004,32 @@ QString Backend::openByVoice(const QString &name) {
             tile.name = entry.name;
             tile.app = entry.id;
             tile.icon = entry.icon;
-            candidates << tile;
-            names << tile.name;
+            add({tile.name, tile, {}, {}});
         }
-        match = Intents::match(name, names);
     }
-    if (match.index < 0)
+    const auto open = [this](const Found &one) {
+        const bool opened = one.game.isEmpty() ? launch(one.tile) : playGame(one.game);
+        return opened ? tr("Opening %1").arg(one.name) : tr("Could not open %1").arg(one.name);
+    };
+    const QList<int> choices = Intents::choices(name, names);
+    if (choices.isEmpty())
         return {};
-    if (match.index >= m_tiles.size() && match.index < appStart) {
-        const auto game = m_games.at(match.index - m_tiles.size()).toMap();
-        if (!playGame(game.value("id").toString()))
-            return tr("Could not open %1").arg(names.at(match.index));
-    } else {
-        const auto index = match.index < m_tiles.size() ? match.index : match.index - m_games.size();
-        if (!launch(candidates.at(index)))
-            return tr("Could not open %1").arg(names.at(match.index));
+    if (choices.size() == 1)
+        return open(found.at(choices.first()));
+    const QString moonlight = moonlightIcon();
+    QList<Offer> offers;
+    for (const int index : choices) {
+        const Found one = found.at(index);
+        Offer offer;
+        offer.name = one.name;
+        offer.icon = one.game.isEmpty();
+        offer.image = offer.icon ? iconUrl(Tiles::shownIcon(one.tile, moonlight)) : one.art;
+        offer.color = one.tile.color;
+        offer.pick = [open, one] { return open(one); };
+        offers << offer;
     }
-    return tr("Opening %1").arg(names.at(match.index));
+    emit choicesOffered(offers);
+    return tr("Which one?");
 }
 
 QString Backend::executeVoice(Intents::Action action, const QString &argument, System &system) {

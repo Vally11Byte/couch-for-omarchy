@@ -28,6 +28,7 @@
 #include "watching/kodi.h"
 #include "watching/watching.h"
 #include "intents.h"
+#include "backend.h"
 #include "voice.h"
 #include "speaker.h"
 #include "assistant.h"
@@ -767,6 +768,7 @@ private slots:
         add("volume-negative", "volume -30", Intents::Unknown);
         add("louder-italian", "Alza il volume", Intents::Louder);
         add("louder-english", "volume up", Intents::Louder);
+        add("louder-as-in-the-help", "Louder", Intents::Louder);
         add("quieter-italian", "abbassa il volume", Intents::Quieter);
         add("quieter-english", "volume down", Intents::Quieter);
         add("mute-italian", "muto", Intents::Mute);
@@ -819,6 +821,339 @@ private slots:
         QCOMPARE(Intents::match("weather", {"Netflix", "Steam"}).index, -1);
         QCOMPARE(Intents::match("the", {"Netflix"}).index, -1);
         QCOMPARE(Intents::match("", {"Netflix"}).index, -1);
+    }
+
+    void everyLanguageHasEveryCommand()
+    {
+        const auto &sections = Intents::phrases();
+        const auto catalogs = QDir(QStringLiteral(SRCDIR "/../src/i18n")).entryList({"*.json"});
+        QCOMPARE(catalogs.size(), 50);
+        QCOMPARE(sections.size(), catalogs.size());
+        for (const QString &name : catalogs) {
+            const auto section = sections.value(name.chopped(5));
+            for (const char *key : {"home", "close", "desktop", "pause", "play", "resume", "mute", "unmute", "louder",
+                                    "quieter", "volume", "youtube", "open", "shutdown", "restart", "sleep", "yes", "no",
+                                    "help", "film", "series", "episode", "polite"})
+                QVERIFY2(!section.value(key).isEmpty(), qPrintable(name + " lacks " + key));
+            // Resume with a name and without.
+            const auto resume = section.value("resume");
+            QVERIFY2(resume.filter("*").size() && resume.filter("*").size() < resume.size(), qPrintable(name + ": resume"));
+        }
+    }
+
+    void noPhraseMeansTwoThings()
+    {
+        const auto &sections = Intents::phrases();
+        const QStringList actions{"home", "close", "desktop", "pause", "play", "resume", "mute", "unmute", "louder",
+                                  "quieter", "volume", "youtube", "open", "shutdown", "restart", "sleep", "yes", "no", "help"};
+        for (auto section = sections.begin(); section != sections.end(); ++section) {
+            QHash<QString, QString> meanings;
+            for (const auto &action : actions) {
+                for (QString phrase : section->value(action)) {
+                    const QString key = Intents::folded(phrase.replace('*', " qqstar ").replace('#', " qqhash ")).remove(' ');
+                    const QString other = meanings.value(key, action);
+                    QVERIFY2(other == action, qPrintable(section.key() + ": " + phrase + " is " + other + " and " + action));
+                    meanings.insert(key, action);
+                }
+            }
+        }
+    }
+
+    void everyPhraseIsUnderstood()
+    {
+        const auto reset = qScopeGuard([] { Intents::setLanguages({}); });
+        const QHash<QString, Intents::Action> actions{
+            {"home", Intents::Home}, {"close", Intents::Close}, {"desktop", Intents::Desktop}, {"pause", Intents::Pause},
+            {"play", Intents::Play}, {"resume", Intents::Resume}, {"mute", Intents::Mute}, {"unmute", Intents::Unmute},
+            {"louder", Intents::Louder}, {"quieter", Intents::Quieter}, {"volume", Intents::Volume},
+            {"youtube", Intents::YouTube}, {"open", Intents::Open}, {"shutdown", Intents::Shutdown},
+            {"restart", Intents::Restart}, {"sleep", Intents::Sleep}, {"yes", Intents::Yes}, {"no", Intents::No},
+            {"help", Intents::Help}};
+        const auto &sections = Intents::phrases();
+        QStringList wrong;
+        for (auto section = sections.begin(); section != sections.end(); ++section) {
+            const QString code = section.key();
+            Intents::setLanguages(Intents::languagesFor(code, code));
+            for (auto action = actions.begin(); action != actions.end(); ++action) {
+                for (const QString &phrase : section->value(action.key())) {
+                    const QString sentence = QString(phrase).replace('*', "Netflix").replace('#', "30");
+                    const auto result = Intents::parse(sentence);
+                    const QString argument = Intents::folded(result.argument);
+                    const bool named = phrase.contains('*');
+                    const bool right = result.action == action.value()
+                        && (action.value() == Intents::Volume ? argument == "30"
+                            : named ? argument == "netflix" : argument.isEmpty());
+                    if (!right)
+                        wrong << QString("%1 %2: %3 -> %4 '%5'").arg(code, action.key(), sentence).arg(result.action).arg(result.argument);
+                }
+            }
+            for (const auto &[key, kind] : {std::pair{"film", Intents::Title::Film}, std::pair{"series", Intents::Title::Series},
+                                            std::pair{"episode", Intents::Title::Series}}) {
+                for (const QString &phrase : section->value(key)) {
+                    const auto title = Intents::title(QString(phrase).replace('*', "Dune"));
+                    if (title.kind != kind || !title.library || title.name != (phrase.contains('*') ? "dune" : ""))
+                        wrong << QString("%1 %2: %3 -> %4 '%5'").arg(code, key, phrase).arg(title.kind).arg(title.name);
+                }
+            }
+        }
+        QVERIFY2(wrong.isEmpty(), qPrintable('\n' + wrong.join('\n')));
+    }
+
+    // What the help says can be said, in every language.
+    void helpExamplesAreUnderstood()
+    {
+        const auto reset = qScopeGuard([] { Intents::setLanguages({}); });
+        const QList<std::pair<QString, QList<Intents::Action>>> examples{
+            {"“Open Netflix”, “Play Cyberpunk”", {Intents::Open, Intents::Open}},
+            {"“Search cats on YouTube”", {Intents::YouTube}},
+            {"“Volume 30”, “Louder”, “Mute”", {Intents::Volume, Intents::Louder, Intents::Mute}},
+            {"“Pause”, “Play”, “Close”", {Intents::Pause, Intents::Play, Intents::Close}},
+            {"“Home”, “Desktop”", {Intents::Home, Intents::Desktop}},
+            {"“Shut down”, “Restart”, “Sleep”: say “yes” or press A to confirm",
+             {Intents::Shutdown, Intents::Restart, Intents::Sleep, Intents::Yes}},
+            {"“Help”: this page", {Intents::Help}},
+            {"Hold R3 (push the right stick in), say a command such as “open YouTube”, then let go. Try it.", {Intents::Open}},
+            {"Press the remote's microphone key, or hold V on Home, and say a command such as “open YouTube”.", {Intents::Open}}};
+        // Each language quotes in its own way.
+        const QRegularExpression quoted("(?|[“„«»”「『]\\s*(.+?)\\s*[”“»«」』]|(?<![\\p{L}])‘(.+?)’(?![\\p{L}])"
+                                        "|(?<![\\p{L}])\"(.+?)\")",
+                                        QRegularExpression::UseUnicodePropertiesOption);
+        QStringList wrong;
+        for (const QString &name : QDir(QStringLiteral(SRCDIR "/../src/i18n")).entryList({"*.json"})) {
+            QFile file(QStringLiteral(SRCDIR "/../src/i18n/") + name);
+            QVERIFY(file.open(QIODevice::ReadOnly));
+            const QJsonObject catalog = QJsonDocument::fromJson(file.readAll()).object();
+            const QString code = name.chopped(5);
+            Intents::setLanguages(Intents::languagesFor(code, code));
+            for (const auto &[english, actions] : examples) {
+                const QString text = catalog.value(english).toString();
+                if (text.isEmpty())
+                    continue;
+                auto found = quoted.globalMatch(text);
+                for (int i = 0; i < actions.size(); ++i) {
+                    const QString said = found.hasNext() ? found.next().captured(1) : QString();
+                    if (Intents::parse(said).action != actions[i])
+                        wrong << code + ": " + said + " (" + QString::number(actions[i]) + ") " + text;
+                }
+            }
+        }
+        QVERIFY2(wrong.isEmpty(), qPrintable('\n' + wrong.join('\n')));
+    }
+
+    void sentencesInOtherLanguages_data()
+    {
+        QTest::addColumn<QString>("language");
+        QTest::addColumn<QString>("sentence");
+        QTest::addColumn<int>("action");
+        QTest::addColumn<QString>("argument");
+        const auto add = [](const char *language, const char *sentence, Intents::Action action, const char *argument = "") {
+            QTest::newRow((QByteArray(language) + ' ' + sentence).constData())
+                << QString(language) << QString::fromUtf8(sentence) << int(action) << QString::fromUtf8(argument);
+        };
+        add("de", "Öffne bitte Netflix.", Intents::Open, "Netflix");
+        add("de", "Mach die Lautstärke auf 30", Intents::Unknown);
+        add("de", "Stell die Lautstärke auf 30.", Intents::Volume, "30");
+        add("de", "Kannst du nach Katzenvideos auf YouTube suchen", Intents::Unknown);
+        add("de", "Such auf YouTube nach Katzenvideos!", Intents::YouTube, "Katzenvideos");
+        add("de", "Spiel Stranger Things ab", Intents::Open, "Stranger Things");
+        add("de", "Fahr den Computer herunter", Intents::Shutdown);
+        add("es-MX", "Abre Netflix, por favor", Intents::Open, "Netflix");
+        add("es-MX", "Súbele al volumen", Intents::Louder);
+        add("es-MX", "Busca recetas de pan en YouTube.", Intents::YouTube, "recetas de pan");
+        add("es-MX", "Pon la película de Dune", Intents::Open, "película de Dune");
+        add("tr", "Netflix'i aç", Intents::Open, "Netflix'i");
+        add("tr", "YouTube'da kedi videoları ara", Intents::YouTube, "kedi videoları");
+        add("tr", "Sesi 40 yap", Intents::Volume, "40");
+        add("ru", "Открой Нетфликс, пожалуйста", Intents::Open, "Нетфликс");
+        add("ru", "Найди смешных котиков на Ютубе", Intents::YouTube, "смешных котиков");
+        add("ru", "Сделай погромче", Intents::Unknown);
+        add("ru", "Сделай громче.", Intents::Louder);
+        add("ar", "افتح نتفليكس", Intents::Open, "نتفليكس");
+        add("ar", "ارفع الصوت", Intents::Louder);
+        add("ar", "ابحث عن وصفات الخبز في يوتيوب", Intents::YouTube, "وصفات الخبز");
+        add("hi", "नेटफ्लिक्स खोलो", Intents::Open, "नेटफ्लिक्स");
+        add("hi", "आवाज़ कम करो", Intents::Quieter);
+        add("hi", "वॉल्यूम ५० करो", Intents::Volume, "50");
+        add("ja", "ネットフリックスを開いて。", Intents::Open, "ネットフリックス");
+        add("ja", "YouTube で猫の動画を検索して", Intents::YouTube, "猫の動画");
+        add("ja", "音量を30にしてください", Intents::Volume, "30");
+        add("ja", "一時停止", Intents::Pause);
+        add("ko", "넷플릭스 열어 줘", Intents::Open, "넷플릭스");
+        add("ko", "유튜브에서 고양이 영상 검색해 줘", Intents::YouTube, "고양이 영상");
+        add("ko", "소리 줄여", Intents::Quieter);
+        add("zh-CN", "请打开Netflix。", Intents::Open, "Netflix");
+        add("zh-CN", "在YouTube上搜索猫咪视频", Intents::YouTube, "猫咪视频");
+        add("zh-CN", "音量调到30", Intents::Volume, "30");
+        add("zh-CN", "关机", Intents::Shutdown);
+        // English and Italian with another language spoken.
+        add("de", "open Netflix", Intents::Open, "netflix");
+        add("de", "abbassa il volume", Intents::Quieter);
+        add("ja", "search cats on YouTube", Intents::YouTube, "cats");
+    }
+
+    void sentencesInOtherLanguages()
+    {
+        QFETCH(QString, language);
+        QFETCH(QString, sentence);
+        QFETCH(int, action);
+        QFETCH(QString, argument);
+        const auto reset = qScopeGuard([] { Intents::setLanguages({}); });
+        Intents::setLanguages(Intents::languagesFor(language, "en"));
+        const auto result = Intents::parse(sentence);
+        QCOMPARE(int(result.action), action);
+        QCOMPARE(result.argument, argument);
+    }
+
+    void namesInOtherScripts()
+    {
+        const auto reset = qScopeGuard([] { Intents::setLanguages({}); });
+        const QStringList apps{"Netflix", "Steam", "YouTube", "YouTube TV", "Kodi"};
+        for (const auto &[language, said, index] : {std::tuple{"ru", "Нетфликс", 0}, std::tuple{"ja", "ネットフリックス", 0},
+                                                    std::tuple{"ko", "넷플릭스", 0}, std::tuple{"ru", "ютуб тв", 3},
+                                                    std::tuple{"tr", "Netflix'i", 0}, std::tuple{"tr", "Steam'i", 1},
+                                                    std::tuple{"tr", "Kodi'yi", 4}, std::tuple{"hu", "Netflixet", 0}}) {
+            Intents::setLanguages(Intents::languagesFor(language, "en"));
+            QCOMPARE(Intents::match(QString::fromUtf8(said), apps).index, index);
+        }
+        QCOMPARE(Intents::languagesFor("auto", "de"), QStringList{"de"});
+        QCOMPARE(Intents::languagesFor("", "pt-BR"), (QStringList{"pt-BR", "pt"}));
+        QCOMPARE(Intents::languagesFor("pt", "pt"), (QStringList{"pt", "pt-BR"}));
+        QCOMPARE(Intents::languagesFor("zh", "zh-TW"), (QStringList{"zh-TW", "zh-CN"}));
+        QCOMPARE(Intents::languagesFor("es,en", "en"), QStringList{"es-MX"});
+        QCOMPARE(Intents::languagesFor("en-US", "de"), QStringList());
+        QCOMPARE(Intents::languagesFor("it", "de"), QStringList());
+        // The AI model's commands are English, whatever is spoken.
+        Intents::setLanguages({"de"});
+        QCOMPARE(Intents::parse("Netflix starten").action, Intents::Open);
+        QCOMPARE(Intents::parse("Netflix starten", true).action, Intents::Unknown);
+    }
+
+    void aNameMayMeanSeveralThings()
+    {
+        using List = QList<int>;
+        const QStringList apps{"YouTube TV", "Netflix", "YouTube", "Fallout 3", "Fallout 4", "You Tube Kids"};
+        QCOMPARE(Intents::choices("youtube", apps), (List{2, 0}));
+        QCOMPARE(Intents::choices("youtube tv", apps), List{0});
+        QCOMPARE(Intents::choices("fallout", apps), (List{3, 4}));
+        QCOMPARE(Intents::choices("yutube", apps), (List{2, 0}));
+        QCOMPARE(Intents::choices("netflix", apps), List{1});
+        QCOMPARE(Intents::choices("weather", apps), List{});
+        QStringList many;
+        for (int i = 0; i < 20; ++i)
+            many << QString("Halo %1").arg(i);
+        QCOMPARE(Intents::choices("halo 1", many), List{1});
+        many.fill("Doom");
+        QCOMPARE(Intents::choices("doom", many).size(), 12);
+
+        const QStringList titles{"Il Signore degli Anelli - La Compagnia dell'Anello", "Il Signore degli Anelli - Le due torri",
+                                 "The Matrix", "Il Signore degli Anelli - Il ritorno del re", "Matrix Reloaded",
+                                 "Inside the Matrix"};
+        QCOMPARE(Intents::titleChoices("signore degli anelli", titles), (List{0, 1, 3}));
+        QCOMPARE(Intents::titleChoices("le due torri", titles), List{1});
+        QCOMPARE(Intents::titleChoices("matrix", titles), (List{2, 4}));
+
+        const QStringList offered{"Fallout 3", "Fallout 4"};
+        QCOMPARE(Intents::pick("fallout 4", offered), 1);
+        QCOMPARE(Intents::pick("fallout", offered), -1);
+        QCOMPARE(Intents::pick("youtube", {"YouTube", "YouTube TV"}), 0);
+        QCOMPARE(Intents::pick("youtube tv", {"YouTube", "YouTube TV"}), 1);
+        QCOMPARE(Intents::pick("la compagnia", titles), 0);
+
+        const auto item = [](const char *title, WatchItem::Type type, int year) {
+            WatchItem item;
+            item.title = title;
+            item.type = type;
+            item.year = year;
+            return item;
+        };
+        const auto distinct = WatchItems::distinct({item("Dune", WatchItem::Film, 0), item("Dune", WatchItem::Film, 2021),
+                                                    item("Dune", WatchItem::Film, 1984), item("Dune", WatchItem::Film, 1984),
+                                                    item("Andor", WatchItem::Episode, 2023), item("Andor", WatchItem::Series, 2022)});
+        QCOMPARE(distinct.size(), 3);
+        QCOMPARE(distinct[1].year, 1984);
+        QCOMPARE(distinct[2].type, WatchItem::Episode);
+    }
+
+    void whichOneIsAskedOnCouchsPage()
+    {
+        QTemporaryDir folder;
+        Assistant assistant(folder.filePath("instructions.md"));
+        QVERIFY(!assistant.ready()); // no model needed
+        QStringList opened;
+        const auto offer = [&](const QString &name) {
+            Offer offer;
+            offer.name = name;
+            offer.pick = [&opened, name] { opened << name; return "Opening " + name; };
+            return offer;
+        };
+        QSignalSpy shown(&assistant, &Assistant::pageOpened);
+        assistant.offer({offer("YouTube"), offer("YouTube TV")});
+        assistant.offer({offer("YouTube"), offer("YouTube TV")}); // replaces the first
+        QCOMPARE(shown.size(), 2);
+        QCOMPARE(assistant.page().size(), 2);
+        const auto cards = assistant.page().at(1).toMap().value("cards").toList();
+        QCOMPARE(cards.at(1).toMap().value("link").toString(), QString("choose:1"));
+        assistant.follow("choose:7");
+        assistant.follow("choose:1");
+        QCOMPARE(opened, QStringList{"YouTube TV"});
+        QVERIFY(assistant.page().isEmpty() && !assistant.choosing());
+
+        Voice voice;
+        voice.setChooser([&](const Intents::Result &result, const QString &command, const QString &) {
+            QString outcome;
+            return assistant.choose(result, command, &outcome);
+        });
+        int actions = 0;
+        connect(&voice, &Voice::actionRequested, this, [&] { ++actions; });
+        const auto choosing = [&] { assistant.offer({offer("YouTube"), offer("YouTube TV")}); opened.clear(); };
+        for (const auto &[said, what] : {std::pair{"YouTube TV", "YouTube TV"}, std::pair{"open YouTube, please", "YouTube"},
+                                         std::pair{"youtube", "YouTube"}}) {
+            choosing();
+            voice.submit(said);
+            QCOMPARE(opened, QStringList{what});
+            QVERIFY(!assistant.choosing());
+        }
+        QCOMPARE(actions, 0);
+        choosing();
+        voice.submit("volume up"); // as usual, and the question stays
+        voice.submit("open Spotify");
+        QCOMPARE(actions, 2);
+        QVERIFY(assistant.choosing());
+        voice.submit("cancel");
+        QVERIFY(!assistant.choosing() && opened.isEmpty());
+        choosing();
+        assistant.pageBack();
+        QVERIFY(!assistant.choosing() && assistant.page().isEmpty());
+
+        // Nothing a model writes picks anything.
+        QVERIFY(Assistant::pageLink("choose:0").isEmpty());
+        QVERIFY(Assistant::pageLink("choose%3A0").isEmpty());
+        const auto written = Assistant::pageBlocks("- ![a](https://img.example.com/a.jpg) **[A](choose:0)** b\n\n[B](choose:1)");
+        QVERIFY(!QJsonDocument::fromVariant(written).toJson().contains("choose:"));
+    }
+
+    void openingByVoiceAsksWhichOne()
+    {
+        QTemporaryDir folder;
+        const QString config = folder.filePath("tiles.json");
+        QJsonArray tiles;
+        for (const auto &[name, key, value] : {std::tuple{"YouTube", "url", "https://www.youtube.com/tv"},
+                                               std::tuple{"YouTube TV", "url", "https://tv.youtube.com"},
+                                               std::tuple{"Netflix", "url", "https://www.netflix.com"},
+                                               std::tuple{"Netflix", "tvApp", "netflix"}})
+            tiles << QJsonObject{{"name", name}, {key, value}};
+        write(config, QJsonDocument(QJsonObject{{"tiles", tiles}}).toJson());
+        Backend backend(config, nullptr, folder.path());
+        QStringList names;
+        connect(&backend, &Backend::choicesOffered, this, [&](const QList<Offer> &offers) {
+            names.clear();
+            for (const auto &offer : offers)
+                names << offer.name;
+        });
+        QCOMPARE(backend.openByVoice("youtube"), QString("Which one?"));
+        QCOMPARE(names, (QStringList{"YouTube", "YouTube TV"}));
+        QCOMPARE(backend.openByVoice("netflix"), QString("Which one?"));
+        QCOMPARE(names, (QStringList{"Netflix", "Netflix TV"}));
     }
 
     void voiceReadsVoxtypeStdout()

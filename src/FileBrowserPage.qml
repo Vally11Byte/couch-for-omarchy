@@ -130,7 +130,13 @@ Rectangle {
         if (menu.shown) { menu.handle(button); return }
         if (photo >= 0) {
             photoChrome.restart()
-            if (button === Gamepad.Back) { photo = -1; Qt.callLater(reveal) }
+            if (button === Gamepad.Back) {
+                // Back in the folder on the photo last seen, not the first.
+                const seen = entries.findIndex(item => item.path === photos[photo].path)
+                if (seen >= 0) selected = seen
+                photo = -1
+                Qt.callLater(reveal)
+            }
             else if (button === Gamepad.Left) photo = (photo + photos.length - 1) % photos.length
             else if (button === Gamepad.Right) photo = (photo + 1) % photos.length
             return

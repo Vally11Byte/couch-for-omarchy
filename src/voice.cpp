@@ -719,7 +719,9 @@ void Voice::interpret(const QString &sentence, bool spoken) {
 }
 
 void Voice::act(const QString &command, bool spoken, const QString &sentence) {
-    const auto result = Intents::parse(command);
+    const auto result = Intents::parse(command, m_obeying);
+    if (!m_obeying && !powerWaits() && m_choose && m_choose(result, command, sentence))
+        return;
     if (result.action == Intents::Yes && spoken && powerWaits()) {
         confirm();
         return;

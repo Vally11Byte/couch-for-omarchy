@@ -704,5 +704,6 @@
   "This PC's password": "이 PC의 비밀번호",
   "Wrong password, try again": "비밀번호가 틀렸습니다. 다시 시도하세요",
   "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch가 답변을 소리 내어 읽어 줍니다. 목소리와 속도는 나중에 설정에서 바꿀 수 있습니다.",
-  "Listen": "듣기"
+  "Listen": "듣기",
+  "Which one?": "어느 것인가요?"
 }

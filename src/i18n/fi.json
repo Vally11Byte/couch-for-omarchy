@@ -706,5 +706,6 @@
   "This PC's password": "Tämän PC:n salasana",
   "Wrong password, try again": "Väärä salasana, yritä uudelleen",
   "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch lukee vastauksensa ääneen. Voit vaihtaa äänen ja sen nopeuden myöhemmin asetuksissa.",
-  "Listen": "Kuuntele"
+  "Listen": "Kuuntele",
+  "Which one?": "Mikä näistä?"
 }

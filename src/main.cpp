@@ -227,6 +227,7 @@ int main(int argc, char *argv[]) {
         // language of the interface.
         const QString heard = voice.language().section(',', 0, 0).section('-', 0, 0);
         speaker.setLanguage(heard.isEmpty() || heard == "auto" ? translator.language() : heard);
+        Intents::setLanguages(Intents::languagesFor(heard, translator.language()));
         speaker.configure(settings.speakAnswers, settings.speakVoice, settings.speakSpeed);
         const auto model = settings.aiModels.value(settings.aiModel);
         assistant.configure(model.url, model.token, model.model);
@@ -256,7 +257,7 @@ int main(int argc, char *argv[]) {
     int questions = 0;
     std::function<QStringList()> watched;
     // Set once the servers are there, further down.
-    std::function<void(const QString &, std::function<void(const QString &)>)> watch;
+    std::function<void(const QString &, std::function<void(const QString &, const QList<Offer> &)>)> watch;
     std::function<QString(const QString &)> resumed; // goes on with something left halfway, and names it
     std::function<QString(const QString &)> genreNamed;
     QObject::connect(&voice, &Voice::interrupted, &assistant, [&questions] { ++questions; });
@@ -279,6 +280,18 @@ int main(int argc, char *argv[]) {
         });
     });
     QObject::connect(&assistant, &Assistant::answered, &voice, &Voice::answered);
+    // "Which one?": asked on the assistant's page, with a model or without.
+    QObject::connect(&backend, &Backend::choicesOffered, &assistant, &Assistant::offer);
+    QObject::connect(&backend, &Backend::somethingOpened, &assistant, &Assistant::dropChoices);
+    voice.setChooser([&](const Intents::Result &result, const QString &command, const QString &sentence) {
+        if (result.action == Intents::Home)
+            assistant.dropChoices();
+        QString outcome;
+        if (!assistant.choose(result, command, &outcome))
+            return false;
+        voice.conclude(outcome, sentence, !backend.conciseAnswers());
+        return true;
+    });
     Controls::Plan waiting;
     auto planned = [&](const QStringList &commands) {
         translator.speaking(true);
@@ -290,7 +303,7 @@ int main(int argc, char *argv[]) {
         const auto plan = planned(commands);
         if (plan.known)
             return plan.problem;
-        return Intents::parse(commands.first()).action == Intents::Unknown ? QString("There is no such command.") : QString();
+        return Intents::parse(commands.first(), true).action == Intents::Unknown ? QString("There is no such command.") : QString();
     });
     QObject::connect(&assistant, &Assistant::commanded, &voice, [&](const QStringList &commands) {
         const auto plan = planned(commands);
@@ -334,10 +347,14 @@ int main(int argc, char *argv[]) {
         };
         const auto fromLibrary = [&, argument, sentence, otherwise] {
             // Spoken over meanwhile, the answer is dropped.
-            watch(argument, [&, argument, sentence, otherwise, question = questions](const QString &title) {
+            watch(argument, [&, argument, sentence, otherwise, question = questions](const QString &title, const QList<Offer> &choices) {
                 if (question != questions)
                     return;
-                if (title.isEmpty()) {
+                if (!choices.isEmpty()) {
+                    assistant.offer(choices);
+                    voice.conclude(Assistant::tr("Which one?"), sentence);
+                }
+                else if (title.isEmpty()) {
                     // "A horror film": no title, but there are those to show.
                     const QString genre = genreNamed(Intents::title(argument).name);
                     if (genre.isEmpty()) {
@@ -561,7 +578,7 @@ int main(int argc, char *argv[]) {
         translator.speaking(false);
         return text;
     });
-    watch = [&watching](const QString &spoken, std::function<void(const QString &)> done) { watching.watch(spoken, std::move(done)); };
+    watch = [&watching](const QString &spoken, std::function<void(const QString &, const QList<Offer> &)> done) { watching.watch(spoken, std::move(done)); };
     genreNamed = [&watching](const QString &words) { return watching.genreNamed(words); };
     resumed = [&](const QString &spoken) {
         const auto wanted = Intents::title(spoken);

@@ -281,7 +281,7 @@
   "“Volume 30”, “Louder”, “Mute”": "\"ভলিউম 30\", \"আরও জোরে\", \"মিউট করো\"",
   "“Pause”, “Play”, “Close”": "\"থামাও\", \"চালাও\", \"বন্ধ করো\"",
   "“Home”, “Desktop”": "\"হোম\", \"ডেস্কটপ\"",
-  "“Shut down”, “Restart”, “Sleep”: say “yes” or press A to confirm": "\"বন্ধ করো\", \"রিস্টার্ট করো\", \"স্লিপ\": নিশ্চিত করতে \"হ্যাঁ\" বলুন বা A চাপুন",
+  "“Shut down”, “Restart”, “Sleep”: say “yes” or press A to confirm": "\"কম্পিউটার বন্ধ করো\", \"রিস্টার্ট করো\", \"স্লিপ\": নিশ্চিত করতে \"হ্যাঁ\" বলুন বা A চাপুন",
   "“Help”: this page": "\"সাহায্য\": এই পাতা",
   "Voice isn't set up: Quick panel > Settings > Voice": "ভয়েস সেট আপ হয়নি: কুইক প্যানেল > সেটিংস > ভয়েস",
   "Size and edges": "আকার ও প্রান্ত",
@@ -706,5 +706,6 @@
   "This PC's password": "এই পিসির পাসওয়ার্ড",
   "Wrong password, try again": "ভুল পাসওয়ার্ড, আবার চেষ্টা করুন",
   "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch তার উত্তরগুলো জোরে পড়ে শোনায়। কণ্ঠ ও তার গতি পরে সেটিংসে বদলানো যাবে।",
-  "Listen": "শুনুন"
+  "Listen": "শুনুন",
+  "Which one?": "কোনটি?"
 }

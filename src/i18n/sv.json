@@ -706,5 +706,6 @@
   "This PC's password": "Lösenordet till den här datorn",
   "Wrong password, try again": "Fel lösenord, försök igen",
   "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch läser upp sina svar. Du kan ändra rösten och dess hastighet senare i Inställningar.",
-  "Listen": "Lyssna"
+  "Listen": "Lyssna",
+  "Which one?": "Vilken?"
 }

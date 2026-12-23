@@ -278,10 +278,10 @@
   "Press, speak, and pause: it stops by itself": "Bas, konuş ve dur: kendiliğinden durur",
   "“Open Netflix”, “Play Cyberpunk”": "\"Netflix'i aç\", \"Cyberpunk oyna\"",
   "“Search cats on YouTube”": "\"YouTube'da kedi ara\"",
-  "“Volume 30”, “Louder”, “Mute”": "\"Ses 30\", \"Sesi aç\", \"Sessiz\"",
+  "“Volume 30”, “Louder”, “Mute”": "\"Ses 30\", \"Sesi yükselt\", \"Sessiz\"",
   "“Pause”, “Play”, “Close”": "\"Duraklat\", \"Oynat\", \"Kapat\"",
   "“Home”, “Desktop”": "\"Ana ekran\", \"Masaüstü\"",
-  "“Shut down”, “Restart”, “Sleep”: say “yes” or press A to confirm": "\"Kapat\", \"Yeniden başlat\", \"Uyku\": onaylamak için \"evet\" de veya A'ya bas",
+  "“Shut down”, “Restart”, “Sleep”: say “yes” or press A to confirm": "\"Bilgisayarı kapat\", \"Yeniden başlat\", \"Uyku\": onaylamak için \"evet\" de veya A'ya bas",
   "“Help”: this page": "\"Yardım\": bu sayfa",
   "Voice isn't set up: Quick panel > Settings > Voice": "Ses kurulmadı: Hızlı panel > Ayarlar > Ses",
   "Size and edges": "Boyut ve kenarlar",
@@ -706,5 +706,6 @@
   "This PC's password": "Bu bilgisayarın parolası",
   "Wrong password, try again": "Yanlış parola, yeniden deneyin",
   "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch yanıtlarını sesli okur. Sesi ve hızını daha sonra Ayarlar'dan değiştirebilirsin.",
-  "Listen": "Dinle"
+  "Listen": "Dinle",
+  "Which one?": "Hangisi?"
 }

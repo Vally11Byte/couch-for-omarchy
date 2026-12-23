@@ -281,3 +281,30 @@ WatchProvider::Items WatchItems::visible(const WatchProvider::Items &items, cons
     }
     return result;
 }
+
+WatchProvider::Items WatchItems::distinct(const WatchProvider::Items &items) {
+    WatchProvider::Items result;
+    QStringList keys;
+    QList<int> years;
+    for (const auto &item : items) {
+        const bool film = item.type == WatchItem::Film;
+        // An episode goes by its series' title.
+        const QString key = (film ? "film " : "series ") + Intents::folded(item.title);
+        const int year = film ? item.year : 0;
+        bool known = false;
+        for (qsizetype i = 0; i < keys.size() && !known; ++i) {
+            known = keys[i] == key && (!years[i] || !year || years[i] == year);
+            // The first may not say its year: the second tells it.
+            if (known && !years[i] && year) {
+                years[i] = year;
+                result[i].year = year;
+            }
+        }
+        if (known)
+            continue;
+        keys << key;
+        years << year;
+        result << item;
+    }
+    return result;
+}

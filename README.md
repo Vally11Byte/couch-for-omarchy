@@ -72,16 +72,15 @@ done, remove the drive safely from the same place.
 
 Point with an air mouse, or turn the controller into a mouse. A keyboard
 appears on screen when you need to type, with `https://`, `.com`, and the like
-one press away. Even apps that were never made for a
-TV work from the sofa.
+one press away. Even apps that were never made for a TV work from the sofa.
 
 ![Using a controller to point, scroll, and type on Wikipedia](docs/media/control.gif)
 
 ### Make the home your own
 
 Add websites and apps, and arrange them in rows. Your Steam games appear by
-themselves. You can install new apps from Couch too: it
-works in the background, and asks for your password on screen.
+themselves. You can install new apps from Couch too: it works in the
+background, and asks for your password on screen when it needs it.
 
 ![Adding DAZN to the home from the Web tab](docs/media/add.gif)
 
@@ -89,7 +88,11 @@ works in the background, and asks for your password on screen.
 
 Press the remote's microphone button and say "open Netflix", "pause", or
 "volume down". Speech is understood on your PC, unless you choose a cloud
-service. These quick commands work in English and Italian, with no AI at all.
+service. These quick commands work with no AI at all, in every language of
+Couch's interface, plus English and Italian. When a name fits several things
+("open YouTube" with YouTube TV there too), Couch shows them and asks which
+one. The phrases are in [src/voice-commands.txt](src/voice-commands.txt):
+corrections from people who speak the language are welcome.
 
 ![Voice commands lower the volume and find adventure films and series](docs/media/voice.gif)
 
@@ -126,8 +129,8 @@ Streaming sites on Linux play below the quality you pay for. Pair your TV
 (Samsung, LG, Google TV, Android TV, or Roku) and put its Netflix, Prime
 Video, or Disney+ on the home: Couch switches the TV to them, in the best
 quality the TV has, up to 4K and HDR, next to everything on the PC. The PC's
-remote or controller keeps working there: arrows, OK, Back, and the channels go
-to the TV, and Home brings you back.
+remote keeps working there: arrows, OK, Back, volume, and channels go to the TV,
+and Home brings you back.
 
 > **Tested only with a Samsung TV so far.** The other brands use their own
 > remote protocols, but nobody has tried them on a real TV yet: some things may
@@ -137,11 +140,10 @@ to the TV, and Home brings you back.
 ### And also
 
 - **Play games from another PC** with Moonlight.
-- **Control your TV:** it turns on with the PC, and off when the PC sleeps, also
-  from the power key of the PC's remote, which pauses what is playing first;
-  and you change its volume from Couch. In the TV's own apps, the PC remote's arrows and volume
-  keys work the TV, and Home brings the PC back. A USB HDMI-CEC adapter lets the TV's own remote
-  drive Couch.
+- **Turn everything off with one key:** the remote's power key pauses the film
+  and puts the PC to sleep, and the TV goes off with it. When the PC wakes, so
+  does the TV.
+- **Use the TV's own remote for Couch**, with a USB HDMI-CEC adapter.
 - **Manage the PC from the sofa:** sound, Wi-Fi, Bluetooth, updates, and power.
 - **Fit any TV:** change the size of everything, and fix a picture that is cut
   off at the edges.
@@ -160,8 +162,8 @@ started. Press **Start** on the controller, or **?** on a keyboard, for help
 at any time.
 
 The installer builds the latest release. It may ask for your password, to add
-missing packages and to let Couch use mouse mode. Couch
-tells you when a new release is out, and installs it when you say so.
+missing packages and to let Couch use mouse mode. Couch tells you when a new
+release is out, and installs it when you say so.
 
 ## Privacy and network connections
 
@@ -191,7 +193,7 @@ everything it connects to.
   you set up voice.
 - **Superwhisper's cloud**, which receives what you say, only if you pick it
   instead of recognition on your PC.
-- **Hugging Face and PyPI**, for the list of reading voices and their samples when you open it,
+- **Hugging Face and PyPI**, for the list of reading voices and their samples,
   and to download Piper and a voice when you set it up.
 - **Jellyfin or Kodi**, for Continue watching and your films and series.
   They also receive what you mark as watched, and Jellyfin how far you watched.

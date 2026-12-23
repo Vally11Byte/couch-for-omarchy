@@ -706,5 +706,6 @@
   "This PC's password": "Ennek a PC-nek a jelszava",
   "Wrong password, try again": "Hibás jelszó, próbáld újra",
   "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "A Couch felolvassa a válaszait. A hangot és a sebességét később a Beállításokban módosíthatod.",
-  "Listen": "Meghallgatás"
+  "Listen": "Meghallgatás",
+  "Which one?": "Melyiket?"
 }

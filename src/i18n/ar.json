@@ -714,5 +714,6 @@
   "This PC's password": "كلمة مرور هذا الحاسوب",
   "Wrong password, try again": "كلمة المرور خاطئة، حاول مجددًا",
   "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "يقرأ Couch إجاباته بصوت عالٍ. يمكنك تغيير الصوت وسرعته لاحقًا من الإعدادات.",
-  "Listen": "استماع"
+  "Listen": "استماع",
+  "Which one?": "أيّ واحد؟"
 }

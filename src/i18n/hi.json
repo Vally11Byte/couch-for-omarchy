@@ -281,7 +281,7 @@
   "“Volume 30”, “Louder”, “Mute”": "\"आवाज़ 30\", \"आवाज़ बढ़ाओ\", \"म्यूट करो\"",
   "“Pause”, “Play”, “Close”": "\"रोको\", \"चलाओ\", \"बंद करो\"",
   "“Home”, “Desktop”": "\"होम\", \"डेस्कटॉप\"",
-  "“Shut down”, “Restart”, “Sleep”: say “yes” or press A to confirm": "\"बंद करो\", \"रीस्टार्ट करो\", \"स्लीप\": पुष्टि के लिए \"हाँ\" कहें या A दबाएँ",
+  "“Shut down”, “Restart”, “Sleep”: say “yes” or press A to confirm": "\"कंप्यूटर बंद करो\", \"रीस्टार्ट करो\", \"स्लीप\": पुष्टि के लिए \"हाँ\" कहें या A दबाएँ",
   "“Help”: this page": "\"मदद\": यह पेज",
   "Voice isn't set up: Quick panel > Settings > Voice": "आवाज़ सेट नहीं है: क्विक पैनल > सेटिंग्स > आवाज़",
   "Size and edges": "आकार और किनारे",
@@ -706,5 +706,6 @@
   "This PC's password": "इस पीसी का पासवर्ड",
   "Wrong password, try again": "गलत पासवर्ड, फिर कोशिश करें",
   "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch अपने जवाब बोलकर सुनाता है। आवाज़ और उसकी गति बाद में सेटिंग्स में बदली जा सकती है।",
-  "Listen": "सुनें"
+  "Listen": "सुनें",
+  "Which one?": "कौन सा?"
 }

@@ -708,5 +708,6 @@
   "This PC's password": "Лозинка овог рачунара",
   "Wrong password, try again": "Погрешна лозинка, покушајте поново",
   "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch чита своје одговоре наглас. Глас и његову брзину можете касније променити у Подешавањима.",
-  "Listen": "Послушај"
+  "Listen": "Послушај",
+  "Which one?": "Које?"
 }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "provider.h"
+#include "../intents.h"
 
 #include <QHash>
 #include <QVariantList>
@@ -62,7 +63,7 @@ public:
     void kodiMedia(const QString &method, std::function<void(bool)> done);
     // Plays a film or series asked for by name, from the whole libraries,
     // and says its title; an empty one when there is none like it.
-    void watch(const QString &spoken, std::function<void(const QString &title)> done);
+    void watch(const QString &spoken, std::function<void(const QString &title, const QList<Offer> &choices)> done);
 
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void search(const QString &words); // nothing clears it
@@ -94,6 +95,8 @@ signals:
 
 private:
     WatchProvider *provider(const QString &id) const;
+    void offer(const WatchProvider::Items &candidates, const QList<int> &choices,
+               std::function<void(const QString &, const QList<Offer> &)> done);
     void start(const WatchItem &item);
     std::optional<WatchItem> known(const QString &provider, const QString &id) const;
     void showDetail();

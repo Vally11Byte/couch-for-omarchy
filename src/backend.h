@@ -240,6 +240,8 @@ public:
     // switch it to the multilingual model and that language.
     Q_INVOKABLE void openVoiceLanguage(const QString &language);
     // What to tell the user; empty when nothing by that name can be opened.
+    // Opens what has this name, or asks which one of several.
+    QString openByVoice(const QString &name);
     QString executeVoice(Intents::Action action, const QString &argument, System &system);
     // Files, opened in a folder (a USB stick's), covering the screen like the others.
     Q_INVOKABLE void openFolder(const QString &name, const QString &path);
@@ -364,6 +366,9 @@ signals:
     void appInputTargetChanged();
     void terminalTaskClosed(const QString &task);
     void voiceSentenceReceived(const QString &sentence);
+    // A name said fits several things; and something was opened.
+    void choicesOffered(const QList<Offer> &offers);
+    void somethingOpened();
     void voiceHoldRequested(bool down);
     void voiceToggleRequested();
 
@@ -388,7 +393,6 @@ private:
     std::function<void(const QString &, std::function<void(bool)>)> m_kodiMedia;
     std::function<void(std::function<void()>)> m_beforeSleep;
     void openTerminalTask(const QString &task, const QString &name, const QString &icon, const QString &command = {});
-    QString openByVoice(const QString &name);
     void closeWindow(const QString &window);
     void forceClose(const QString &window);
     int runningIndex(const QString &window) const;

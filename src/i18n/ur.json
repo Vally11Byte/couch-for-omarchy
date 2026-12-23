@@ -281,7 +281,7 @@
   "“Volume 30”, “Louder”, “Mute”": "\"آواز 30\"، \"آواز بڑھاؤ\"، \"آواز بند کرو\"",
   "“Pause”, “Play”, “Close”": "\"روکو\"، \"چلاؤ\"، \"بند کرو\"",
   "“Home”, “Desktop”": "\"ہوم\"، \"ڈیسک ٹاپ\"",
-  "“Shut down”, “Restart”, “Sleep”: say “yes” or press A to confirm": "\"بند کرو\"، \"دوبارہ شروع کرو\"، \"سلیپ\": تصدیق کے لیے \"ہاں\" کہیں یا A دبائیں",
+  "“Shut down”, “Restart”, “Sleep”: say “yes” or press A to confirm": "\"کمپیوٹر بند کرو\"، \"دوبارہ شروع کرو\"، \"سلیپ\": تصدیق کے لیے \"ہاں\" کہیں یا A دبائیں",
   "“Help”: this page": "\"مدد\": یہ صفحہ",
   "Voice isn't set up: Quick panel > Settings > Voice": "آواز سیٹ اپ نہیں: فوری پینل > ترتیبات > آواز",
   "Size and edges": "سائز اور کنارے",
@@ -706,5 +706,6 @@
   "This PC's password": "اس پی سی کا پاس ورڈ",
   "Wrong password, try again": "غلط پاس ورڈ، دوبارہ کوشش کریں",
   "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch اپنے جوابات بلند آواز میں پڑھتا ہے۔ آواز اور اس کی رفتار بعد میں ترتیبات میں بدلی جا سکتی ہے۔",
-  "Listen": "سنیں"
+  "Listen": "سنیں",
+  "Which one?": "کون سا؟"
 }

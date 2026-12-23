@@ -421,9 +421,12 @@ void Skills::teach(Controls &controls) const {
     item.personal = item.asks = true;
     item.question = QT_TR_NOOP("Show or hide the row %1?");
     controls.add(item);
-    item = action("watch", "play a film, or the next episode of a series, from the user's own Jellyfin or Kodi library, by its title", [w, b](const QString &name, const QString &) {
-        w->watch(name, [b, name](const QString &title) {
-            if (title.isEmpty())
+    item = action("watch", "play a film, or the next episode of a series, from the user's own Jellyfin or Kodi library, by its title", [w, b, a = &assistant, v = &voice](const QString &name, const QString &) {
+        w->watch(name, [b, a, v, name](const QString &title, const QList<Offer> &choices) {
+            if (!choices.isEmpty()) {
+                a->offer(choices);
+                v->conclude(Assistant::tr("Which one?"), name);
+            } else if (title.isEmpty())
                 emit b->operationFailed(Controls::tr("Could not find %1").arg(name));
         });
     });

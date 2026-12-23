@@ -113,6 +113,11 @@ public:
     QString question() const { return m_question; }
     // Still thinking, and what about.
     void progress(const QString &message);
+    // While Couch asks "Which one?": takes what the user says if it is about
+    // that, and says so.
+    void setChooser(std::function<bool(const Intents::Result &, const QString &command, const QString &sentence)> choose) {
+        m_choose = std::move(choose);
+    }
     void obey(const QString &command);
     bool obeying() const { return m_obeying; }
     // Called around the making of an answer, whose words are then in the
@@ -217,6 +222,7 @@ private:
     int m_dictationClaims = 0;
     qreal m_level = 0;
     qint64 m_sampleOffset = 0;
+    std::function<bool(const Intents::Result &, const QString &, const QString &)> m_choose;
     Intents::Action m_pendingPower = Intents::Unknown;
     // What waits is something proposed, not a power action; and for how long.
     bool m_proposed = false;

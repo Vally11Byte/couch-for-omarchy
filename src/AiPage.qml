@@ -202,6 +202,9 @@ Rectangle {
             // The pictures' shape, from the first that arrives: posters stay
             // tall and photos wide.
             property real ratio: 1.4
+            // Icons of apps among them: one shape for all, pictures whole.
+            readonly property bool icons: block.cards.some(card => card.icon === true)
+            Binding { target: cards; property: "ratio"; value: 0.75; when: cards.icons }
             Repeater {
                 model: block.cards
                 delegate: Target {
@@ -219,7 +222,7 @@ Rectangle {
                             width: parent.width
                             height: width * cards.ratio
                             radius: Math.max(0, theme.radius - root.unit * 0.4)
-                            color: theme.surface
+                            color: modelData.color || theme.surface
                             clip: true
                             Label {
                                 anchors.centerIn: parent
@@ -232,11 +235,13 @@ Rectangle {
                             Image {
                                 id: picture
                                 anchors.fill: parent
+                                anchors.margins: modelData.icon ? parent.height * 0.2 : 0
                                 source: modelData.image
                                 asynchronous: true
-                                fillMode: Image.PreserveAspectCrop
+                                fillMode: cards.icons ? Image.PreserveAspectFit : Image.PreserveAspectCrop
                                 sourceSize.width: width * 2
-                                onStatusChanged: if (status === Image.Ready && index === 0 && implicitWidth > 0)
+                                sourceSize.height: modelData.icon ? height * 2 : 0
+                                onStatusChanged: if (status === Image.Ready && index === 0 && implicitWidth > 0 && !cards.icons)
                                     cards.ratio = Math.max(0.56, Math.min(1.5, implicitHeight / implicitWidth))
                             }
                         }

@@ -43,17 +43,12 @@ fi
 
 "$ROOT/bin/build"
 
-# /dev/uinput for mouse mode, and waking up from a remote. What an HDMI-CEC
-# adapter needs is installed from Couch's TV settings, by who has one.
-reload=0
-for rule in 70-couch-uinput.rules 70-couch-wake.rules; do
-    if ! cmp -s "$ROOT/data/$rule" "/etc/udev/rules.d/$rule"; then
-        needs_password
-        sudo install -Dm644 "$ROOT/data/$rule" "/etc/udev/rules.d/$rule"
-        reload=1
-    fi
-done
-if [ "$reload" = 1 ]; then
+# /dev/uinput for mouse mode. What an HDMI-CEC adapter needs is installed from
+# Couch's TV settings, by who has one.
+rule=70-couch-uinput.rules
+if ! cmp -s "$ROOT/data/$rule" "/etc/udev/rules.d/$rule"; then
+    needs_password
+    sudo install -Dm644 "$ROOT/data/$rule" "/etc/udev/rules.d/$rule"
     sudo udevadm control --reload
     sudo udevadm trigger
 fi

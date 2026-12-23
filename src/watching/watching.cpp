@@ -433,10 +433,10 @@ void Watching::kodiMedia(const QString &method, std::function<void(bool)> done) 
     static_cast<Kodi *>(provider("kodi"))->media(method, std::move(done));
 }
 
-void Watching::watch(const QString &spoken, std::function<void(const QString &)> done) {
+void Watching::watch(const QString &spoken, std::function<void(const QString &, const QList<Offer> &)> done) {
     const auto wanted = Intents::title(spoken);
     if (wanted.name.isEmpty() || (!jellyfinEnabled() && !kodiEnabled()))
-        return done({});
+        return done({}, {});
     // The servers look for the words as they are; the longest one alone also
     // finds a title that was heard or is written a little differently.
     QStringList queries{wanted.name};
@@ -444,6 +444,9 @@ void Watching::watch(const QString &spoken, std::function<void(const QString &)>
     const QString longest = *std::max_element(words.cbegin(), words.cend(), [](const auto &a, const auto &b) { return a.size() < b.size(); });
     if (words.size() > 1 && longest.size() >= 4)
         queries << longest;
+    // As it was said too: folded, some scripts are no longer the words.
+    if (!wanted.said.isEmpty() && wanted.said.toCaseFolded() != wanted.name)
+        queries << wanted.said;
     struct Search { int pending = 0; WatchProvider::Items items; };
     const auto search = std::make_shared<Search>();
     // What was left halfway comes first: it goes on from there.
@@ -461,22 +464,70 @@ void Watching::watch(const QString &spoken, std::function<void(const QString &)>
                 search->items += items.value_or(WatchProvider::Items());
                 if (--search->pending || revision != m_revision)
                     return;
-                WatchProvider::Items candidates;
+                WatchProvider::Items matching;
+                for (const auto &item : std::as_const(search->items))
+                    if (wanted.kind == Intents::Title::Any || (wanted.kind == Intents::Title::Film) == (item.type == WatchItem::Film))
+                        matching << item;
+                const WatchProvider::Items candidates = WatchItems::distinct(matching);
                 QStringList titles;
-                for (const auto &item : std::as_const(search->items)) {
-                    if (wanted.kind != Intents::Title::Any && (wanted.kind == Intents::Title::Film) != (item.type == WatchItem::Film))
-                        continue;
-                    candidates << item;
+                for (const auto &item : candidates)
                     titles << item.title;
-                }
                 const auto match = Intents::matchTitle(wanted.name, titles);
                 // Not said to be a film, it has to be plainly this title.
                 if (match.index < 0 || match.confidence < (wanted.library ? 0.72 : 0.85))
-                    return done({});
-                start(candidates.at(match.index));
-                done(candidates.at(match.index).title);
+                    return done({}, {});
+                const QList<int> choices = Intents::titleChoices(wanted.name, titles);
+                if (choices.size() <= 1) {
+                    const WatchItem item = candidates.at(choices.value(0, match.index));
+                    start(item);
+                    return done(item.title, {});
+                }
+                offer(candidates, choices, done);
             });
         }
+    }
+}
+
+// The films and series a name may mean, with their pictures, which some
+// servers give only when asked.
+void Watching::offer(const WatchProvider::Items &candidates, const QList<int> &choices,
+                     std::function<void(const QString &, const QList<Offer> &)> done) {
+    struct Pictured { int pending = 0; WatchProvider::Items items; };
+    const auto pictured = std::make_shared<Pictured>();
+    for (const int index : choices)
+        pictured->items << candidates.at(index);
+    QStringList providers;
+    for (const auto &item : std::as_const(pictured->items))
+        if (!providers.contains(item.provider))
+            providers << item.provider;
+    pictured->pending = int(providers.size());
+    for (const auto &id : std::as_const(providers)) {
+        WatchProvider::Items own;
+        for (const auto &item : std::as_const(pictured->items))
+            if (item.provider == id)
+                own << item;
+        provider(id)->artwork(own, [this, pictured, done, revision = m_revision](const WatchProvider::Items &with) {
+            for (auto &item : pictured->items)
+                for (const auto &other : with)
+                    if (other.provider == item.provider && other.id == item.id)
+                        item.art = other.art;
+            if (--pictured->pending || revision != m_revision)
+                return;
+            QList<Offer> offers;
+            for (const auto &item : std::as_const(pictured->items)) {
+                Offer offer;
+                offer.name = item.title;
+                if (item.type == WatchItem::Film && item.year)
+                    offer.text = QString::number(item.year);
+                offer.image = item.art.toString();
+                offer.pick = [this, item] {
+                    start(item);
+                    return tr("Opening %1").arg(item.title);
+                };
+                offers << offer;
+            }
+            done({}, offers);
+        });
     }
 }
 

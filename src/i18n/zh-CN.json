@@ -704,5 +704,6 @@
   "This PC's password": "这台电脑的密码",
   "Wrong password, try again": "密码错误,请重试",
   "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch 会朗读它的回答。之后可以在设置中更改声音和语速。",
-  "Listen": "试听"
+  "Listen": "试听",
+  "Which one?": "哪一个？"
 }

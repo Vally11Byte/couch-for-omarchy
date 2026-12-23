@@ -45,6 +45,7 @@ The actions, to be written exactly like this, in English:
 - restart
 - sleep
 
+For "open", give the name as the user said it: when several things fit, Couch asks which one.
 "close" closes the app in front, "home" goes to Couch's home, "desktop" shows the desktop. Couch asks the user to confirm before shutting down, restarting, or sleeping. Use a command only when the user asks for that action, one at a time. If they ask for something that is in none of your lists, say that you cannot do it; never claim to have done it.
 
 You can also show a page on the TV, written in Markdown, with pictures, links, and drawings, for whatever is better seen than heard: a list of films or places with their pictures, a recipe, a comparison, a diagram. Read how (INFO: page) before you first make one.
@@ -645,7 +646,72 @@ QVariantList Assistant::pageBlocks(const QString &markdown) {
     return blocks;
 }
 
+void Assistant::offer(const QList<Offer> &offers) {
+    if (offers.isEmpty())
+        return;
+    if (choosing())
+        m_pages.removeLast();
+    m_offers = offers;
+    QVariantList cards;
+    for (int i = 0; i < offers.size(); ++i)
+        cards << QVariantMap{{"title", offers[i].name}, {"text", offers[i].text}, {"image", offers[i].image},
+                             {"color", offers[i].color}, {"icon", offers[i].icon}, {"link", QString("choose:%1").arg(i)}};
+    m_pages << QVariantList{QVariantMap{{"type", "text"}, {"markdown", "## " + tr("Which one?")}, {"links", QVariantList()}},
+                            QVariantMap{{"type", "cards"}, {"cards", cards}}};
+    emit pageChanged();
+    // Each time: Couch comes forward to ask.
+    emit pageOpened();
+}
+
+void Assistant::dropChoices() {
+    if (!choosing())
+        return;
+    m_offers.clear();
+    m_pages.removeLast();
+    emit pageChanged();
+}
+
+bool Assistant::choose(const Intents::Result &result, const QString &command, QString *outcome) {
+    if (!choosing())
+        return false;
+    if (result.action == Intents::No) {
+        dropChoices();
+        *outcome = tr("Canceled");
+        return true;
+    }
+    // A name alone, or "open" and a name. Anything else is for Couch as usual.
+    if (result.action != Intents::Unknown && result.action != Intents::Open && result.action != Intents::Resume)
+        return false;
+    const QString said = result.action == Intents::Unknown ? Intents::bare(command) : result.argument;
+    QStringList names, dated;
+    for (const auto &offer : std::as_const(m_offers)) {
+        names << offer.name;
+        dated << offer.name + ' ' + offer.text;
+    }
+    int picked = Intents::pick(said, names);
+    if (picked < 0)
+        picked = Intents::pick(said, dated);
+    if (picked < 0)
+        return false;
+    const auto pick = m_offers.at(picked).pick;
+    dropChoices();
+    *outcome = pick();
+    return true;
+}
+
 void Assistant::follow(const QString &link) {
+    // Only Couch's own page has these: pageLink refuses them, so nothing a
+    // model writes ever does.
+    if (link.startsWith("choose:")) {
+        bool ok = false;
+        const int index = link.mid(7).toInt(&ok);
+        if (ok && index >= 0 && index < m_offers.size()) {
+            const auto pick = m_offers.at(index).pick;
+            dropChoices();
+            pick();
+        }
+        return;
+    }
     const QString target = pageLink(link);
     if (target.startsWith("ask:")) {
         if (ready())
@@ -656,6 +722,7 @@ void Assistant::follow(const QString &link) {
 }
 
 void Assistant::pageBack() {
+    m_offers.clear();
     if (m_pages.size() <= 1) {
         closePage();
         return;
@@ -667,6 +734,7 @@ void Assistant::pageBack() {
 void Assistant::closePage() {
     if (m_pages.isEmpty())
         return;
+    m_offers.clear();
     m_pages.clear();
     emit pageChanged();
 }
@@ -808,6 +876,7 @@ void Assistant::received(const QString &words) {
         closePage();
     } else if (!page.isEmpty()) {
         if (const QVariantList blocks = pageBlocks(page); !blocks.isEmpty()) {
+            dropChoices();
             const bool opens = m_pages.isEmpty();
             m_pages << blocks;
             while (m_pages.size() > 8)

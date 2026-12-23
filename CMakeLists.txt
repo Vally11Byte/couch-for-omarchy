@@ -30,6 +30,10 @@ target_link_libraries(couchcore PUBLIC
     Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Network Qt6::Svg
     Qt6::DBus Qt6::Sql Qt6::Concurrent LayerShellQt::Interface)
 
+# The quick voice commands of every language, part of the library so that the
+# tests have them too.
+qt_add_resources(couchcore voice PREFIX / BASE src FILES src/voice-commands.txt)
+
 qt_add_executable(couch src/main.cpp)
 target_link_libraries(couch PRIVATE couchcore)
 
@@ -70,13 +74,12 @@ add_test(NAME couch_tests COMMAND couch_tests)
 set_tests_properties(couch_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QPA_PLATFORMTHEME=")
 
 # What a package installs under /usr: the command, its launcher and icon,
-# and the udev rules for mouse mode (/dev/uinput), an HDMI-CEC adapter, and
-# waking up from a remote.
+# and the udev rules for mouse mode (/dev/uinput) and an HDMI-CEC adapter.
 # bin/install does the same for one user from a checkout.
 include(GNUInstallDirs)
 install(TARGETS couch RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES data/couch.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES data/couch.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
-install(FILES data/70-couch-uinput.rules data/70-couch-cec.rules data/70-couch-wake.rules
+install(FILES data/70-couch-uinput.rules data/70-couch-cec.rules
     DESTINATION lib/udev/rules.d)
 install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/couch)

@@ -24,4 +24,7 @@ WatchProvider::Items arranged(WatchProvider::Items items, bool byName, const QSt
 WatchProvider::Items inOrder(WatchProvider::Items episodes);
 WatchProvider::Items visible(const WatchProvider::Items &items, const QJsonObject &dismissed);
 WatchProvider::Items sorted(WatchProvider::Items items);
+// Each film and series once, the first kept: one left halfway and in the
+// library, or on both servers, is one. Films of other years are not.
+WatchProvider::Items distinct(const WatchProvider::Items &items);
 }

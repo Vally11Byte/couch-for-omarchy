@@ -706,5 +706,6 @@
   "This PC's password": "Lykilorð þessarar tölvu",
   "Wrong password, try again": "Rangt lykilorð, reyndu aftur",
   "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch les svörin sín upphátt. Þú getur breytt röddinni og hraða hennar síðar í stillingum.",
-  "Listen": "Hlusta"
+  "Listen": "Hlusta",
+  "Which one?": "Hvert þeirra?"
 }

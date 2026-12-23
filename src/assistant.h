@@ -1,5 +1,6 @@
 #pragma once
 
+#include "intents.h"
 #include "lookup.h"
 
 #include <QByteArray>
@@ -52,6 +53,16 @@ public:
     bool thinking() const { return !m_question.isEmpty(); }
     // A link on the page: an address opens, and "ask:" words go to the model.
     Q_INVOKABLE void follow(const QString &link);
+    // "Which one?": several things a name may mean, on a page of Couch's own
+    // over any the model made, model or not. A second question replaces the
+    // first.
+    void offer(const QList<Offer> &offers);
+    bool choosing() const { return !m_offers.isEmpty(); }
+    // Takes what was said if it names one of the choices, or says no; gives
+    // what was done in `outcome`.
+    bool choose(const Intents::Result &result, const QString &command, QString *outcome);
+    // Put away: something else is opened.
+    void dropChoices();
     // The page before, or none.
     Q_INVOKABLE void pageBack();
     Q_INVOKABLE void closePage();
@@ -158,6 +169,8 @@ private:
     QList<Turn> m_turns;
     // The pages shown, the last on top: Back goes to the one before.
     QList<QVariantList> m_pages;
+    // What "Which one?" offers, while its page is the one on top.
+    QList<Offer> m_offers;
     // The question being answered, and what was looked up for it so far:
     // only the answer stays in the conversation.
     QString m_question, m_scene;

@@ -706,5 +706,6 @@
   "This PC's password": "Selle arvuti parool",
   "Wrong password, try again": "Vale parool, proovi uuesti",
   "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch loeb oma vastused ette. Häält ja selle kiirust saab hiljem seadetes muuta.",
-  "Listen": "Kuula"
+  "Listen": "Kuula",
+  "Which one?": "Milline neist?"
 }
