@@ -701,5 +701,8 @@
   "Opens apps, finds films, and types for you.": "Opnar forrit, finnur kvikmyndir og skrifar fyrir þig.",
   "Starts after this long without a press on the home.": "Fer í gang eftir svona langan tíma án þess að ýtt sé á neitt á heimaskjánum.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "Tölvan sofnar svona löngu eftir skjáhvíluna. Hvaða hnappur sem er á fjarstýringunni, leikjastýringunni eða lyklaborðinu vekur hana.",
-  "The language Couch shows, hears, and speaks.": "Tungumálið sem Couch birtir, heyrir og talar."
+  "The language Couch shows, hears, and speaks.": "Tungumálið sem Couch birtir, heyrir og talar.",
+  "%1 did not finish: check the connection and try again": "%1 kláraðist ekki: athugaðu tenginguna og reyndu aftur",
+  "This PC's password": "Lykilorð þessarar tölvu",
+  "Wrong password, try again": "Rangt lykilorð, reyndu aftur"
 }

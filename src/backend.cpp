@@ -43,9 +43,12 @@
 #include "apps.h"
 #include "omarchysetup.h"
 #include "session.h"
+#include "speaker.h"
 #include "system.h"
 #include "terminal.h"
 #include "translator.h"
+#include "tv/cec.h"
+#include "voice.h"
 
 namespace {
 
@@ -274,6 +277,12 @@ Backend::Backend(const QString &configPath, QObject *parent, const QString &data
     connect(this, &Backend::runningChanged, this, &Backend::panelChanged);
     connect(this, &Backend::runningChanged, this, &Backend::saveRunning);
     connect(this, &Backend::terminalTaskClosed, this, &Backend::packageTaskClosed);
+    connect(&m_jobs, &Jobs::finished, this, [this](const QString &task, const QString &name, bool success, bool cancelled) {
+        // A package says for itself whether it is there.
+        if (!success && !cancelled && !task.startsWith("package-"))
+            emit operationFailed(tr("%1 did not finish: check the connection and try again").arg(name));
+        emit terminalTaskClosed(task);
+    });
     auto restored = std::make_shared<bool>(false);
     connect(&m_hyprland, &Hyprland::clientsUpdated, this, [this, restored] {
         if (!std::exchange(*restored, true))
@@ -1599,7 +1608,7 @@ void Backend::openCouchInstall(const QString &command) {
 
 void Backend::openVoiceSetup(const QString &task) {
     // The first run asks for speech recognition and a reading voice at once:
-    // one terminal does both, one after the other.
+    // one job does both, one after the other.
     if (m_voiceSetups.contains(task))
         return;
     m_voiceSetups << task;
@@ -1608,17 +1617,19 @@ void Backend::openVoiceSetup(const QString &task) {
     // Speech recognition first looks at what is already there, so the two
     // may ask a moment apart.
     QTimer::singleShot(1200, this, [this] {
-        QStringList commands;
+        // One that fails does not keep the other from its turn, and each may
+        // leave its own shell as it likes.
+        QByteArray script = "failed=0\n";
         for (const auto &task : std::as_const(m_voiceSetups))
-            commands << couchProgram() + " voice setup " + task + " || failed=1";
+            script += "(\n" + (task.startsWith("piper:") ? Speaker::setupScript(task.mid(6)) : Voice::setupScript(task))
+                + "\n) || failed=1\n";
         m_voiceSetups.clear();
-        // One that fails does not keep the other from its turn.
-        openTerminalTask("voice-setup", tr("Set up voice"), "mic", "failed=0; " + commands.join("; ") + "; (exit $failed)");
+        m_jobs.run("voice-setup", tr("Set up voice"), script + "exit $failed\n");
     });
 }
 
 void Backend::openCecSetup() {
-    openTerminalTask("cec-setup", tr("HDMI-CEC adapter"), "plug", couchProgram() + " cec setup");
+    m_jobs.run("cec-setup", tr("HDMI-CEC adapter"), Cec::setupScript());
 }
 
 QString Backend::terminalFile() {
@@ -1654,10 +1665,10 @@ void Backend::openVoiceLanguage(const QString &language) {
     // Omarchy's default is base.en, English only. base understands every
     // language; Voxtype's own commands change it, keeping the rest of the
     // user's config, and the service restarts to load it.
-    openTerminalTask("voxtype-language", tr("Voice language"), "mic",
+    m_jobs.run("voxtype-language", tr("Voice language"),
                      QString("voxtype config set whisper.model base && voxtype config set whisper.language %1"
                              " && voxtype setup --download --no-post-install"
-                             " && systemctl --user try-restart voxtype.service").arg(code));
+                             " && systemctl --user try-restart voxtype.service").arg(code).toUtf8());
 }
 
 void Backend::openTerminalTask(const QString &task, const QString &name, const QString &icon, const QString &command) {
@@ -2255,17 +2266,22 @@ void Backend::installPackage(const QString &package, const QString &row) {
     m_installing.insert(package, target);
     searchPackages(m_packageWords); // to show it installing
     // Omarchy's way: no password for the apps it curates, its sudo for the
-    // rest, in its terminal.
-    openTerminalTask("package-install:" + package, tr("Installing %1").arg(package), "download",
-                     "omarchy-pkg-add-curated " + package);
+    // rest. Asked first whether it is one of those: with no terminal its own
+    // command would ask in the desktop's window, which a remote cannot use.
+    m_jobs.run("package-install:" + package, tr("Installing %1").arg(package),
+               QString("package=%1\n"
+                       "if pkcheck --action-id \"org.omarchy.pkg-add-curated.${package//-/_}\" --process $$ >/dev/null 2>&1; then\n"
+                       "  omarchy-pkg-add-curated \"$package\"\n"
+                       "else\n"
+                       "  omarchy-pkg-add \"$package\"\n"
+                       "fi\n").arg(package).toUtf8());
 }
 
 void Backend::uninstallApp(const QString &app) {
     const QString package = couchPackage(app);
     if (!DesktopApps::validPackage(package))
         return;
-    openTerminalTask("package-remove:" + package, tr("Uninstalling %1").arg(package), "close",
-                     "omarchy-pkg-drop " + package);
+    m_jobs.run("package-remove:" + package, tr("Uninstalling %1").arg(package), "omarchy-pkg-drop " + package.toUtf8());
 }
 
 // The package's own launcher on the home, in the row it was asked for.

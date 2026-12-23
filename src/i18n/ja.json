@@ -699,5 +699,8 @@
   "Opens apps, finds films, and types for you.": "アプリを開き、映画を探し、文字を入力します。",
   "Starts after this long without a press on the home.": "ホームでこの時間何も押さないと始まります。",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "スクリーンセーバーからこの時間がたつとPCがスリープします。リモコン、コントローラー、キーボードのどのボタンでも復帰します。",
-  "The language Couch shows, hears, and speaks.": "Couchが表示し、聞き取り、話す言語です。"
+  "The language Couch shows, hears, and speaks.": "Couchが表示し、聞き取り、話す言語です。",
+  "%1 did not finish: check the connection and try again": "%1が完了しませんでした。接続を確認してもう一度お試しください",
+  "This PC's password": "このPCのパスワード",
+  "Wrong password, try again": "パスワードが違います。もう一度お試しください"
 }

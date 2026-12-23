@@ -39,7 +39,7 @@ public:
     Q_INVOKABLE void refresh();
     // The list of voices, from where Piper keeps them.
     Q_INVOKABLE void loadLanguages();
-    // Downloads what is missing, in a terminal Couch opens.
+    // Downloads what is missing, in the background.
     Q_INVOKABLE void setUp();
     // A sentence to hear the voice and its speed by.
     Q_INVOKABLE void sample();
@@ -61,7 +61,7 @@ public:
     static QVariantList parseLanguages(const QByteArray &json);
     // A model may answer with Markdown, links, or emoji: what a voice can say.
     static QString speakable(const QString &text);
-    // The script behind `couch voice setup piper:<voice>`.
+    // The script that does it.
     static QByteArray setupScript(const QString &voice);
 
 signals:

@@ -703,5 +703,8 @@
   "Opens apps, finds films, and types for you.": "Deschide aplicații, găsește filme și scrie pentru tine.",
   "Starts after this long without a press on the home.": "Pornește după atât timp fără nicio apăsare pe ecranul principal.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "PC-ul intră în repaus la atât timp după screensaver. Orice buton de pe telecomandă, controler sau tastatură îl trezește.",
-  "The language Couch shows, hears, and speaks.": "Limba pe care Couch o afișează, o ascultă și o vorbește."
+  "The language Couch shows, hears, and speaks.": "Limba pe care Couch o afișează, o ascultă și o vorbește.",
+  "%1 did not finish: check the connection and try again": "%1 nu s-a terminat: verifică conexiunea și încearcă din nou",
+  "This PC's password": "Parola acestui PC",
+  "Wrong password, try again": "Parolă greșită, încearcă din nou"
 }

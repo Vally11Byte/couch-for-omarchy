@@ -699,5 +699,8 @@
   "Opens apps, finds films, and types for you.": "เปิดแอป ค้นหาภาพยนตร์ และพิมพ์ให้คุณ",
   "Starts after this long without a press on the home.": "เริ่มเมื่อไม่มีการกดปุ่มบนหน้าโฮมนานเท่านี้",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "พีซีจะเข้าสู่โหมดสลีปเมื่อครบเวลานี้หลังสกรีนเซฟเวอร์ กดปุ่มใดก็ได้บนรีโมต คอนโทรลเลอร์ หรือคีย์บอร์ดเพื่อปลุก",
-  "The language Couch shows, hears, and speaks.": "ภาษาที่ Couch แสดง ฟัง และพูด"
+  "The language Couch shows, hears, and speaks.": "ภาษาที่ Couch แสดง ฟัง และพูด",
+  "%1 did not finish: check the connection and try again": "%1 ไม่เสร็จสมบูรณ์: ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+  "This PC's password": "รหัสผ่านของพีซีเครื่องนี้",
+  "Wrong password, try again": "รหัสผ่านไม่ถูกต้อง ลองอีกครั้ง"
 }

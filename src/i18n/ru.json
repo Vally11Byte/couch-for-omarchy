@@ -705,5 +705,8 @@
   "Opens apps, finds films, and types for you.": "Открывает приложения, находит фильмы и печатает за вас.",
   "Starts after this long without a press on the home.": "Включается, если столько времени ничего не нажимать на главном экране.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "Компьютер засыпает через это время после заставки. Его разбудит любая кнопка на пульте, геймпаде или клавиатуре.",
-  "The language Couch shows, hears, and speaks.": "Язык, на котором Couch показывает, слушает и говорит."
+  "The language Couch shows, hears, and speaks.": "Язык, на котором Couch показывает, слушает и говорит.",
+  "%1 did not finish: check the connection and try again": "%1: не завершено. Проверьте соединение и попробуйте ещё раз",
+  "This PC's password": "Пароль этого компьютера",
+  "Wrong password, try again": "Неверный пароль, попробуйте ещё раз"
 }

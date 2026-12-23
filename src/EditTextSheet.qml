@@ -10,7 +10,11 @@ Rectangle {
     property bool shown: false
     property real unit: 10
     property string title
+    // What it is for, under the title.
+    property string note: ""
     property bool secret: false
+    // A password typed key by key can be looked at.
+    property bool revealed: false
     // A new row needs a name; Done on an empty field says so and stays.
     property bool allowEmpty: true
     property bool missing: false
@@ -21,6 +25,7 @@ Rectangle {
 
     function open(value) {
         missing = false
+        revealed = false
         field.text = value
         shown = true
         keyboard.visible = true
@@ -62,7 +67,7 @@ Rectangle {
         anchors.centerIn: parent
         anchors.verticalCenterOffset: keyboard.visible ? -keyboard.height / 2 : 0
         width: root.unit * 60
-        height: root.unit * (root.missing ? 26 : 22)
+        height: root.unit * (22 + (root.missing ? 4 : 0) + (root.note !== "" ? 4.6 : 0))
         Column {
             anchors.centerIn: parent
             spacing: root.unit * 2
@@ -72,12 +77,21 @@ Rectangle {
                 color: theme.foreground
                 font.pixelSize: root.unit * 3
             }
+            Label {
+                visible: root.note !== ""
+                width: root.unit * 52
+                elide: Text.ElideRight
+                text: root.note
+                textFormat: Text.PlainText
+                color: theme.textMuted
+                font.pixelSize: root.unit * 2.2
+            }
             CouchTextField {
                 id: field
                 width: root.unit * 52
                 height: root.unit * 6
                 font.pixelSize: root.unit * 2.6
-                echoMode: root.secret ? TextInput.Password : TextInput.Normal
+                echoMode: root.secret && !root.revealed ? TextInput.Password : TextInput.Normal
                 onAccepted: root.submit()
                 onKeyboardWanted: keyboard.visible = true
                 onTextChanged: root.missing = false
@@ -105,6 +119,9 @@ Rectangle {
         unit: root.unit
         field: field
         suggest: root.suggest
+        password: root.secret
+        passwordVisible: root.revealed
+        onTogglePassword: root.revealed = !root.revealed
         onDone: root.submit()
         // Hide only hides the keys; B with them hidden closes the sheet.
         onDismissed: keyboard.visible = false

@@ -41,7 +41,7 @@ ApplicationWindow {
 
     // A screen over the home that takes every press (the tour, size and
     // edges); the home ignores input while one shows.
-    readonly property bool overlayShown: setup.shown || tour.shown || screenFit.shown || tvSetup.shown
+    readonly property bool overlayShown: setup.shown || tour.shown || screenFit.shown || tvSetup.shown || passwordOpen
     function openScreenFit() { screenFit.open() }
     function openTvSetup() { tvSetup.open() }
     function openHelp() { if (home.item) home.item.openHelp() }
@@ -59,6 +59,7 @@ ApplicationWindow {
     function openSetup() { firstRun = true; tourAgain = true; bloom.opacity = 0; setup.open(true) }
     // A controller press by name ("Down", "R1"), for the offscreen check.
     function press(name) {
+        if (passwordSheet.shown) { if (Gamepad[name] !== undefined) passwordSheet.handle(Gamepad[name]); return }
         if (name === "Tour") { tour.open(); return }
         if (name === "Setup") { openSetup(); return }
         if (name === "Releases" && home.item) { home.item.openSystem("releases"); return }
@@ -165,6 +166,53 @@ ApplicationWindow {
     // Over the first-run questions, which open it as one of their pages.
     ScreenFit { id: screenFit; onShownChanged: if (!shown && home.item) home.item.returnToPanel() }
 
+    JobCard {
+        unit: app.height / 100 * backend.uiScale / 100
+        anchors { top: parent.top; horizontalCenter: parent.horizontalCenter
+                  topMargin: app.height * backend.overscan / 100 + unit * 3 }
+        allowed: app.homeAlone
+    }
+
+    // An install needs the password: asked here, where a remote can type it,
+    // once nothing else is on the home's place.
+    readonly property bool homeAlone: begin && !firstRun && !setup.shown && !tour.shown && !screenFit.shown && !tvSetup.shown && !firstRunDelay.running
+    readonly property bool passwordDue: jobs.asking && homeAlone
+    onPasswordDueChanged: Qt.callLater(askPassword)
+    // Until the press that closes it has been handled everywhere: the home
+    // reads the same press after it.
+    property bool passwordOpen: false
+    function askPassword() {
+        if (passwordDue && !passwordSheet.shown) {
+            passwordOpen = true
+            passwordSheet.note = jobs.name
+            passwordSheet.open("")
+            passwordSheet.missing = jobs.wrong
+        } else if (!jobs.asking && passwordSheet.shown) {
+            passwordSheet.close()
+        }
+    }
+    EditTextSheet {
+        id: passwordSheet
+        z: 900
+        unit: app.height / 100 * backend.uiScale / 100
+        title: qsTr("This PC's password")
+        secret: true
+        allowEmpty: false
+        missingText: jobs.wrong ? qsTr("Wrong password, try again") : qsTr("Type it first")
+        onSubmitted: (value) => jobs.answer(value)
+        onShownChanged: if (!shown) Qt.callLater(() => {
+            if (passwordSheet.shown) return
+            app.passwordOpen = false
+            if (jobs.asking) jobs.cancel()
+        })
+    }
+    Connections {
+        target: gamepad
+        enabled: passwordSheet.shown
+        function onPressed(button) { if (app.active) passwordSheet.handle(button) }
+        function onReturnRequested() { if (app.active) passwordSheet.dismiss() }
+    }
+
     // The mouse's back button goes back wherever Couch is, like B. It sits
     // on top and takes only that button, so clicks still reach everything.
     MouseArea {
@@ -172,7 +220,8 @@ ApplicationWindow {
         z: 1000
         acceptedButtons: Qt.BackButton
         onPressed: {
-            if (screenFit.shown) screenFit.close()
+            if (passwordSheet.shown) passwordSheet.dismiss()
+            else if (screenFit.shown) screenFit.close()
             else if (setup.shown) setup.back()
             else if (tvSetup.shown) tvSetup.back()
             else if (!tour.shown && home.item) home.item.escapeBack()

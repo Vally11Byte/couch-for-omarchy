@@ -91,7 +91,7 @@ public:
     // back when it hides, so several keyboards can come and go.
     Q_INVOKABLE void claimDictation(bool claim);
     // Sets Whisper's language. With Omarchy's English-only model the
-    // multilingual one must be downloaded first, in a terminal Couch opens
+    // multilingual one must be downloaded first, in a job Couch runs
     // (modelRequested); otherwise it is one config write, in the background.
     Q_INVOKABLE void setLanguage(const QString &language);
     void hold(const QString &source);

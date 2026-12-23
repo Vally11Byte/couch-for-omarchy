@@ -701,5 +701,8 @@
   "Opens apps, finds films, and types for you.": "Öppnar appar, hittar filmer och skriver åt dig.",
   "Starts after this long without a press on the home.": "Startar efter så lång tid utan tryck på hemskärmen.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "Datorn somnar så lång tid efter skärmsläckaren. Valfri knapp på fjärrkontrollen, handkontrollen eller tangentbordet väcker den.",
-  "The language Couch shows, hears, and speaks.": "Språket som Couch visar, hör och talar."
+  "The language Couch shows, hears, and speaks.": "Språket som Couch visar, hör och talar.",
+  "%1 did not finish: check the connection and try again": "%1 blev inte klart: kontrollera anslutningen och försök igen",
+  "This PC's password": "Lösenordet till den här datorn",
+  "Wrong password, try again": "Fel lösenord, försök igen"
 }

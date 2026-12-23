@@ -89,7 +89,6 @@ Item {
         onClosed: root.password = ""
         onPicked: id => {
             if (id === "toggle") root.enabledForKodi = !root.enabledForKodi
-            // In Omarchy's terminal, which asks before it installs.
             else if (id === "install") backend.installPackage("kodi")
             else if (id === "signout") watching.signOut()
             else if (id === "save") {

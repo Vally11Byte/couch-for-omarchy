@@ -701,5 +701,8 @@
   "Opens apps, finds films, and types for you.": "செயலிகளைத் திறக்கும், படங்களைக் கண்டுபிடிக்கும், உங்களுக்காகத் தட்டச்சு செய்யும்.",
   "Starts after this long without a press on the home.": "முகப்பில் இவ்வளவு நேரம் எதையும் அழுத்தாவிட்டால் தொடங்கும்.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "ஸ்கிரீன்சேவருக்குப் பிறகு இவ்வளவு நேரத்தில் கணினி உறங்கும். ரிமோட், கன்ட்ரோலர் அல்லது விசைப்பலகையின் எந்தப் பொத்தானும் அதை எழுப்பும்.",
-  "The language Couch shows, hears, and speaks.": "Couch காட்டும், கேட்கும், பேசும் மொழி."
+  "The language Couch shows, hears, and speaks.": "Couch காட்டும், கேட்கும், பேசும் மொழி.",
+  "%1 did not finish: check the connection and try again": "%1 முடியவில்லை: இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்",
+  "This PC's password": "இந்தக் கணினியின் கடவுச்சொல்",
+  "Wrong password, try again": "தவறான கடவுச்சொல், மீண்டும் முயலவும்"
 }

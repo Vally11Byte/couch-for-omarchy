@@ -701,5 +701,8 @@
   "Opens apps, finds films, and types for you.": "Opent apps, vindt films en typt voor je.",
   "Starts after this long without a press on the home.": "Start na zo lang zonder druk op een knop op het beginscherm.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "De pc gaat zo lang na de schermbeveiliging slapen. Elke knop op de afstandsbediening, de controller of het toetsenbord wekt hem.",
-  "The language Couch shows, hears, and speaks.": "De taal die Couch toont, hoort en spreekt."
+  "The language Couch shows, hears, and speaks.": "De taal die Couch toont, hoort en spreekt.",
+  "%1 did not finish: check the connection and try again": "%1 is niet voltooid: controleer de verbinding en probeer het opnieuw",
+  "This PC's password": "Het wachtwoord van deze pc",
+  "Wrong password, try again": "Onjuist wachtwoord, probeer het opnieuw"
 }

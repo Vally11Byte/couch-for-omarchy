@@ -703,5 +703,8 @@
   "Opens apps, finds films, and types for you.": "Atidaro programėles, randa filmus ir rašo už jus.",
   "Starts after this long without a press on the home.": "Įsijungia po tiek laiko nieko nepaspaudus pradžios ekrane.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "Kompiuteris užmiega tiek laiko po ekrano užsklandos. Jį pažadina bet kuris nuotolinio pulto, valdiklio ar klaviatūros mygtukas.",
-  "The language Couch shows, hears, and speaks.": "Kalba, kuria „Couch“ rodo, klauso ir kalba."
+  "The language Couch shows, hears, and speaks.": "Kalba, kuria „Couch“ rodo, klauso ir kalba.",
+  "%1 did not finish: check the connection and try again": "%1 nebaigta: patikrinkite ryšį ir bandykite dar kartą",
+  "This PC's password": "Šio kompiuterio slaptažodis",
+  "Wrong password, try again": "Neteisingas slaptažodis, bandykite dar kartą"
 }

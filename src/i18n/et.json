@@ -701,5 +701,8 @@
   "Opens apps, finds films, and types for you.": "Avab rakendusi, leiab filme ja kirjutab sinu eest.",
   "Starts after this long without a press on the home.": "Käivitub pärast nii pikka aega ilma nupuvajutuseta avakuval.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "Arvuti läheb unne nii kaua pärast ekraanisäästjat. Selle äratab puldi, mängupuldi või klaviatuuri mis tahes nupp.",
-  "The language Couch shows, hears, and speaks.": "Keel, mida Couch näitab, kuulab ja räägib."
+  "The language Couch shows, hears, and speaks.": "Keel, mida Couch näitab, kuulab ja räägib.",
+  "%1 did not finish: check the connection and try again": "%1 jäi pooleli: kontrolli ühendust ja proovi uuesti",
+  "This PC's password": "Selle arvuti parool",
+  "Wrong password, try again": "Vale parool, proovi uuesti"
 }

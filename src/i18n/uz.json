@@ -701,5 +701,8 @@
   "Opens apps, finds films, and types for you.": "Ilovalarni ochadi, filmlarni topadi va siz uchun yozadi.",
   "Starts after this long without a press on the home.": "Bosh ekranda shuncha vaqt hech narsa bosilmasa boshlanadi.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "Kompyuter ekran saqlagichdan shuncha vaqt oʻtib uxlaydi. Uni pult, kontroller yoki klaviaturadagi istalgan tugma uygʻotadi.",
-  "The language Couch shows, hears, and speaks.": "Couch koʻrsatadigan, eshitadigan va gapiradigan til."
+  "The language Couch shows, hears, and speaks.": "Couch koʻrsatadigan, eshitadigan va gapiradigan til.",
+  "%1 did not finish: check the connection and try again": "%1 tugamadi: ulanishni tekshirib, qayta urinib koʻring",
+  "This PC's password": "Bu kompyuterning paroli",
+  "Wrong password, try again": "Parol notoʻgʻri, qayta urinib koʻring"
 }

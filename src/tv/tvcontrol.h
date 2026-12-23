@@ -110,8 +110,9 @@ public:
     // A key for the TV itself while it shows one of its apps: "up", "down",
     // "left", "right", "ok", "back", "channelup", "channeldown", "0" to "9".
     Q_INVOKABLE void sendKey(const QString &name);
-    // The name of a remote's or a keyboard's key (Qt::Key), or nothing.
-    static QString keyName(int key);
+    // The name of a remote's or a keyboard's key (Qt::Key, and the keysym
+    // behind it for those Qt has no name for), or nothing.
+    static QString keyName(int key, quint32 keysym = 0);
     Q_INVOKABLE void refreshApps();
     Q_INVOKABLE void launchApp(const QString &id);
     // The TV back on the PC's input (after one of its apps).

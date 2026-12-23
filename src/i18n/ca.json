@@ -703,5 +703,8 @@
   "Opens apps, finds films, and types for you.": "Obre apps, troba pel·lícules i escriu per tu.",
   "Starts after this long without a press on the home.": "Comença després d'aquest temps sense prémer res a l'inici.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "El PC se suspèn aquest temps després de l'estalvi de pantalla. El desperta qualsevol botó del comandament, del controlador o del teclat.",
-  "The language Couch shows, hears, and speaks.": "La llengua que Couch mostra, escolta i parla."
+  "The language Couch shows, hears, and speaks.": "La llengua que Couch mostra, escolta i parla.",
+  "%1 did not finish: check the connection and try again": "%1 no ha acabat: comprova la connexió i torna-ho a provar",
+  "This PC's password": "La contrasenya d'aquest PC",
+  "Wrong password, try again": "Contrasenya incorrecta, torna-ho a provar"
 }

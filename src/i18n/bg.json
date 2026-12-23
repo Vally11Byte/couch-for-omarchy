@@ -701,5 +701,8 @@
   "Opens apps, finds films, and types for you.": "Отваря приложения, намира филми и пише вместо вас.",
   "Starts after this long without a press on the home.": "Включва се след толкова време без натискане в началния екран.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "Компютърът заспива толкова време след скрийнсейвъра. Всеки бутон на дистанционното, контролера или клавиатурата го събужда.",
-  "The language Couch shows, hears, and speaks.": "Езикът, който Couch показва, чува и говори."
+  "The language Couch shows, hears, and speaks.": "Езикът, който Couch показва, чува и говори.",
+  "%1 did not finish: check the connection and try again": "%1 не завърши: проверете връзката и опитайте отново",
+  "This PC's password": "Паролата на този компютър",
+  "Wrong password, try again": "Грешна парола, опитайте отново"
 }

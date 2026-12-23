@@ -701,5 +701,8 @@
   "Opens apps, finds films, and types for you.": "Uygulamaları açar, filmleri bulur ve sizin yerinize yazar.",
   "Starts after this long without a press on the home.": "Ana ekranda bu süre boyunca hiçbir şeye basılmazsa başlar.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "Bilgisayar, ekran koruyucudan bu kadar süre sonra uyur. Uzaktan kumandadaki, oyun kumandasındaki veya klavyedeki herhangi bir tuş onu uyandırır.",
-  "The language Couch shows, hears, and speaks.": "Couch'un gösterdiği, duyduğu ve konuştuğu dil."
+  "The language Couch shows, hears, and speaks.": "Couch'un gösterdiği, duyduğu ve konuştuğu dil.",
+  "%1 did not finish: check the connection and try again": "%1 tamamlanmadı: bağlantıyı denetleyip yeniden deneyin",
+  "This PC's password": "Bu bilgisayarın parolası",
+  "Wrong password, try again": "Yanlış parola, yeniden deneyin"
 }

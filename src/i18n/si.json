@@ -701,5 +701,8 @@
   "Opens apps, finds films, and types for you.": "යෙදුම් විවෘත කරයි, චිත්‍රපට සොයයි, ඔබ වෙනුවෙන් ටයිප් කරයි.",
   "Starts after this long without a press on the home.": "මුල් පිටුවේ මෙපමණ වේලාවක් කිසිවක් නොඑබූ විට ආරම්භ වේ.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "තිර සුරැකුමෙන් මෙපමණ වේලාවකට පසු පරිගණකය නින්දට යයි. දුරස්ථ පාලකයේ, පාලකයේ හෝ යතුරු පුවරුවේ ඕනෑම බොත්තමක් එය අවදි කරයි.",
-  "The language Couch shows, hears, and speaks.": "Couch පෙන්වන, අසන සහ කතා කරන භාෂාව."
+  "The language Couch shows, hears, and speaks.": "Couch පෙන්වන, අසන සහ කතා කරන භාෂාව.",
+  "%1 did not finish: check the connection and try again": "%1 අවසන් වූයේ නැත: සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න",
+  "This PC's password": "මෙම පරිගණකයේ මුරපදය",
+  "Wrong password, try again": "වැරදි මුරපදයකි, නැවත උත්සාහ කරන්න"
 }

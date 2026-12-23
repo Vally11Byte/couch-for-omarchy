@@ -701,5 +701,8 @@
   "Opens apps, finds films, and types for you.": "برنامه‌ها را باز می‌کند، فیلم پیدا می‌کند و به‌جای شما می‌نویسد.",
   "Starts after this long without a press on the home.": "پس از این مدت بدون فشردن دکمه در صفحهٔ خانه شروع می‌شود.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "رایانه این مدت پس از محافظ صفحه به خواب می‌رود. هر دکمه‌ای روی کنترل از راه دور، دستهٔ بازی یا صفحه‌کلید بیدارش می‌کند.",
-  "The language Couch shows, hears, and speaks.": "زبانی که Couch نشان می‌دهد، می‌شنود و حرف می‌زند."
+  "The language Couch shows, hears, and speaks.": "زبانی که Couch نشان می‌دهد، می‌شنود و حرف می‌زند.",
+  "%1 did not finish: check the connection and try again": "%1 کامل نشد: اتصال را بررسی و دوباره تلاش کنید",
+  "This PC's password": "گذرواژهٔ این رایانه",
+  "Wrong password, try again": "گذرواژه نادرست است، دوباره تلاش کنید"
 }

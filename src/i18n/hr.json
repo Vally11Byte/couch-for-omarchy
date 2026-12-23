@@ -703,5 +703,8 @@
   "Opens apps, finds films, and types for you.": "Otvara aplikacije, pronalazi filmove i piše umjesto vas.",
   "Starts after this long without a press on the home.": "Pokreće se nakon ovoliko vremena bez pritiska na početnom zaslonu.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "Računalo ide na spavanje ovoliko nakon čuvara zaslona. Budi ga bilo koja tipka na daljinskom, kontroleru ili tipkovnici.",
-  "The language Couch shows, hears, and speaks.": "Jezik koji Couch prikazuje, sluša i govori."
+  "The language Couch shows, hears, and speaks.": "Jezik koji Couch prikazuje, sluša i govori.",
+  "%1 did not finish: check the connection and try again": "%1 nije dovršeno: provjerite vezu i pokušajte ponovno",
+  "This PC's password": "Lozinka ovog računala",
+  "Wrong password, try again": "Pogrešna lozinka, pokušajte ponovno"
 }

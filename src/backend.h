@@ -12,6 +12,7 @@
 
 #include <functional>
 
+#include "jobs.h"
 #include "hyprland.h"
 #include "intents.h"
 #include "pointer.h"
@@ -193,11 +194,13 @@ public:
     // turns off Omarchy's idle lock and screensaver; either way the offer
     // is not shown again.
     Q_INVOKABLE void finishSetup(bool hyprland);
+    // Installs and downloads in the background.
+    Jobs *jobs() { return &m_jobs; }
     bool passwordAsked() const { return m_passwordAsked; }
     // A film in one of the TV's own apps is no time for the screensaver, or
     // for a sleep that turns the TV off.
     void setTvApp(bool shown);
-    // What installing an HDMI-CEC adapter's software takes, in a terminal.
+    // Installs what an HDMI-CEC adapter needs.
     Q_INVOKABLE void openCecSetup();
     // The start of this PC's address at home ("192.168.1."), to type less.
     Q_INVOKABLE QString lanPrefix() const;
@@ -228,7 +231,7 @@ public:
     Q_INVOKABLE void openSystemUpdate();
     // Couch's own update when it needs the password: bin/install in a terminal.
     void openCouchInstall(const QString &command);
-    // Runs one of Voice's setups (Voice::setupNeeded) in a terminal.
+    // Runs one of Voice's setups (Voice::setupNeeded), in the background.
     Q_INVOKABLE void openVoiceSetup(const QString &task);
     // Voxtype set up English only while Couch speaks another language:
     // switch it to the multilingual model and that language.
@@ -403,6 +406,7 @@ private:
     QFileSystemWatcher m_watcher;
     QTimer m_debounce;
     QStringList m_voiceSetups;
+    Jobs m_jobs;
 
     Hyprland m_hyprland;
     WebProfile m_profile, m_browserProfile, m_tvProfile;

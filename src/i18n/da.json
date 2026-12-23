@@ -701,5 +701,8 @@
   "Opens apps, finds films, and types for you.": "Åbner apps, finder film og skriver for dig.",
   "Starts after this long without a press on the home.": "Starter efter så lang tid uden tryk på startskærmen.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "Pc'en går i dvale så lang tid efter pauseskærmen. En vilkårlig knap på fjernbetjeningen, controlleren eller tastaturet vækker den.",
-  "The language Couch shows, hears, and speaks.": "Det sprog, Couch viser, hører og taler."
+  "The language Couch shows, hears, and speaks.": "Det sprog, Couch viser, hører og taler.",
+  "%1 did not finish: check the connection and try again": "%1 blev ikke færdig: tjek forbindelsen, og prøv igen",
+  "This PC's password": "Adgangskoden til denne pc",
+  "Wrong password, try again": "Forkert adgangskode, prøv igen"
 }

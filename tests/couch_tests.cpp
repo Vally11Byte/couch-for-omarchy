@@ -39,6 +39,7 @@
 #include "webprofile.h"
 #include "hyprland.h"
 #include "omarchysetup.h"
+#include "jobs.h"
 #include "terminal.h"
 #include "updater.h"
 #include "theme.h"
@@ -2979,6 +2980,61 @@ while :; do /bin/sleep 0.02; done
         QVERIFY(Cec::setupScript().contains(rule.readAll()));
     }
 
+    void backgroundJobs()
+    {
+        QCOMPARE(Jobs::percentIn("Model  12%\r\033[KModel  43%"), 43);
+        QCOMPARE(Jobs::percentIn("#####   7.9%\r"), 7);
+        QCOMPARE(Jobs::percentIn("50%\ninstalling"), -1);
+        QCOMPARE(Jobs::percentIn({}), -1);
+
+        QTemporaryDir folder;
+        const QByteArray oldRuntime = qgetenv("XDG_RUNTIME_DIR");
+        const auto restore = qScopeGuard([&] { qputenv("XDG_RUNTIME_DIR", oldRuntime); });
+        qputenv("XDG_RUNTIME_DIR", folder.path().toUtf8());
+        // A sudo of the test's own, that asks up to twice as the real one does.
+        const QString sudo = folder.filePath("sudo");
+        QVERIFY(QFile::copy(QStandardPaths::findExecutable("bash"), sudo));
+        const QByteArray ask = sudo.toUtf8() + " -c 'for try in 1 2; do word=$(\"$SUDO_ASKPASS\" prompt) || exit 1;"
+                                               " [[ $word == \"right one\" ]] && exit 0; done; exit 1'\n";
+        Jobs jobs;
+        jobs.setAskProgram(COUCH_BINARY);
+        QSignalSpy finished(&jobs, &Jobs::finished);
+
+        // Wrong once, then right, and not asked again by the job's next sudo.
+        jobs.run("a", "First", "[[ -t 0 ]] && exit 3\n" + ask + "[[ $? == 0 ]] || exit 1\n" + ask);
+        QVERIFY(jobs.running());
+        QTRY_VERIFY(jobs.asking());
+        QVERIFY(!jobs.wrong());
+        jobs.answer("nope");
+        QTRY_VERIFY(jobs.asking());
+        QVERIFY(jobs.wrong());
+        jobs.answer("right one");
+        QTRY_COMPARE(finished.size(), 1);
+        QCOMPARE(finished.at(0).at(2).toBool(), true);
+
+        // The next job does not get it, and can be given up.
+        jobs.run("b", "Second", ask);
+        jobs.run("c", "Third", "exit 0");
+        QTRY_VERIFY(jobs.asking());
+        // Someone else asking on the same socket gets nothing.
+        QProcess stranger;
+        auto environment = QProcessEnvironment::systemEnvironment();
+        environment.insert(Jobs::socketVariable, folder.filePath("couch-password.sock"));
+        stranger.setProcessEnvironment(environment);
+        stranger.start(COUCH_BINARY, QStringList{"prompt"});
+        QTRY_COMPARE(stranger.state(), QProcess::NotRunning);
+        QCOMPARE(stranger.exitCode(), 1);
+        QVERIFY(stranger.readAllStandardOutput().isEmpty());
+        QVERIFY(jobs.asking());
+        jobs.cancel();
+        QTRY_COMPARE(finished.size(), 3);
+        QCOMPARE(finished.at(1).at(2).toBool(), false);
+        QCOMPARE(finished.at(1).at(3).toBool(), true);
+        QCOMPARE(finished.at(2).at(0).toString(), QString("c"));
+        QCOMPARE(finished.at(2).at(2).toBool(), true);
+        QVERIFY(!jobs.running());
+    }
+
     void keyboardSuggestions()
     {
         const QString lan = "192.168.1.";
@@ -3174,6 +3230,8 @@ while :; do /bin/sleep 0.02; done
         QCOMPARE(TvControl::keyName(Qt::Key_Back), QString("back"));
         QCOMPARE(TvControl::keyName(Qt::Key_Select), QString("ok"));
         QCOMPARE(TvControl::keyName(Qt::Key_7), QString("7"));
+        QCOMPARE(TvControl::keyName(0, 0x10081201), QString("1"));
+        QCOMPARE(TvControl::keyName(0, 0x10081192), QString("channelup"));
         // Couch's own ways back to the PC never go to the TV.
         QCOMPARE(TvControl::keyName(Qt::Key_Escape), QString());
         QCOMPARE(TvControl::keyName(Qt::Key_HomePage), QString());

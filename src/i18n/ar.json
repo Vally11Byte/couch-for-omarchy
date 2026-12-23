@@ -709,5 +709,8 @@
   "Opens apps, finds films, and types for you.": "يفتح التطبيقات ويجد الأفلام ويكتب بدلاً منك.",
   "Starts after this long without a press on the home.": "تبدأ بعد هذه المدة دون ضغط أي زر في الشاشة الرئيسية.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "ينام الحاسوب بعد هذه المدة من بدء شاشة التوقف. أي زر في جهاز التحكم عن بعد أو يد التحكم أو لوحة المفاتيح يوقظه.",
-  "The language Couch shows, hears, and speaks.": "اللغة التي يعرضها Couch ويسمعها ويتحدث بها."
+  "The language Couch shows, hears, and speaks.": "اللغة التي يعرضها Couch ويسمعها ويتحدث بها.",
+  "%1 did not finish: check the connection and try again": "لم يكتمل %1: تحقق من الاتصال وحاول مجددًا",
+  "This PC's password": "كلمة مرور هذا الحاسوب",
+  "Wrong password, try again": "كلمة المرور خاطئة، حاول مجددًا"
 }

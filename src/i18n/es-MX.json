@@ -703,5 +703,8 @@
   "Opens apps, finds films, and types for you.": "Abre apps, encuentra películas y escribe por ti.",
   "Starts after this long without a press on the home.": "Empieza después de este tiempo sin presionar nada en el inicio.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "La PC se suspende este tiempo después del protector de pantalla. La despierta cualquier botón del control remoto, del control o del teclado.",
-  "The language Couch shows, hears, and speaks.": "El idioma que Couch muestra, escucha y habla."
+  "The language Couch shows, hears, and speaks.": "El idioma que Couch muestra, escucha y habla.",
+  "%1 did not finish: check the connection and try again": "%1 no terminó: revisa la conexión e inténtalo de nuevo",
+  "This PC's password": "La contraseña de esta PC",
+  "Wrong password, try again": "Contraseña incorrecta, inténtalo de nuevo"
 }

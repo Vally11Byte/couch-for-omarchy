@@ -703,5 +703,8 @@
   "Opens apps, finds films, and types for you.": "Otevírá aplikace, hledá filmy a píše za vás.",
   "Starts after this long without a press on the home.": "Spustí se po této době bez stisku na domovské obrazovce.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "Počítač usne tuto dobu po spuštění spořiče. Probudí ho jakékoli tlačítko na dálkovém ovladači, gamepadu nebo klávesnici.",
-  "The language Couch shows, hears, and speaks.": "Jazyk, který Couch zobrazuje, poslouchá a mluví."
+  "The language Couch shows, hears, and speaks.": "Jazyk, který Couch zobrazuje, poslouchá a mluví.",
+  "%1 did not finish: check the connection and try again": "%1 se nedokončilo: zkontrolujte připojení a zkuste to znovu",
+  "This PC's password": "Heslo tohoto počítače",
+  "Wrong password, try again": "Špatné heslo, zkuste to znovu"
 }

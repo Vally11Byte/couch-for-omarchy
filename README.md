@@ -78,7 +78,8 @@ TV work from the sofa.
 ### Make the home your own
 
 Add websites and apps, and arrange them in rows. Your Steam games appear by
-themselves. You can install new apps from Couch too.
+themselves. You can install new apps from Couch too: it
+works in the background, and asks for your password on screen.
 
 ![Adding DAZN to the home from the Web tab](docs/media/add.gif)
 

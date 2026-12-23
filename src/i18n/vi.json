@@ -699,5 +699,8 @@
   "Opens apps, finds films, and types for you.": "Mở ứng dụng, tìm phim và gõ chữ giúp bạn.",
   "Starts after this long without a press on the home.": "Bắt đầu sau khoảng thời gian này nếu không nhấn gì ở màn hình chính.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "PC sẽ ngủ sau khoảng thời gian này kể từ khi có trình bảo vệ màn hình. Bất kỳ nút nào trên điều khiển từ xa, tay cầm hoặc bàn phím đều đánh thức nó.",
-  "The language Couch shows, hears, and speaks.": "Ngôn ngữ mà Couch hiển thị, nghe và nói."
+  "The language Couch shows, hears, and speaks.": "Ngôn ngữ mà Couch hiển thị, nghe và nói.",
+  "%1 did not finish: check the connection and try again": "%1 chưa hoàn tất: hãy kiểm tra kết nối rồi thử lại",
+  "This PC's password": "Mật khẩu của PC này",
+  "Wrong password, try again": "Sai mật khẩu, hãy thử lại"
 }

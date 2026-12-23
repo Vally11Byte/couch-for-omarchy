@@ -212,10 +212,7 @@ Item {
             // The reading voice comes with it, unless it was turned off.
             if (backend.speakAnswers && !speaker.ready) speaker.setUp()
         }
-        else if (id === "cec") {
-            launchOverlay.prepare(Qt.rect(0, 0, 0, 0), { icon: "qrc:/icons/plug.svg", name: qsTr("HDMI-CEC adapter"), color: theme.actionTile })
-            backend.openCecSetup()
-        }
+        else if (id === "cec") backend.openCecSetup()
         else if (id === "update") {
             launchOverlay.prepare(Qt.rect(0, 0, 0, 0), { icon: "qrc:/icons/restart.svg", name: qsTr("Update system"), color: theme.actionTile })
             backend.openSystemUpdate()
@@ -715,29 +712,26 @@ Item {
     Connections {
         target: voice
         function onSettingsRequested() { quickPanel.openVoice() }
-        // An install or a download, in a terminal.
+        // An install or a download, in the background.
         function onSetupNeeded(task) {
             quickPanel.close()
-            launchOverlay.prepare(Qt.rect(0, 0, 0, 0), { icon: "qrc:/icons/mic.svg", name: qsTr("Set up voice"), color: theme.actionTile })
             backend.openVoiceSetup(task)
         }
         // Omarchy's English-only model gives way to the multilingual one,
-        // downloaded in a terminal.
+        // downloaded in the background.
         function onModelRequested(language) {
             quickPanel.close()
-            launchOverlay.prepare(Qt.rect(0, 0, 0, 0), { icon: "qrc:/icons/mic.svg", name: qsTr("Voice language"), color: theme.actionTile })
             backend.openVoiceLanguage(language)
         }
         function onBecameReady() { win.showToast(gamepad.inUse ? qsTr("Voice is ready: hold R3 and speak")
                                                                      : qsTr("Voice is ready: press the microphone key, or hold V, and speak")) }
     }
 
-    // Piper or a voice of its, to download in a terminal.
+    // Piper or a voice of its, to download.
     Connections {
         target: speaker
         function onSetupNeeded(task) {
             quickPanel.close()
-            launchOverlay.prepare(Qt.rect(0, 0, 0, 0), { icon: "qrc:/icons/volume.svg", name: qsTr("Reading voice"), color: theme.actionTile })
             backend.openVoiceSetup(task)
         }
     }

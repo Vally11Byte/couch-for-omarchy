@@ -701,5 +701,8 @@
   "Opens apps, finds films, and types for you.": "Ανοίγει εφαρμογές, βρίσκει ταινίες και γράφει για εσάς.",
   "Starts after this long without a press on the home.": "Ξεκινά μετά από τόσο χρόνο χωρίς πάτημα στην αρχική.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "Το PC μπαίνει σε αναστολή τόσο χρόνο μετά την προφύλαξη οθόνης. Το ξυπνά οποιοδήποτε κουμπί στο τηλεχειριστήριο, το χειριστήριο ή το πληκτρολόγιο.",
-  "The language Couch shows, hears, and speaks.": "Η γλώσσα που το Couch δείχνει, ακούει και μιλά."
+  "The language Couch shows, hears, and speaks.": "Η γλώσσα που το Couch δείχνει, ακούει και μιλά.",
+  "%1 did not finish: check the connection and try again": "%1: δεν ολοκληρώθηκε. Ελέγξτε τη σύνδεση και δοκιμάστε ξανά",
+  "This PC's password": "Ο κωδικός αυτού του PC",
+  "Wrong password, try again": "Λάθος κωδικός, δοκιμάστε ξανά"
 }

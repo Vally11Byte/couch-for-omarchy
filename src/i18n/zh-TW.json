@@ -699,5 +699,8 @@
   "Opens apps, finds films, and types for you.": "開啟應用程式、尋找電影,並替您輸入文字。",
   "Starts after this long without a press on the home.": "在主畫面上這麼久沒有按鍵後啟動。",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "螢幕保護程式啟動這麼久後,電腦進入睡眠。按遙控器、控制器或鍵盤上的任意鍵即可喚醒。",
-  "The language Couch shows, hears, and speaks.": "Couch 顯示、聆聽和說話所用的語言。"
+  "The language Couch shows, hears, and speaks.": "Couch 顯示、聆聽和說話所用的語言。",
+  "%1 did not finish: check the connection and try again": "%1未完成:請檢查連線後重試",
+  "This PC's password": "這台電腦的密碼",
+  "Wrong password, try again": "密碼錯誤,請重試"
 }

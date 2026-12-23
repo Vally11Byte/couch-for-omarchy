@@ -506,7 +506,14 @@ void TvControl::sendKey(const QString &name) {
         m_tv->key(name);
 }
 
-QString TvControl::keyName(int key) {
+QString TvControl::keyName(int key, quint32 keysym) {
+    // The kernel's codes for a remote's own keys, as xkbcommon passes them on:
+    // 0x10081000 and the code. Its digits are not a keyboard's.
+    static const QHash<quint32, QString> remote{{0x160, "ok"}, {0x192, "channelup"}, {0x193, "channeldown"}};
+    if (keysym >= 0x10081200 && keysym <= 0x10081209)
+        return QString::number(keysym - 0x10081200);
+    if (keysym >= 0x10081000 && remote.contains(keysym - 0x10081000))
+        return remote.value(keysym - 0x10081000);
     if (key >= Qt::Key_0 && key <= Qt::Key_9)
         return QString::number(key - Qt::Key_0);
     static const QHash<int, QString> names{

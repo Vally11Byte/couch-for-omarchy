@@ -701,5 +701,8 @@
   "Opens apps, finds films, and types for you.": "Alkalmazásokat nyit meg, filmeket keres és ír helyetted.",
   "Starts after this long without a press on the home.": "Ennyi idő után indul, ha a kezdőképernyőn semmit sem nyomnak meg.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "A PC ennyi idővel a képernyővédő után alszik el. A távirányító, a kontroller vagy a billentyűzet bármely gombja felébreszti.",
-  "The language Couch shows, hears, and speaks.": "A nyelv, amelyen a Couch megjelenik, hallgat és beszél."
+  "The language Couch shows, hears, and speaks.": "A nyelv, amelyen a Couch megjelenik, hallgat és beszél.",
+  "%1 did not finish: check the connection and try again": "%1: nem fejeződött be. Ellenőrizd a kapcsolatot, és próbáld újra",
+  "This PC's password": "Ennek a PC-nek a jelszava",
+  "Wrong password, try again": "Hibás jelszó, próbáld újra"
 }

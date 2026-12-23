@@ -703,5 +703,8 @@
   "Opens apps, finds films, and types for you.": "Atver lietotnes, atrod filmas un raksta jūsu vietā.",
   "Starts after this long without a press on the home.": "Sākas pēc tik ilga laika bez nospiešanas sākumekrānā.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "Dators aizmieg tik ilgi pēc ekrānsaudzētāja. To pamodina jebkura tālvadības pults, kontrollera vai tastatūras poga.",
-  "The language Couch shows, hears, and speaks.": "Valoda, kurā Couch rāda, klausās un runā."
+  "The language Couch shows, hears, and speaks.": "Valoda, kurā Couch rāda, klausās un runā.",
+  "%1 did not finish: check the connection and try again": "%1 netika pabeigts: pārbaudiet savienojumu un mēģiniet vēlreiz",
+  "This PC's password": "Šī datora parole",
+  "Wrong password, try again": "Nepareiza parole, mēģiniet vēlreiz"
 }

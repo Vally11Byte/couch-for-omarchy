@@ -701,5 +701,8 @@
   "Opens apps, finds films, and types for you.": "Avaa sovelluksia, etsii elokuvia ja kirjoittaa puolestasi.",
   "Starts after this long without a press on the home.": "Käynnistyy, kun aloitusnäytöllä ei paineta mitään näin pitkään aikaan.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "PC menee lepotilaan tämän ajan kuluttua näytönsäästäjästä. Mikä tahansa kaukosäätimen, ohjaimen tai näppäimistön painike herättää sen.",
-  "The language Couch shows, hears, and speaks.": "Kieli, jota Couch näyttää, kuuntelee ja puhuu."
+  "The language Couch shows, hears, and speaks.": "Kieli, jota Couch näyttää, kuuntelee ja puhuu.",
+  "%1 did not finish: check the connection and try again": "%1 ei valmistunut: tarkista yhteys ja yritä uudelleen",
+  "This PC's password": "Tämän PC:n salasana",
+  "Wrong password, try again": "Väärä salasana, yritä uudelleen"
 }

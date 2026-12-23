@@ -79,7 +79,7 @@ public:
         if ((type != QEvent::KeyPress && type != QEvent::ShortcutOverride) || !m_tv->tvAppShown())
             return false;
         const auto *key = static_cast<QKeyEvent *>(event);
-        const QString name = TvControl::keyName(key->key());
+        const QString name = TvControl::keyName(key->key(), key->nativeVirtualKey());
         if (name.isEmpty() || (key->modifiers() & ~Qt::KeypadModifier))
             return false;
         event->accept(); // so none of Couch's shortcuts takes it
@@ -106,11 +106,12 @@ int cliMessage(int argc, char *argv[], int status, const char *message, const QS
 }
 }
 
-static QByteArray voiceSetupScript(const QString &task) {
-    return task.startsWith("piper:") ? Speaker::setupScript(task.mid(6)) : Voice::setupScript(task);
-}
-
 int main(int argc, char *argv[]) {
+    // sudo asking for a password, in a job of the Couch on screen.
+    if (qEnvironmentVariableIsSet(Jobs::socketVariable)) {
+        QCoreApplication app(argc, argv);
+        return Jobs::askPass(qEnvironmentVariable(Jobs::socketVariable));
+    }
     // `couch` and `couch tv` show the TV; `couch desktop` leaves it;
     // `couch panel` is the return combo from the keyboard (the panel over
     // an app, or the TV). When a
@@ -128,17 +129,6 @@ int main(int argc, char *argv[]) {
         if (sentence.isEmpty() || sentence.toUtf8().size() > 8188)
             return cliMessage(argc, argv, 1, QT_TRANSLATE_NOOP("CLI", "Usage: couch do <sentence>"));
         request += ' ' + sentence;
-    } else if (request == "voice" && argc == 4 && QByteArray(argv[2]) == "setup"
-               && !voiceSetupScript(QString::fromLocal8Bit(argv[3])).isEmpty()) {
-        // What Settings > Voice runs in a terminal; Couch itself keeps running.
-        const QByteArray script = voiceSetupScript(QString::fromLocal8Bit(argv[3]));
-        execlp("bash", "bash", "-c", script.constData(), nullptr);
-        return 127;
-    } else if (request == "cec" && argc == 3 && QByteArray(argv[2]) == "setup") {
-        // What Settings > TV runs in a terminal, for an HDMI-CEC adapter.
-        const QByteArray script = Cec::setupScript();
-        execlp("bash", "bash", "-c", script.constData(), nullptr);
-        return 127;
     } else if (request == "voice" && argc > 2 && (QByteArray(argv[2]) == "start" || QByteArray(argv[2]) == "stop" || QByteArray(argv[2]) == "toggle")) {
         // `couch voice start` / `stop`: push to talk from a held Hyprland
         // binding (o.bind_hold), since inside an app Couch has no keyboard.
@@ -501,6 +491,7 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("translator", &translator);
     engine.rootContext()->setContextProperty("theme", &theme);
     engine.rootContext()->setContextProperty("backend", &backend);
+    engine.rootContext()->setContextProperty("jobs", backend.jobs());
     engine.rootContext()->setContextProperty("updater", &updater);
     engine.rootContext()->setContextProperty("gamepad", &gamepad);
     engine.rootContext()->setContextProperty("system", &system);

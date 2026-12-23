@@ -701,5 +701,8 @@
   "Opens apps, finds films, and types for you.": "Hufungua programu, hutafuta filamu na hukuandikia.",
   "Starts after this long without a press on the home.": "Huanza baada ya muda huu bila kubonyeza chochote kwenye skrini ya nyumbani.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "PC hulala baada ya muda huu tangu kihifadhi skrini. Kitufe chochote kwenye rimoti, kidhibiti au kibodi huiamsha.",
-  "The language Couch shows, hears, and speaks.": "Lugha ambayo Couch huonyesha, husikia na huzungumza."
+  "The language Couch shows, hears, and speaks.": "Lugha ambayo Couch huonyesha, husikia na huzungumza.",
+  "%1 did not finish: check the connection and try again": "%1 haikukamilika: angalia muunganisho kisha ujaribu tena",
+  "This PC's password": "Nenosiri la PC hii",
+  "Wrong password, try again": "Nenosiri si sahihi, jaribu tena"
 }

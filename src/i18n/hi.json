@@ -701,5 +701,8 @@
   "Opens apps, finds films, and types for you.": "ऐप खोलता है, फ़िल्में ढूँढता है और आपके लिए लिखता है।",
   "Starts after this long without a press on the home.": "होम पर इतनी देर कुछ न दबाने पर शुरू होता है।",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "स्क्रीनसेवर के इतनी देर बाद पीसी सो जाता है। रिमोट, कंट्रोलर या कीबोर्ड का कोई भी बटन इसे जगाता है।",
-  "The language Couch shows, hears, and speaks.": "वह भाषा जो Couch दिखाता, सुनता और बोलता है।"
+  "The language Couch shows, hears, and speaks.": "वह भाषा जो Couch दिखाता, सुनता और बोलता है।",
+  "%1 did not finish: check the connection and try again": "%1 पूरा नहीं हुआ: कनेक्शन जाँचें और फिर कोशिश करें",
+  "This PC's password": "इस पीसी का पासवर्ड",
+  "Wrong password, try again": "गलत पासवर्ड, फिर कोशिश करें"
 }

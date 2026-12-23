@@ -661,6 +661,8 @@ before=$(omarchy-default-dictation 2>/dev/null) || before=
 quiet=
 script=$(command -v omarchy-install-dictation-ENGINE)
 grep -qs -- --background "$script" && quiet=--background
+# Voxtype's asks in a terminal before it installs; already there, it does not.
+[[ ENGINE == voxtype ]] && { omarchy-pkg-add wtype voxtype-bin || exit; }
 omarchy-install-dictation-ENGINE $quiet || exit
 if [[ -n $before && $before != ENGINE ]]; then
   omarchy-dictation-use "$before" && omarchy-restart-hyprctl

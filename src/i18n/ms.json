@@ -699,5 +699,8 @@
   "Opens apps, finds films, and types for you.": "Membuka aplikasi, mencari filem dan menaip untuk anda.",
   "Starts after this long without a press on the home.": "Bermula selepas tempoh ini tanpa sebarang tekanan di laman utama.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "PC tidur selepas tempoh ini dari penyelamat skrin. Mana-mana butang pada alat kawalan jauh, pengawal atau papan kekunci membangunkannya.",
-  "The language Couch shows, hears, and speaks.": "Bahasa yang Couch paparkan, dengar dan tuturkan."
+  "The language Couch shows, hears, and speaks.": "Bahasa yang Couch paparkan, dengar dan tuturkan.",
+  "%1 did not finish: check the connection and try again": "%1 tidak selesai: semak sambungan dan cuba lagi",
+  "This PC's password": "Kata laluan PC ini",
+  "Wrong password, try again": "Kata laluan salah, cuba lagi"
 }

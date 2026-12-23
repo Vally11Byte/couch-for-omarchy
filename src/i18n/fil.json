@@ -701,5 +701,8 @@
   "Opens apps, finds films, and types for you.": "Nagbubukas ng mga app, naghahanap ng pelikula, at nagta-type para sa iyo.",
   "Starts after this long without a press on the home.": "Nagsisimula pagkalipas ng ganito katagal na walang pinipindot sa home.",
   "The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.": "Natutulog ang PC pagkalipas ng ganito katagal mula sa screensaver. Ginigising ito ng anumang button sa remote, controller, o keyboard.",
-  "The language Couch shows, hears, and speaks.": "Ang wikang ipinapakita, naririnig, at sinasalita ng Couch."
+  "The language Couch shows, hears, and speaks.": "Ang wikang ipinapakita, naririnig, at sinasalita ng Couch.",
+  "%1 did not finish: check the connection and try again": "Hindi natapos ang %1: tingnan ang koneksyon at subukan ulit",
+  "This PC's password": "Ang password ng PC na ito",
+  "Wrong password, try again": "Maling password, subukan ulit"
 }
