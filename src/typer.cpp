@@ -49,6 +49,38 @@ void Typer::key(const QString &name) {
     startNext();
 }
 
+QStringList Typer::suggestions(const QString &kind, const QString &text, const QString &lan, const QString &country) {
+    // The country's own domain, which is not always its code.
+    const QString code = country.toLower();
+    const QString own = code.size() != 2 || code == "us" ? QString() : code == "gb" ? ".uk" : "." + code;
+    if (kind == "local")
+        return {lan};
+    if (kind == "app") {
+        QStringList all{"https://", "www.", ".com"};
+        if (!own.isEmpty())
+            all << own;
+        return all << "@gmail.com" << "@outlook.com" << "@icloud.com";
+    }
+    if (kind != "address" && kind != "web")
+        return {};
+    const bool site = kind == "web";
+    if (text.isEmpty())
+        return site ? QStringList{"https://", "http://", "www."} : QStringList{"http://", "https://", lan, "localhost"};
+    if (text.endsWith("://"))
+        return site ? QStringList{"www.", lan} : QStringList{lan, "localhost"};
+    const QString rest = text.contains("://") ? text.section("://", 1) : text;
+    if (rest.contains('/'))
+        return {"/"};
+    if (site) {
+        QStringList ends{".com"};
+        if (!own.isEmpty())
+            ends << own;
+        return ends << ".org" << ".net" << ".tv" << "/";
+    }
+    // Jellyfin's port, then Kodi's.
+    return rest.contains(':') ? QStringList{"/"} : QStringList{":8096", ":8080", ".local", ".com"};
+}
+
 void Typer::browserBack() {
     m_queue.keys({"-M", "alt", "-k", "Left", "-m", "alt"});
     startNext();

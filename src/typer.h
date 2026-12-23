@@ -31,6 +31,9 @@ public:
     explicit Typer(QObject *parent = nullptr);
     Q_INVOKABLE void text(const QString &text);
     Q_INVOKABLE void key(const QString &name);
+    // What is typed often into such a field, given what is there already:
+    // `lan` starts this network's addresses, `country` is a code like "IT".
+    Q_INVOKABLE static QStringList suggestions(const QString &kind, const QString &text, const QString &lan, const QString &country);
     void browserBack();
     void discardPending() { m_queue.clear(); }
 

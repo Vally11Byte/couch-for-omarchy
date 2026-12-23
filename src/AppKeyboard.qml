@@ -19,6 +19,7 @@ ApplicationWindow {
         anchors.fill: parent
         unit: root.unit
         forApp: true
+        suggest: backend.passwordAsked ? "" : "app"
         live: root.visible
         onDismissed: backend.hideKeyboard()
     }

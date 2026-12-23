@@ -20,7 +20,8 @@ Item {
     readonly property real insetX: width * backend.overscan / 100
     readonly property real insetY: height * backend.overscan / 100
 
-    function open() { current = 0; usingPad = gamepad.inUse; shown = true }
+    // edges: come to set those, so they are the row picked.
+    function open(edges) { current = edges ? 1 : 0; usingPad = gamepad.inUse; shown = true }
     // Hidden once the press that closes it has been handled everywhere:
     // the home reads the same controller press after this screen, and
     // would otherwise open the tile under it.
@@ -73,25 +74,8 @@ Item {
         Behavior on width { NumberAnimation { duration: theme.motion ? 120 : 0 } }
         Behavior on height { NumberAnimation { duration: theme.motion ? 120 : 0 } }
 
-        // A bracket in each corner of the frame: if one is cut off, the TV
-        // crops the picture there and the margin should grow.
-        // Like the rest of this screen, built only while it shows.
-        Repeater {
-            model: root.shown ? 4 : 0
-            delegate: Item {
-                readonly property bool atRight: index % 2 === 1
-                readonly property bool atBottom: index >= 2
-                readonly property real arm: root.height * 0.06
-                readonly property real thick: Math.max(4, root.height / 120)
-                width: arm; height: arm
-                x: atRight ? frame.width - width : 0
-                y: atBottom ? frame.height - height : 0
-                Rectangle { width: parent.arm; height: parent.thick; radius: theme.radius; color: theme.accent
-                            y: parent.atBottom ? parent.height - height : 0 }
-                Rectangle { width: parent.thick; height: parent.arm; radius: theme.radius; color: theme.accent
-                            x: parent.atRight ? parent.width - width : 0 }
-            }
-        }
+        // If one is cut off, the margin should grow.
+        CornerBrackets { visible: root.shown }
     }
 
     Column {

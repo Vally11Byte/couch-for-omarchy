@@ -43,6 +43,8 @@ Item {
             ["L3", "", qsTr("On-screen keyboard")],
             [qsTr("Select (short press)"), "", qsTr("Mouse mode on or off")],
             ["B", "", qsTr("Hide the keyboard")],
+            ["D-pad, A, B", qsTr("Arrows, OK, Back"), qsTr("In a TV app: control the TV. Home returns to the PC")],
+            ["LB / RB", "", qsTr("In a TV app: change channel")],
             ["X / Y", "", qsTr("Space / delete, on the keyboard")],
             ["", closeKey, qsTr("Close the app and go back to the home")]
         ] },

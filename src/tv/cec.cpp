@@ -1,5 +1,6 @@
 #include "cec.h"
 
+#include <QFile>
 #include <QRegularExpression>
 #include <QStandardPaths>
 
@@ -27,6 +28,28 @@ Cec::~Cec() {
 
 bool Cec::installed() {
     return !QStandardPaths::findExecutable("cec-client").isEmpty();
+}
+
+bool Cec::allowed() {
+    for (const char *folder : {"/etc", "/usr/lib"})
+        if (QFile::exists(QString(folder) + "/udev/rules.d/70-couch-cec.rules"))
+            return true;
+    return false;
+}
+
+QByteArray Cec::setupScript() {
+    return R"(
+omarchy-pkg-add libcec || exit
+sudo install -Dm644 /dev/stdin /etc/udev/rules.d/70-couch-cec.rules <<'RULES' || exit
+# Pulse-Eight USB-CEC adapters, for Couch's optional TV control through libcec.
+# The seat's user may open the adapter's serial port without joining uucp...
+SUBSYSTEM=="tty", ATTRS{idVendor}=="2548", ATTRS{idProduct}=="1001|1002", TAG+="uaccess"
+# ...and the adapter may wake the computer from sleep when the TV turns on.
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="2548", ATTR{idProduct}=="1001|1002", TEST=="power/wakeup", ATTR{power/wakeup}="enabled"
+RULES
+sudo udevadm control --reload
+sudo udevadm trigger
+)";
 }
 
 void Cec::start() {

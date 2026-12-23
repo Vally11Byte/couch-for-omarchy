@@ -66,7 +66,8 @@ public:
     virtual void setPcSource(const QString &source) { Q_UNUSED(source) }
     // Asks which input the TV shows now; the answer is currentSource().
     virtual void readCurrentSource() {}
-    // "up", "down", "left", "right", "ok", "back", "home"
+    // "up", "down", "left", "right", "ok", "back", "home", "channelup",
+    // "channeldown", "0" to "9"; one the TV does not have does nothing
     virtual void key(const QString &name) { Q_UNUSED(name) }
 
 signals:

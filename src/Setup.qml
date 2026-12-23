@@ -7,7 +7,7 @@ import Couch
 // on, B goes back. Down reaches the buttons under it (Back, Skip, Next, Skip
 // all), so a keyboard or a remote can do all a mouse can; the held combo, or
 // a remote's Home key, leaves them all.
-// Pages for what already works (the voice, a reading voice, an AI model,
+// Pages for what already works (the voice, an AI model,
 // Jellyfin or Kodi) are left out. Hyprland's part (Couch's workspace and Super + Alt + T)
 // needs no question: Couch does it either way.
 Item {
@@ -33,10 +33,12 @@ Item {
     // Couch's language: "" is the system's (Omarchy's). It applies at once,
     // so the rest of the questions are in it; skipping all puts back the one
     // there was.
-    readonly property var languageSteps: [""].concat(translator.languages.filter((code) => code !== translator.systemLanguage))
+    readonly property var languageChoices: [{ code: "", name: systemName() }].concat(
+        translator.languages.filter((code) => code !== translator.systemLanguage)
+            .map((code) => ({ code: code, name: languageName(code) }))
+            .sort((a, b) => a.name.localeCompare(b.name)))
     property string languageChoice: ""
     property string languageBefore: ""
-    property bool readAloud: true
     property bool aiNow: true
     // Asked to add a model: Main opens that page once the tour is over.
     property bool wantsAi: false
@@ -46,22 +48,20 @@ Item {
 
     readonly property var allPages: [
         { id: "language", icon: "globe", title: qsTr("Your language"),
-          text: qsTr("Couch's language: its screens, the language you speak to it, and the one its answers are read in. You can give speech recognition another one later, under Settings.") },
+          text: qsTr("The language Couch shows, hears, and speaks.") },
         { id: "screen", icon: "desktop", title: qsTr("Fit the picture to the TV"),
-          text: qsTr("Some TVs cut off the edges of the picture. Check that Couch fits, and pick a size you can read from the couch.") },
+          text: qsTr("Look at the corners of the TV: you should see four colored brackets. If one is cut off or missing, choose Adjust.") },
         { id: "screensaver", icon: "moon", title: qsTr("Screensaver"),
-          text: qsTr("Omarchy's screensaver starts after this long without a press on Home. Omarchy's own idle timer does not notice the controller, so while Couch is on screen it keeps time itself; on the desktop, Omarchy's settings apply.") },
+          text: qsTr("Starts after this long without a press on the home.") },
         { id: "sleep", icon: "sleep", title: qsTr("Auto sleep"),
-          text: qsTr("The box goes to sleep after this long without a press on Home. Any button on the controller or the keyboard wakes it.") },
+          text: qsTr("The PC goes to sleep this long after the screensaver. Any button on the remote, the controller, or the keyboard wakes it.") },
         { id: "autostart", icon: "power", title: qsTr("Start at login"),
           text: qsTr("Couch opens by itself when the box starts, like a TV box does.") },
         { id: "films", icon: "film", title: qsTr("Films and series"),
           text: qsTr("Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.") },
         { id: "voice", icon: "mic", title: qsTr("Voice"),
           text: (gamepad.inUse ? qsTr("Hold R3, speak, and let go.") : qsTr("Press the remote's microphone key, or hold V, and speak."))
-                + " " + qsTr("Open apps and games, search, or type wherever a keyboard shows. On this PC, nothing you say leaves it, and a speech model is downloaded once, in a terminal. You can change it under Settings.") },
-        { id: "reading", icon: "volume", title: qsTr("Read answers aloud"),
-          text: qsTr("The assistant's answers are read aloud too, by a voice for your language, downloaded once in a terminal.") },
+                + " " + qsTr("Opens apps, finds films, and types for you.") },
         { id: "ai", icon: "cloud", title: qsTr("AI assistant"),
           text: qsTr("Ask it anything, or have it open screens and change settings, with an AI model of yours: a server at home or an online service. You can add one later under Settings.") }
     ]
@@ -85,13 +85,14 @@ Item {
         list.push({ id: "next", label: last ? qsTr("Done") : qsTr("Next"), primary: true })
         return list
     }
-    // The picture's size and edges, and the servers, are not stepped here:
-    // OK on them opens the screen that sets them.
-    readonly property bool adjusts: current.id === "screen" || current.id === "films"
-    readonly property string adjustLabel: current.id === "films" ? qsTr("Connect") : qsTr("Adjust")
+    // The language, the picture's size and edges, and the servers are not
+    // stepped here: OK on them opens the screen that sets them.
+    readonly property bool adjusts: ["language", "screen", "films"].indexOf(current.id) >= 0
+    readonly property string adjustLabel: current.id === "films" ? qsTr("Connect") : current.id === "language" ? qsTr("Choose") : qsTr("Adjust")
     function adjust() {
         if (current.id === "films") connect.open()
-        else screenFit.open()
+        else if (current.id === "language") languageSheet.open(languageChoice)
+        else screenFit.open(true)
     }
     readonly property bool keys: shown && !fitting && !connect.typing
     // On a new page the selection rests on Next, the usual answer being
@@ -110,17 +111,20 @@ Item {
     }
     function languageName(code) {
         if (code === "en") return "English" // Qt names it after the United States
-        const name = Qt.locale(code).nativeLanguageName
-        return name && Qt.locale(code).name !== "C" ? name.charAt(0).toUpperCase() + name.slice(1) : code
+        const locale = Qt.locale(code)
+        // Two of them are Portuguese: the one of a country says which.
+        if (code === "pt-BR") return "Português (Brasil)"
+        const name = locale.nativeLanguageName
+        return name && locale.name !== "C" ? name.charAt(0).toUpperCase() + name.slice(1) : code
     }
+    function systemName() { return qsTr("The system's: %1").arg(languageName(translator.systemLanguage.split("-")[0])) }
     function valueText(id) {
-        if (id === "language") return languageChoice === "" ? qsTr("The system's: %1").arg(languageName(translator.systemLanguage.split("-")[0])) : languageName(languageChoice)
+        if (id === "language") return languageChoice === "" ? systemName() : languageName(languageChoice)
         if (id === "screen") return qsTr("Size %1%").arg(backend.uiScale) + "  ·  " + qsTr("Edges %1%").arg(backend.overscan)
         if (id === "films") return [watching.jellyfinEnabled ? "Jellyfin" : "", watching.kodiEnabled ? "Kodi" : ""].filter(name => name !== "").join("  ·  ") || qsTr("Not connected")
         if (id === "screensaver") return minutes(screensaver)
         if (id === "sleep") return minutes(sleep)
         if (id === "autostart") return autostart ? qsTr("On") : qsTr("Off")
-        if (id === "reading") return readAloud ? qsTr("On") : qsTr("Off")
         if (id === "ai") return aiNow ? qsTr("Set up now") : qsTr("Later")
         return voiceChoice === "later" ? qsTr("Later")
              : (voiceChoice === "voxtype" ? "Voxtype" : "Superwhisper") + "  ·  "
@@ -134,7 +138,6 @@ Item {
         const skip = []
         if ((watching.jellyfinEnabled || watching.kodiEnabled) && !everything) skip.push("films")
         if (voice.ready && !everything) skip.push("voice")
-        if (speaker.ready && !everything) skip.push("reading")
         if (backend.aiModels.length > 0 && !everything) skip.push("ai")
         pages = allPages.filter((entry) => skip.indexOf(entry.id) < 0)
         languageBefore = backend.appLanguage
@@ -145,7 +148,6 @@ Item {
         sleep = 15
         autostart = true
         voiceChoice = voice.engine === "voxtype" ? "voxtype" : backend.voiceCloud ? "superwhisper-cloud" : "superwhisper"
-        readAloud = true
         aiNow = true
         wantsAi = false
         rest()
@@ -153,12 +155,10 @@ Item {
     }
     function change(direction) {
         const id = current.id
-        if (id === "language") { languageChoice = stepped(languageSteps, languageChoice, direction); backend.appLanguage = languageChoice }
-        else if (id === "screensaver") screensaver = stepped(screensaverSteps, screensaver, direction)
+        if (id === "screensaver") screensaver = stepped(screensaverSteps, screensaver, direction)
         else if (id === "sleep") sleep = stepped(sleepSteps, sleep, direction)
         else if (id === "autostart") autostart = !autostart
         else if (id === "voice") voiceChoice = stepped(voiceSteps, voiceChoice, direction)
-        else if (id === "reading") readAloud = !readAloud
         else if (id === "ai") aiNow = !aiNow
     }
     function next() {
@@ -168,6 +168,7 @@ Item {
     // Back again stays on Back, to go back several pages in a row.
     function back() {
         if (connect.shown) { connect.handle(Gamepad.Back); return }
+        if (languageSheet.shown) { languageSheet.close(); return }
         if (page === 0) return
         page -= 1
         if (page > 0) { atButtons = true; button = 0 }
@@ -204,12 +205,13 @@ Item {
             if (!same)
                 voice.setUp()
         }
-        if (apply && asked("reading") && readAloud) {
+        // Answers are read aloud from the start, with nothing to ask: who
+        // does not like it turns it off under Settings, and it stays off.
+        if (apply && voiceChoice !== "later" && backend.speakAnswers) {
             const chosen = speaker.voiceFor(spoken)
-            // Asked again with the voice already there: no terminal for it.
-            const already = speaker.ready && (chosen === "" || chosen === backend.speakVoice)
-            if (chosen !== "") backend.speakVoice = chosen
-            backend.speakAnswers = true
+            // One of this language already there: no terminal for it.
+            const already = speaker.ready && (chosen === "" || speaker.voice.split("_")[0] === spoken)
+            if (chosen !== "" && !already) backend.speakVoice = chosen
             // Once the new voice is in place; with the voice's download, in
             // the same terminal.
             if (!already) Qt.callLater(() => speaker.setUp())
@@ -222,6 +224,7 @@ Item {
     function handle(button) {
         if (fitting) return
         if (connect.shown) { connect.handle(button); return }
+        if (languageSheet.shown) { languageSheet.handle(button); return }
         if (button === Gamepad.Down) { atButtons = true; return }
         if (button === Gamepad.Up) { atButtons = false; return }
         if (button === Gamepad.Back) { back(); return }
@@ -250,6 +253,13 @@ Item {
     Shortcut { enabled: root.keys; sequences: ["Escape", "Backspace", "Back"]; onActivated: root.handle(Gamepad.Back) }
 
     Rectangle { anchors.fill: parent; color: theme.scrim }
+
+    // Where the picture ends, to see at a glance whether the TV shows it all.
+    Item {
+        anchors { fill: parent; leftMargin: parent.width * backend.overscan / 100; rightMargin: anchors.leftMargin
+                  topMargin: parent.height * backend.overscan / 100; bottomMargin: anchors.topMargin }
+        CornerBrackets { visible: root.visible && root.current.id === "screen" }
+    }
 
     // Every page's words measured alike, so the card keeps one size from
     // page to page instead of growing and shrinking.
@@ -346,7 +356,7 @@ Item {
                     cursorShape: root.adjusts ? Qt.PointingHandCursor : Qt.ArrowCursor
                     onClicked: { root.atButtons = false; if (root.adjusts) root.adjust() }
                 }
-                // Size and edges: what OK on them does, at the end.
+                // What OK on it does, where it opens a screen, at the end.
                 Label {
                     visible: root.adjusts
                     anchors { verticalCenter: parent.verticalCenter; right: parent.right; rightMargin: root.unit * 2.4 }
@@ -428,6 +438,14 @@ Item {
     }
 
     ModalShield {}
+
+    LanguageSheet {
+        id: languageSheet
+        unit: root.unit
+        usingPad: root.pad
+        choices: root.languageChoices
+        onPicked: (code) => { root.languageChoice = code; backend.appLanguage = code; root.rest() }
+    }
 
     WatchingSettings {
         id: connect

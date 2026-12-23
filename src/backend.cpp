@@ -1,6 +1,7 @@
 #include "backend.h"
 #include "voice.h"
 
+#include <QNetworkInterface>
 #include <QDBusArgument>
 #include <QClipboard>
 #include <QCoreApplication>
@@ -43,6 +44,7 @@
 #include "omarchysetup.h"
 #include "session.h"
 #include "system.h"
+#include "terminal.h"
 #include "translator.h"
 
 namespace {
@@ -246,6 +248,8 @@ Backend::Backend(const QString &configPath, QObject *parent, const QString &data
 
     // Idle only counts on the home screen: a film playing in an app is
     // nobody's idle time. Omarchy's own screensaver does the showing.
+    m_passwordWatch.setInterval(400);
+    connect(&m_passwordWatch, &QTimer::timeout, this, &Backend::watchPassword);
     m_idle.setSingleShot(true);
     connect(&m_idle, &QTimer::timeout, this, [this] {
         // Omarchy's stay-awake (the coffee cup) holds Couch's screensaver too.
@@ -315,10 +319,17 @@ Backend::Backend(const QString &configPath, QObject *parent, const QString &data
 }
 
 void Backend::noteInput() {
-    if (m_settings.screensaverMinutes > 0)
+    if (m_settings.screensaverMinutes > 0 && !m_tvApp)
         m_idle.start(m_settings.screensaverMinutes * 60000);
     else
         m_idle.stop();
+}
+
+void Backend::setTvApp(bool shown) {
+    m_tvApp = shown;
+    if (shown)
+        m_sleep.stop();
+    noteInput();
 }
 
 bool Backend::wake() {
@@ -608,6 +619,8 @@ void Backend::adoptWindow(const QString &window, bool existing) {
     app.opened = app.used;
     m_running.prepend(app);
     emit runningChanged();
+    if (app.key.startsWith("command:") && !terminalTask(app.key.mid(8)).isEmpty())
+        m_passwordWatch.start();
     if (m_launchMode == "covered") {
         // The whole screen for the window, but the app is not told it is
         // full screen: a browser keeps its address bar and tabs, which
@@ -745,6 +758,19 @@ QString Backend::appInputTarget() const {
     if (m_hyprland.activeWindow(&window, &geometry) && window != m_hyprland.ownWindow())
         return window;
     return {};
+}
+
+QString Backend::lanPrefix() const {
+    for (const auto &interface : QNetworkInterface::allInterfaces()) {
+        // Not the bridges of containers and virtual machines.
+        static const QRegularExpression real("^(en|eth|wl)");
+        if (!interface.flags().testFlag(QNetworkInterface::IsRunning) || !real.match(interface.name()).hasMatch())
+            continue;
+        for (const auto &entry : interface.addressEntries())
+            if (entry.ip().protocol() == QAbstractSocket::IPv4Protocol && !entry.ip().isLinkLocal())
+                return entry.ip().toString().section('.', 0, 2) + '.';
+    }
+    return "192.168.1.";
 }
 
 void Backend::showKeyboard() {
@@ -1579,13 +1605,46 @@ void Backend::openVoiceSetup(const QString &task) {
     m_voiceSetups << task;
     if (m_voiceSetups.size() > 1)
         return;
-    QTimer::singleShot(0, this, [this] {
+    // Speech recognition first looks at what is already there, so the two
+    // may ask a moment apart.
+    QTimer::singleShot(1200, this, [this] {
         QStringList commands;
         for (const auto &task : std::as_const(m_voiceSetups))
-            commands << couchProgram() + " voice setup " + task;
+            commands << couchProgram() + " voice setup " + task + " || failed=1";
         m_voiceSetups.clear();
-        openTerminalTask("voice-setup", tr("Set up voice"), "mic", commands.join("; "));
+        // One that fails does not keep the other from its turn.
+        openTerminalTask("voice-setup", tr("Set up voice"), "mic", "failed=0; " + commands.join("; ") + "; (exit $failed)");
     });
+}
+
+void Backend::openCecSetup() {
+    openTerminalTask("cec-setup", tr("HDMI-CEC adapter"), "plug", couchProgram() + " cec setup");
+}
+
+QString Backend::terminalFile() {
+    const QString runtime = qEnvironmentVariable("XDG_RUNTIME_DIR");
+    // It goes in a shell command as it is.
+    static const QRegularExpression plain("^/[A-Za-z0-9/._-]+$");
+    return plain.match(runtime).hasMatch() ? runtime + "/couch-terminal" : QString();
+}
+
+// Someone with a remote cannot type a password, nor know that Couch has a
+// keyboard: it comes by itself when sudo asks, and goes once it is let in.
+void Backend::watchPassword() {
+    bool open = false;
+    for (const auto &app : std::as_const(m_running))
+        open = open || (app.key.startsWith("command:") && !terminalTask(app.key.mid(8)).isEmpty());
+    const bool asked = open && Terminal::asksPassword(terminalFile());
+    if (!open)
+        m_passwordWatch.stop();
+    if (asked == m_passwordAsked)
+        return;
+    m_passwordAsked = asked;
+    emit passwordAskedChanged();
+    if (asked)
+        showKeyboard();
+    else
+        hideKeyboard();
 }
 
 void Backend::openVoiceLanguage(const QString &language) {
@@ -1602,7 +1661,7 @@ void Backend::openVoiceLanguage(const QString &language) {
 }
 
 void Backend::openTerminalTask(const QString &task, const QString &name, const QString &icon, const QString &command) {
-    const QString run = command.isEmpty() ? task : command;
+    const QString run = Terminal::job(command.isEmpty() ? task : command, terminalFile());
     terminalTasks.insert(run, task);
     Tile tile;
     tile.name = name;
@@ -1611,6 +1670,7 @@ void Backend::openTerminalTask(const QString &task, const QString &name, const Q
     tile.command = presentation + run;
     // Omarchy floats presentation terminals, which would open under the TV.
     tile.fullscreen = true;
+    QFile::remove(terminalFile()); // an earlier job's
     launch(tile);
 }
 

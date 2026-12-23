@@ -306,7 +306,10 @@ void AndroidTv::key(int code) {
 
 void AndroidTv::key(const QString &name) {
     static const QHash<QString, int> codes{{"up", 19},   {"down", 20}, {"left", 21}, {"right", 22},
-                                           {"ok", 23},   {"back", 4},  {"home", 3}};
+                                           {"ok", 23},   {"back", 4},  {"home", 3},
+                                           {"channelup", 166}, {"channeldown", 167},
+                                           {"0", 7}, {"1", 8}, {"2", 9}, {"3", 10}, {"4", 11}, {"5", 12},
+                                           {"6", 13}, {"7", 14}, {"8", 15}, {"9", 16}};
     if (codes.contains(name))
         key(codes.value(name));
 }

@@ -98,7 +98,7 @@ QString Skills::manual() {
 - Search finds films, series, games, and apps by name, and films and series by genre: the magnifying glass at the top right, or / on a keyboard.
 - Holding OK on a tile (Y on a controller, E on a keyboard) opens its menu: move it, change its row, color, or browser, close it, remove it. With a mouse, press and hold a tile and drag it.
 - The quick panel has the volume, audio output, microphone, Bluetooth, Wi-Fi, TV, Settings, and Power. It opens with the button at the top right, Home on a remote, Esc on a keyboard, or by holding Select and Start on a controller, also over an app. From there a second press goes back to the home.
-- Inside an app, a short press of Select shows the on-screen keyboard, and L3 on a controller turns mouse mode on and off: the left stick moves the pointer, the right one scrolls.
+- Inside an app, L3 on a controller shows the on-screen keyboard, and a short press of Select turns mouse mode on and off: the left stick moves the pointer, the right one scrolls.
 - Voice: hold R3 on a controller or V on a keyboard, speak, and let go; or press a remote's microphone key and speak.
 - Asked to put on a film or a series, use COMMAND: do watch: <title>, when Jellyfin or Kodi is connected (it is then in INFO: actions). For a kind of film, or when unsure which one, COMMAND: do find: <genre or words> shows them on the screen. What they have, and what they left halfway, is in INFO: library.
 - Back goes back one level. ? or Start opens the page with all the controls.

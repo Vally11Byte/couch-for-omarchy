@@ -207,7 +207,15 @@ Item {
         else if (id === "releases") releaseNotes.open("")
         else if (id === "couchUpdate") openUpdate()
         else if (id === "desktop") backend.showDesktop()
-        else if (id === "voice") voice.setUp()
+        else if (id === "voice") {
+            voice.setUp()
+            // The reading voice comes with it, unless it was turned off.
+            if (backend.speakAnswers && !speaker.ready) speaker.setUp()
+        }
+        else if (id === "cec") {
+            launchOverlay.prepare(Qt.rect(0, 0, 0, 0), { icon: "qrc:/icons/plug.svg", name: qsTr("HDMI-CEC adapter"), color: theme.actionTile })
+            backend.openCecSetup()
+        }
         else if (id === "update") {
             launchOverlay.prepare(Qt.rect(0, 0, 0, 0), { icon: "qrc:/icons/restart.svg", name: qsTr("Update system"), color: theme.actionTile })
             backend.openSystemUpdate()
@@ -598,6 +606,13 @@ Item {
             if (backend.wake())
                 return
             backend.noteInput()
+            // The TV shows one of its own apps: the controller drives that.
+            if (win.Window.active && tv.tvAppShown) {
+                const names = { [Gamepad.Up]: "up", [Gamepad.Down]: "down", [Gamepad.Left]: "left", [Gamepad.Right]: "right",
+                                [Gamepad.Accept]: "ok", [Gamepad.Back]: "back", [Gamepad.R1]: "channelup", [Gamepad.L1]: "channeldown" }
+                if (names[button]) tv.sendKey(names[button])
+                return
+            }
             if (win.Window.active && !backend.keyboardShown && !backend.mouseMode) {
                 if (button === Gamepad.Accept) win.acceptPressed()
                 else win.handle(button)

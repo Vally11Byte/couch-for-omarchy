@@ -250,6 +250,7 @@ Item {
         unit: root.unit
         field: field
         symbols: root.view === "address"
+        suggest: root.view === "address" ? "local" : ""
         onDone: root.submitText()
         onDismissed: root.back()
     }

@@ -496,6 +496,28 @@ void TvControl::mute() {
         m_cec.mute();
 }
 
+void TvControl::cecSetUp() {
+    m_cec.start();
+    emit changed();
+}
+
+void TvControl::sendKey(const QString &name) {
+    if (m_tv && m_tv->supports(NetworkTv::Keys))
+        m_tv->key(name);
+}
+
+QString TvControl::keyName(int key) {
+    if (key >= Qt::Key_0 && key <= Qt::Key_9)
+        return QString::number(key - Qt::Key_0);
+    static const QHash<int, QString> names{
+        {Qt::Key_Up, "up"}, {Qt::Key_Down, "down"}, {Qt::Key_Left, "left"}, {Qt::Key_Right, "right"},
+        {Qt::Key_Return, "ok"}, {Qt::Key_Enter, "ok"}, {Qt::Key_Select, "ok"},
+        {Qt::Key_Back, "back"}, {Qt::Key_Backspace, "back"},
+        {Qt::Key_ChannelUp, "channelup"}, {Qt::Key_PageUp, "channelup"},
+        {Qt::Key_ChannelDown, "channeldown"}, {Qt::Key_PageDown, "channeldown"}};
+    return names.value(key);
+}
+
 void TvControl::refreshApps() {
     if (m_tv && m_tv->supports(NetworkTv::ListApps))
         m_tv->requestApps();

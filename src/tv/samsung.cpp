@@ -161,7 +161,10 @@ void SamsungTv::sendKey(const QString &key) {
 QString SamsungTv::remoteKeyName(const QString &name) {
     static const QHash<QString, QString> keys{{"up", "KEY_UP"},     {"down", "KEY_DOWN"}, {"left", "KEY_LEFT"},
                                               {"right", "KEY_RIGHT"}, {"ok", "KEY_ENTER"}, {"back", "KEY_RETURN"},
-                                              {"home", "KEY_HOME"}};
+                                              {"home", "KEY_HOME"}, {"channelup", "KEY_CHUP"},
+                                              {"channeldown", "KEY_CHDOWN"}};
+    if (name.size() == 1 && name.at(0) >= '0' && name.at(0) <= '9')
+        return "KEY_" + name;
     return keys.value(name);
 }
 

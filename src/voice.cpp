@@ -147,6 +147,9 @@ void Voice::setUp() {
     const QString program = QStandardPaths::findExecutable("superwhisper");
     if (program.isEmpty()) {
         emit setupNeeded("superwhisper");
+        // Installed, it starts out with its cloud: the model comes along.
+        if (!m_cloud)
+            emit setupNeeded("superwhisper-local");
         return;
     }
     m_program = program;
@@ -154,7 +157,10 @@ void Voice::setUp() {
         selectMode("cloud");
         return;
     }
-    run({"models", "show"}, 8000, [this](bool, const QString &models) {
+    run({"models", "show"}, 8000, [this](bool ok, const QString &models) {
+        // Omarchy brings the program; its service may never have been set up.
+        if (!ok)
+            emit setupNeeded("superwhisper");
         const QString mode = superwhisperLocalMode(models);
         if (mode.isEmpty())
             emit setupNeeded("superwhisper-local");
@@ -650,7 +656,12 @@ QByteArray Voice::setupScript(const QString &task) {
     // what the user dictates with is not Couch's to change.
     static const QByteArray install = R"(
 before=$(omarchy-default-dictation 2>/dev/null) || before=
-omarchy-install-dictation-ENGINE || exit
+# In the background it does not end by opening Superwhisper's settings, a
+# window with no way back for who has a remote.
+quiet=
+script=$(command -v omarchy-install-dictation-ENGINE)
+grep -qs -- --background "$script" && quiet=--background
+omarchy-install-dictation-ENGINE $quiet || exit
 if [[ -n $before && $before != ENGINE ]]; then
   omarchy-dictation-use "$before" && omarchy-restart-hyprctl
 fi

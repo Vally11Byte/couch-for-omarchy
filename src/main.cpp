@@ -68,6 +68,34 @@ private:
     Gamepad *m_gamepad;
 };
 
+// While the TV shows one of its own apps Couch still has this PC's remote: its
+// keys go on to the TV, instead of moving about a home nobody sees. Home and
+// Esc stay Couch's, and bring the PC back.
+class TvKeys : public QObject {
+public:
+    TvKeys(TvControl *tv, QObject *parent) : QObject(parent), m_tv(tv) {}
+    bool eventFilter(QObject *, QEvent *event) override {
+        const auto type = event->type();
+        if ((type != QEvent::KeyPress && type != QEvent::ShortcutOverride) || !m_tv->tvAppShown())
+            return false;
+        const auto *key = static_cast<QKeyEvent *>(event);
+        const QString name = TvControl::keyName(key->key());
+        if (name.isEmpty() || (key->modifiers() & ~Qt::KeypadModifier))
+            return false;
+        event->accept(); // so none of Couch's shortcuts takes it
+        // Held, a key repeats faster than a TV follows over the network.
+        if (type == QEvent::KeyPress && (!key->isAutoRepeat() || !m_last.isValid() || m_last.elapsed() >= 180)) {
+            m_last.start();
+            m_tv->sendKey(name);
+        }
+        return true;
+    }
+
+private:
+    TvControl *m_tv;
+    QElapsedTimer m_last;
+};
+
 int cliMessage(int argc, char *argv[], int status, const char *message, const QString &argument = {}) {
     QCoreApplication app(argc, argv);
     Translator translator;
@@ -104,6 +132,11 @@ int main(int argc, char *argv[]) {
                && !voiceSetupScript(QString::fromLocal8Bit(argv[3])).isEmpty()) {
         // What Settings > Voice runs in a terminal; Couch itself keeps running.
         const QByteArray script = voiceSetupScript(QString::fromLocal8Bit(argv[3]));
+        execlp("bash", "bash", "-c", script.constData(), nullptr);
+        return 127;
+    } else if (request == "cec" && argc == 3 && QByteArray(argv[2]) == "setup") {
+        // What Settings > TV runs in a terminal, for an HDMI-CEC adapter.
+        const QByteArray script = Cec::setupScript();
         execlp("bash", "bash", "-c", script.constData(), nullptr);
         return 127;
     } else if (request == "voice" && argc > 2 && (QByteArray(argv[2]) == "start" || QByteArray(argv[2]) == "stop" || QByteArray(argv[2]) == "toggle")) {
@@ -430,6 +463,12 @@ int main(int argc, char *argv[]) {
         Q_UNUSED(name)
         tv.launchApp(id);
     });
+    app.installEventFilter(new TvKeys(&tv, &app));
+    QObject::connect(&tv, &TvControl::tvAppShownChanged, &backend, [&] { backend.setTvApp(tv.tvAppShown()); });
+    QObject::connect(&backend, &Backend::terminalTaskClosed, &tv, [&tv](const QString &task) {
+        if (task == "cec-setup")
+            tv.cecSetUp();
+    });
     // Refresh the compositor geometry and motion settings after config changes.
     QObject::connect(&backend, &Backend::configReloaded, &theme, &Theme::refreshHyprland);
 
@@ -724,6 +763,9 @@ int main(int argc, char *argv[]) {
                 emit gamepad.returnRequested();
                 return;
             }
+            // Its own remote already drives the TV's own apps.
+            if (tv.tvAppShown())
+                return;
             if (key == "play" || key == "pause" || key == "stop") {
                 backend.remoteMedia(key);
                 return;

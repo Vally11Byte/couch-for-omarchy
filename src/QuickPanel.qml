@@ -137,7 +137,8 @@ Item {
         ],
         "tv": [
             { id: "tvNetwork", label: qsTr("Smart TV on the network"), icon: "wifi" },
-            { id: "tvCec", label: qsTr("HDMI-CEC adapter"), icon: "plug" },
+            { id: "tvCec", label: qsTr("HDMI-CEC adapter"), icon: "plug",
+              note: qsTr("For a USB adapter between the PC and the TV, if you have one") },
             { id: "tvPowerOn", label: qsTr("Turn the TV on with the PC"), icon: "power", section: qsTr("Automatic") },
             { id: "tvPowerOff", label: qsTr("Turn the TV off when the PC sleeps"), icon: "sleep" },
             { id: "tvRemote", label: qsTr("TV remote controls Couch"), icon: "gamepad" },
@@ -409,7 +410,7 @@ Item {
         if (id === "tv") return (tv.configured ? tv.tvName : tv.cecReady ? qsTr("HDMI-CEC") : qsTr("Set up")) + "  ›"
         if (id === "tvVolume") return selected ? "‹  " + qsTr("Mute") + "  ›" : ""
         if (id === "tvNetwork") return tv.configured ? tv.tvName + (tv.networkConnected ? "" : "  ·  " + qsTr("not answering")) + "  ›" : qsTr("Set up") + "  ›"
-        if (id === "tvCec") return tv.cecReady ? qsTr("Connected") : tv.cecInstalled ? qsTr("Not found") : qsTr("libcec not installed")
+        if (id === "tvCec") return tv.cecReady ? qsTr("Connected") : tv.cecInstalled ? qsTr("Not found") : qsTr("Set up") + "  ›"
         if (id === "update") return system.checkingUpdates ? qsTr("Checking…")
             : system.updateSummary || (system.updateCheckFailed ? qsTr("Could not check")
               : system.updateChecked ? qsTr("Up to date") : qsTr("Check for updates"))
@@ -696,6 +697,9 @@ Item {
                  || id === "autostart" || id === "wake" || id === "guide") change(id, 1)
         else if (id === "tvVolume") tv.mute()
         else if (id === "tvNetwork") { close(); app.openTvSetup() }
+        else if (id === "tvCec") {
+            if (!tv.cecInstalled) { close(); action("cec") }
+        }
         else if (id === "tvPowerOn" || id === "tvPowerOff" || id === "tvRemote" || id === "tvInput") change(id, 1)
         else if (id === "version") {
             if (updater.available) { close(); action("couchUpdate") }
@@ -1444,6 +1448,7 @@ Item {
             editor.secret = hidden
             open(value || "")
         }
+        suggest: what === "address" || what === "search" ? "address" : ""
         onSubmitted: (value) => root.typed(what, value)
     }
 

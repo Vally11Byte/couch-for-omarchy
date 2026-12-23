@@ -14,6 +14,8 @@ Rectangle {
     // A new row needs a name; Done on an empty field says so and stays.
     property bool allowEmpty: true
     property bool missing: false
+    // What the keyboard offers to type in one press, see OnScreenKeyboard.
+    property string suggest: ""
     property string missingText: qsTr("Type a name first")
     signal submitted(string value)
 
@@ -80,6 +82,7 @@ Rectangle {
                 onKeyboardWanted: keyboard.visible = true
                 onTextChanged: root.missing = false
                 Keys.onEscapePressed: root.close()
+                Keys.onBackPressed: root.dismiss()
             }
             Label {
                 visible: root.missing
@@ -101,6 +104,7 @@ Rectangle {
         height: implicitHeight
         unit: root.unit
         field: field
+        suggest: root.suggest
         onDone: root.submit()
         // Hide only hides the keys; B with them hidden closes the sheet.
         onDismissed: keyboard.visible = false

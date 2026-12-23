@@ -6,8 +6,8 @@ import Couch
 // The first-run tour: one card per control, each waiting for the user to
 // try it (a direction, B, the held return combo, L3, R3) before going on.
 // A, or a remote's OK, goes on from any of them, so nobody is stuck on a
-// button they do not have. X, or Home on a remote, skips it all; it can be
-// watched again from Settings.
+// button they do not have. The first card has Skip beside Start, and X skips
+// from any card; it can be watched again from Settings.
 Item {
     id: root
     anchors.fill: parent
@@ -46,7 +46,23 @@ Item {
                     : qsTr("The quick panel lists all the controls under Settings, and has this tour again. Press OK to start.") }
     ]
 
-    function open() { step = 0; done = false; shown = true }
+    // The first card's two buttons, picked with left and right: a remote has
+    // no key to spare for skipping.
+    property bool skipping: false
+    readonly property bool first: step === 0
+    function open() { step = 0; done = false; skipping = false; shown = true }
+    function accept() { if (first && skipping && !done) finish(); else tried("accept") }
+    function arrow(button) {
+        if (first && (button === Gamepad.Left || button === Gamepad.Right)) skipping = button === Gamepad.Right
+        else tried("move")
+    }
+    function handle(button) {
+        if (button === Gamepad.X) finish()
+        else if (button === Gamepad.Accept) accept()
+        else if (button === Gamepad.Back) tried("back")
+        else if (button === Gamepad.L3) tried("l3")
+        else if (button >= Gamepad.Up && button <= Gamepad.Right) arrow(button)
+    }
     // The mouse has none of the buttons the steps wait for: Next counts
     // as trying the step.
     function next() {
@@ -76,25 +92,16 @@ Item {
         target: gamepad
         enabled: root.shown
         function onPressed(button) {
-            if (!root.Window.active)
-                return
-            if (button === Gamepad.X) root.finish()
-            else if (button === Gamepad.Accept) root.tried("accept")
-            else if (button === Gamepad.Back) root.tried("back")
-            else if (button === Gamepad.L3) root.tried("l3")
-            else if (button >= Gamepad.Up && button <= Gamepad.Right) root.tried("move")
+            if (root.Window.active) root.handle(button)
         }
-        // A remote has no key to spare for skipping, so Home leaves, except on
-        // the step that teaches it.
-        function onReturnRequested() {
-            if (!root.Window.active || root.done)
-                return
-            if (root.steps[root.step].wait === "combo") root.tried("combo")
-            else if (!gamepad.inUse) root.finish()
-        }
+        // Home only does what its own card asks: pressed twice by someone
+        // trying it, it must not throw the rest away.
+        function onReturnRequested() { if (root.Window.active) root.tried("combo") }
         function onButtonChanged(button, down) { if (button === Gamepad.R3 && !down) root.tried("r3") }
     }
-    Shortcut { enabled: root.shown; sequences: ["Up", "Down", "Left", "Right"]; onActivated: root.tried("move") }
+    Shortcut { enabled: root.shown; sequence: "Left"; onActivated: root.arrow(Gamepad.Left) }
+    Shortcut { enabled: root.shown; sequence: "Right"; onActivated: root.arrow(Gamepad.Right) }
+    Shortcut { enabled: root.shown; sequences: ["Up", "Down"]; onActivated: root.tried("move") }
     Shortcut { enabled: root.shown; sequences: ["Backspace", "Back"]; onActivated: root.tried("back") }
     Shortcut { enabled: root.shown; sequence: "Escape"; onActivated: root.tried("combo") }
     Shortcut { enabled: root.shown; sequence: "Tab"; onActivated: root.finish() }
@@ -102,7 +109,7 @@ Item {
         enabled: root.shown
         sequences: ["Return", "Enter", "Select"]
         autoRepeat: false
-        onActivated: root.tried("accept")
+        onActivated: root.accept()
     }
 
     Rectangle { anchors.fill: parent; color: theme.scrim }
@@ -195,16 +202,41 @@ Item {
             }
             KeyHints {
                 unit: root.unit
-                hints: [{ key: root.pad ? "A" : "OK", label: root.step === root.steps.length - 1 ? qsTr("Start") : qsTr("Next"), action: () => root.next() },
-                        { key: root.pad ? "X" : root.steps[root.step].wait === "combo" ? "Tab" : "Home", label: qsTr("Skip the tour"), action: () => root.finish() }]
+                hints: {
+                    const list = [{ key: root.pad ? "A" : "OK", label: root.step === root.steps.length - 1 ? qsTr("Start") : qsTr("Next"), action: () => root.next() }]
+                    if (root.first) list.unshift({ key: "← →", label: qsTr("Choose") })
+                    if (root.pad) list.push({ key: "X", label: qsTr("Skip the tour"), action: () => root.finish() })
+                    return list
+                }
             }
-            CouchButton {
-                text: root.step === root.steps.length - 1 ? qsTr("Start") : qsTr("Next")
-                highlighted: true
-                // Never takes the keyboard: Enter and Space belong to the steps.
-                focusPolicy: Qt.NoFocus
-                font.pixelSize: Math.round(root.unit * 2.2)
-                onClicked: root.next()
+            Row {
+                spacing: root.unit * 2
+                Repeater {
+                    model: root.first ? [qsTr("Start"), qsTr("Skip the tour")] : [root.step === root.steps.length - 1 ? qsTr("Start") : qsTr("Next")]
+                    delegate: Rectangle {
+                        id: choice
+                        required property string modelData
+                        required property int index
+                        width: choiceText.implicitWidth + root.unit * 4
+                        height: root.unit * 5.6
+                        radius: theme.radius
+                        color: index === 0 ? theme.accent : theme.surface
+                        FocusRing { shown: root.first && root.skipping === (choice.index === 1); gapColor: theme.panel }
+                        Label {
+                            id: choiceText
+                            anchors.centerIn: parent
+                            text: choice.modelData
+                            color: choice.index === 0 ? theme.accentForeground : theme.foreground
+                            font.pixelSize: Math.round(root.unit * 2.3)
+                            font.weight: Font.Bold
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: { if (choice.index === 1) root.finish(); else root.next() }
+                        }
+                    }
+                }
             }
         }
     }

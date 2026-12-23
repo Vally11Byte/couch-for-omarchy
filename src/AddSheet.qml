@@ -623,6 +623,7 @@ Rectangle {
         visible: root.shown && root.keysWanted && field !== null
         field: form.shown ? (nameField.activeFocus ? nameField : urlField)
                           : search.activeFocus ? search : null
+        suggest: form.shown && field === urlField ? "web" : ""
         onDone: {
             if (!form.shown) root.leaveSearch()
             else if (field === urlField) nameField.forceActiveFocus()

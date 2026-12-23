@@ -124,9 +124,18 @@ Item {
             }
         }
 
+        KeyHints {
+            id: hints
+            anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: root.unit * 3.7 }
+            unit: root.unit
+            hints: [{ key: "↑ ↓", label: qsTr("Move") },
+                    { key: gamepad.inUse ? "A" : "OK", label: qsTr("Choose"), action: () => root.handle(Gamepad.Accept) },
+                    { key: gamepad.inUse ? "B" : theme.glyph("back"), label: qsTr("Back"), action: () => root.close() }]
+        }
+
         Flickable {
             id: viewport
-            anchors { top: header.bottom; left: parent.left; right: parent.right; bottom: parent.bottom
+            anchors { top: header.bottom; left: parent.left; right: parent.right; bottom: hints.top
                       topMargin: root.unit * 2.4; leftMargin: root.unit * 3.7; rightMargin: root.unit * 3.7; bottomMargin: root.unit * 3 }
             contentHeight: list.implicitHeight
             contentWidth: width

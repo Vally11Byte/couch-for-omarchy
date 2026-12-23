@@ -62,7 +62,8 @@ class TvControl : public QObject {
 public:
     explicit TvControl(const QString &configPath = {}, QObject *parent = nullptr);
 
-    bool cecInstalled() const { return Cec::installed(); }
+    bool cecInstalled() const { return Cec::installed() && Cec::allowed(); }
+    void cecSetUp(); // after its setup ran
     bool cecReady() const { return m_cec.ready(); }
     bool configured() const { return m_tv; }
     bool networkConnected() const { return m_tv && m_tv->isConnected(); }
@@ -106,6 +107,11 @@ public:
     Q_INVOKABLE void volumeUp();
     Q_INVOKABLE void volumeDown();
     Q_INVOKABLE void mute();
+    // A key for the TV itself while it shows one of its apps: "up", "down",
+    // "left", "right", "ok", "back", "channelup", "channeldown", "0" to "9".
+    Q_INVOKABLE void sendKey(const QString &name);
+    // The name of a remote's or a keyboard's key (Qt::Key), or nothing.
+    static QString keyName(int key);
     Q_INVOKABLE void refreshApps();
     Q_INVOKABLE void launchApp(const QString &id);
     // The TV back on the PC's input (after one of its apps).

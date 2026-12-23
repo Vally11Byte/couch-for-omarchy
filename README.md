@@ -59,10 +59,18 @@ that allow it, such as browsers, mpv, and Kodi.
 
 ![Opening Skyline full screen and returning home from the panel while Skyline stays open](docs/media/launch.gif)
 
+### Plug in a drive and watch
+
+Plug in a USB stick or an external disk, and it shows up on the home, ready to
+open. Couch's own file browser is made for the TV: big previews of photos,
+videos, and music, moved through with a remote or a controller. When you are
+done, remove the drive safely from the same place.
+
 ### Use any app from the sofa
 
 Point with an air mouse, or turn the controller into a mouse. A keyboard
-appears on screen when you need to type. Even apps that were never made for a
+appears on screen when you need to type, with `https://`, `.com`, and the like
+one press away. Even apps that were never made for a
 TV work from the sofa.
 
 ![Using a controller to point, scroll, and type on Wikipedia](docs/media/control.gif)
@@ -114,7 +122,9 @@ rules while it runs, and takes them back when it quits.
 Streaming sites on Linux play below the quality you pay for. Pair your TV
 (Samsung, LG, Google TV, Android TV, or Roku) and put its Netflix, Prime
 Video, or Disney+ on the home: Couch switches the TV to them, in the best
-quality the TV has, up to 4K and HDR, next to everything on the PC.
+quality the TV has, up to 4K and HDR, next to everything on the PC. The PC's
+remote or controller keeps working there: arrows, OK, Back, and the channels go
+to the TV, and Home brings you back.
 
 > **Tested only with a Samsung TV so far.** The other brands use their own
 > remote protocols, but nobody has tried them on a real TV yet: some things may
@@ -123,7 +133,6 @@ quality the TV has, up to 4K and HDR, next to everything on the PC.
 
 ### And also
 
-- **Browse photos, videos, and music**, on the PC or a USB drive.
 - **Play games from another PC** with Moonlight.
 - **Control your TV:** it turns on with the PC, and off when the PC sleeps;
   and you change its volume from Couch. A USB HDMI-CEC adapter lets the TV's own remote
@@ -146,7 +155,7 @@ started. Press **Start** on the controller, or **?** on a keyboard, for help
 at any time.
 
 The installer builds the latest release. It may ask for your password, to add
-missing packages and to let Couch use mouse mode and HDMI-CEC adapters. Couch
+missing packages and to let Couch use mouse mode. Couch
 tells you when a new release is out, and installs it when you say so.
 
 ## Privacy and network connections
@@ -214,7 +223,7 @@ Couch runs on Omarchy with Hyprland's Lua configuration. The installer adds Qt
 | Previews of open apps, and letting an AI model see the screen | grim |
 | Voice | PipeWire, with Voxtype or Superwhisper |
 | Answers read aloud | uv, to install Piper |
-| HDMI-CEC | libcec and a USB adapter |
+| HDMI-CEC | A USB adapter, and libcec, which Couch installs from its TV settings |
 | Pairing a Google TV | openssl |
 
 ## Building and tests

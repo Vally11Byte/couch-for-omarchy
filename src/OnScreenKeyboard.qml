@@ -15,7 +15,18 @@ Rectangle {
     signal togglePassword()
     property bool symbols: false
     property bool capitals: false
+    // A row of things typed often, over the keys, for what the field wants:
+    // "address" (a server's), "web" (a site's), "local" (a device at home), or
+    // "app" (another app's field, which Couch cannot see). They follow what is
+    // there already: after http:// comes this network's address, then a port.
+    property string suggest: ""
+    property string lan: ""
+    readonly property var suggestions: live && suggest !== ""
+        ? typer.suggestions(suggest, field ? field.text : "", lan, Qt.locale().name.split("_")[1] || "") : []
+    onSuggestionsChanged: if (row < 0) { if (suggestions.length) column = Math.min(column, suggestions.length - 1); else row = 0 }
+    // The row picked; the suggestions are -1, over the first row of keys.
     property int row: 0
+    function keysOf(index) { return index < 0 ? suggestions : rows[index] }
     property int column: 0
     signal done()
     signal dismissed()
@@ -24,7 +35,8 @@ Rectangle {
     Binding { target: root.field; property: "screenKeyboard"; value: root; when: root.visible && root.field !== null }
     readonly property var navigation: ({
         [Qt.Key_Up]: Gamepad.Up, [Qt.Key_Down]: Gamepad.Down, [Qt.Key_Left]: Gamepad.Left, [Qt.Key_Right]: Gamepad.Right,
-        [Qt.Key_Return]: Gamepad.Accept, [Qt.Key_Enter]: Gamepad.Accept, [Qt.Key_Select]: Gamepad.Accept
+        [Qt.Key_Return]: Gamepad.Accept, [Qt.Key_Enter]: Gamepad.Accept, [Qt.Key_Select]: Gamepad.Accept,
+        [Qt.Key_Back]: Gamepad.Back
     })
     Keys.onPressed: (event) => {
         const button = navigation[event.key]
@@ -47,7 +59,8 @@ Rectangle {
     // Worked out from the rows rather than read from the keys, so the
     // height is right even while the keys are not built (see below).
     implicitHeight: rows.length * unit * 5.8 + (rows.length - 1) * keys.spacing + unit * 4
-                    + (legend.visible ? unit * 5 : 0)
+                    + (suggest !== "" ? unit * 4.8 + keys.spacing : 0)
+                    + unit * 5
 
     readonly property var rows: {
         const letters = ["qwertyuiop", "asdfghjkl", "zxcvbnm"].map(
@@ -115,6 +128,7 @@ Rectangle {
     onVisibleChanged: {
         deleting.stop()
         if (visible) {
+            lan = backend.lanPrefix()
             symbols = false
             capitals = false
             row = 0
@@ -183,7 +197,7 @@ Rectangle {
 
     function changePage() {
         symbols = !symbols
-        column = Math.min(column, rows[row].length - 1)
+        column = Math.min(column, keysOf(row).length - 1)
     }
 
     function activate(key) {
@@ -209,11 +223,11 @@ Rectangle {
         if (gamepad.inUse && (button === Gamepad.Y || (button === Gamepad.Accept && onDelete)))
             keepDeleting()
         switch (button) {
-        case Gamepad.Up: row = Math.max(0, row - 1); break
+        case Gamepad.Up: row = Math.max(suggestions.length ? -1 : 0, row - 1); break
         case Gamepad.Down: row = Math.min(rows.length - 1, row + 1); break
         case Gamepad.Left: column = Math.max(0, column - 1); break
-        case Gamepad.Right: column = Math.min(rows[row].length - 1, column + 1); break
-        case Gamepad.Accept: activate(rows[row][column]); break
+        case Gamepad.Right: column = Math.min(keysOf(row).length - 1, column + 1); break
+        case Gamepad.Accept: activate(keysOf(row)[column]); break
         // X types a space, Y deletes, B hides the keys.
         case Gamepad.Back: dismissed(); break
         case Gamepad.X: type(" "); break
@@ -223,7 +237,7 @@ Rectangle {
         case Gamepad.R1: cursor(1); break
         case Gamepad.Home: dismissed(); break
         }
-        column = Math.min(column, rows[row].length - 1)
+        column = Math.max(0, Math.min(column, keysOf(row).length - 1))
     }
 
     Column {
@@ -231,6 +245,43 @@ Rectangle {
         anchors { top: parent.top; topMargin: root.unit * 2; horizontalCenter: parent.horizontalCenter }
         width: Math.min(parent.width - root.unit * 4, root.unit * 111)
         spacing: root.unit * 0.65
+
+        Item {
+            visible: root.suggest !== ""
+            width: parent.width
+            height: root.unit * 4.8
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                height: parent.height
+                spacing: keys.spacing
+                Repeater {
+                    model: root.suggestions
+                    delegate: Rectangle {
+                        id: chip
+                        required property int index
+                        required property string modelData
+                        readonly property bool selected: root.row < 0 && index === root.column
+                        width: chipText.implicitWidth + root.unit * 3
+                        height: root.unit * 4.8
+                        radius: theme.radius
+                        color: selected ? theme.surfaceStrong : "transparent"
+                        border.width: theme.borderWidth
+                        border.color: theme.panelBorder
+                        FocusRing { shown: chip.selected; gapColor: theme.panel }
+                        Label {
+                            id: chipText
+                            anchors.centerIn: parent
+                            text: chip.modelData
+                            textFormat: Text.PlainText
+                            color: theme.accent
+                            font.weight: chip.selected ? Font.Bold : Font.Normal
+                            font.pixelSize: root.unit * 2
+                        }
+                        TapHandler { onTapped: { root.row = -1; root.column = chip.index; root.activate(chip.modelData) } }
+                    }
+                }
+            }
+        }
 
         // The keys exist only while the keyboard shows: Couch has several
         // keyboards (one per text sheet), and keeping all of their keys
@@ -282,10 +333,9 @@ Rectangle {
         }
     }
 
-    // What the controller's buttons do on the keys.
+    // What the buttons do on the keys, for the device in hand.
     KeyHints {
         id: legend
-        visible: gamepad.inUse || voice.ready
         anchors { top: keys.bottom; topMargin: root.unit * 1.4; horizontalCenter: parent.horizontalCenter }
         width: Math.min(implicitWidth, root.width - root.unit * 4)
         unit: root.unit
@@ -296,6 +346,8 @@ Rectangle {
                           { key: "L1 R1", label: qsTr("Move the cursor") },
                           { key: "Start", label: root.forApp ? qsTr("Enter") : qsTr("Done") },
                           { key: "B", label: qsTr("Hide") })
+            else
+                list.push({ key: "OK", label: qsTr("Press") }, { key: theme.glyph("back"), label: qsTr("Hide") })
             if (voice.ready)
                 list.push(gamepad.inUse ? { key: "R3", label: qsTr("Hold to dictate") }
                                         : { key: theme.glyph("mic"), label: qsTr("Press to dictate") })

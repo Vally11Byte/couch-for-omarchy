@@ -18,6 +18,10 @@ public:
 
     // cec-client is installed (the adapter itself shows once it answers).
     static bool installed();
+    // The adapter's port also needs a udev rule, to be opened by the user.
+    static bool allowed();
+    // Installs both, in a terminal: only for who has an adapter.
+    static QByteArray setupScript();
     // An adapter answered and the bus is up.
     bool ready() const { return m_ready; }
     void start();

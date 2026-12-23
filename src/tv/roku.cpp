@@ -162,7 +162,8 @@ void RokuTv::switchInput(int hdmi, Completion done) {
 void RokuTv::key(const QString &name) {
     static const QHash<QString, QString> keys{
         {"up", "Up"}, {"down", "Down"}, {"left", "Left"}, {"right", "Right"},
-        {"ok", "Select"}, {"back", "Back"}, {"home", "Home"}
+        {"ok", "Select"}, {"back", "Back"}, {"home", "Home"},
+        {"channelup", "ChannelUp"}, {"channeldown", "ChannelDown"}
     };
     const QString button = keys.value(name);
     if (!button.isEmpty())

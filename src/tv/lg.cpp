@@ -300,7 +300,9 @@ void LgTv::switchInput(int hdmi, Completion done) {
 void LgTv::key(const QString &name) {
     static const QHash<QString, QByteArray> keys{
         {"up", "UP"}, {"down", "DOWN"}, {"left", "LEFT"}, {"right", "RIGHT"},
-        {"ok", "ENTER"}, {"back", "BACK"}, {"home", "HOME"}
+        {"ok", "ENTER"}, {"back", "BACK"}, {"home", "HOME"},
+        {"channelup", "CHANNELUP"}, {"channeldown", "CHANNELDOWN"},
+        {"0", "0"}, {"1", "1"}, {"2", "2"}, {"3", "3"}, {"4", "4"}, {"5", "5"}, {"6", "6"}, {"7", "7"}, {"8", "8"}, {"9", "9"}
     };
     const QByteArray button = keys.value(name);
     if (button.isEmpty() || m_buttons.size() >= queueLimit ||

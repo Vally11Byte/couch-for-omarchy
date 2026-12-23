@@ -85,6 +85,8 @@ class Backend : public QObject {
     // The first-run offer: what is still to set up in Omarchy for a TV box.
     Q_PROPERTY(bool setupNeeded READ setupNeeded NOTIFY setupChanged)
     // A remote's Home key is bound in Hyprland, so it works inside apps too.
+    // sudo waits for a password in a terminal Couch opened.
+    Q_PROPERTY(bool passwordAsked READ passwordAsked NOTIFY passwordAskedChanged)
     Q_PROPERTY(bool remoteKeyBound READ remoteKeyBound NOTIFY remoteKeyBoundChanged)
     Q_PROPERTY(bool mouseMode READ mouseMode NOTIFY mouseModeChanged)
 
@@ -191,6 +193,14 @@ public:
     // turns off Omarchy's idle lock and screensaver; either way the offer
     // is not shown again.
     Q_INVOKABLE void finishSetup(bool hyprland);
+    bool passwordAsked() const { return m_passwordAsked; }
+    // A film in one of the TV's own apps is no time for the screensaver, or
+    // for a sleep that turns the TV off.
+    void setTvApp(bool shown);
+    // What installing an HDMI-CEC adapter's software takes, in a terminal.
+    Q_INVOKABLE void openCecSetup();
+    // The start of this PC's address at home ("192.168.1."), to type less.
+    Q_INVOKABLE QString lanPrefix() const;
     bool remoteKeyBound() const { return m_remoteKeyBound; }
     // YouTube's TV page is in front, which the controller drives with keys.
     bool tvPageInFront() const;
@@ -313,6 +323,7 @@ signals:
     // A TV app tile was opened; TvControl opens it on the TV.
     void tvAppRequested(const QString &id, const QString &name);
     void remoteKeyBoundChanged();
+    void passwordAskedChanged();
     void setupChanged();
     void launchingChanged();
     void ublockChanged();
@@ -442,6 +453,11 @@ private:
     QString m_keyboardWindow, m_mouseWindow, m_focusedWindow;
     QString m_panelWindow;             // the app under the panel
     bool m_remoteKeyBound = false;
+    static QString terminalFile();
+    void watchPassword();
+    QTimer m_passwordWatch;
+    bool m_passwordAsked = false;
+    bool m_tvApp = false;
     // Before sleeping: the TV was on screen, on this monitor, with Couch's
     // own window in front (not one of its apps).
     bool m_wakeTv = false, m_wakeHome = false;

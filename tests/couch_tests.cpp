@@ -39,6 +39,7 @@
 #include "webprofile.h"
 #include "hyprland.h"
 #include "omarchysetup.h"
+#include "terminal.h"
 #include "updater.h"
 #include "theme.h"
 #include "tiles.h"
@@ -2938,6 +2939,60 @@ while :; do /bin/sleep 0.02; done
         }
     }
 
+    void terminalJobs()
+    {
+        QCOMPARE(Terminal::job("a; b", "/run/user/1/x"), QString("tty > /run/user/1/x; a; b && exit"));
+        QCOMPARE(Terminal::job("a", {}), QString("a && exit"));
+        QTemporaryDir proc;
+        const auto process = [&](int pid, const QString &name, int parent, int terminal) {
+            QDir(proc.path()).mkpath(QString::number(pid));
+            QFile file(proc.filePath(QString::number(pid) + "/stat"));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            file.write(QString("%1 (%2) S %3 1 1 %4 0 0").arg(pid).arg(name).arg(parent).arg(terminal).toUtf8());
+        };
+        process(10, "odd) name", 1, 5);
+        QVERIFY(!Terminal::sudoWaits(proc.path(), 5));
+        process(11, "sudo", 10, 5);
+        QVERIFY(Terminal::sudoWaits(proc.path(), 5));
+        QVERIFY(!Terminal::sudoWaits(proc.path(), 6)); // another terminal's
+        process(12, "pacman", 11, 5); // let in
+        QVERIFY(!Terminal::sudoWaits(proc.path(), 5));
+        QVERIFY(!Terminal::asksPassword(proc.filePath("missing")));
+        // For real: a program called sudo, reading without showing it.
+        const QString sudo = proc.filePath("sudo"), tty = proc.filePath("tty");
+        QVERIFY(QFile::copy(QStandardPaths::findExecutable("bash"), sudo));
+        QProcess terminal;
+        terminal.start("script", {"-qc", Terminal::job(sudo + " -c 'read -rs word; read -r line'", tty), "/dev/null"});
+        QVERIFY(terminal.waitForStarted());
+        QTRY_VERIFY(Terminal::asksPassword(tty));
+        terminal.write("secret\n");
+        QTRY_VERIFY(!Terminal::asksPassword(tty));
+        terminal.write("\n");
+        QVERIFY(terminal.waitForFinished());
+        QProcess shell;
+        shell.start("bash", {"-n", "-c", QString::fromUtf8(Cec::setupScript())});
+        QVERIFY(shell.waitForFinished());
+        QCOMPARE(shell.exitCode(), 0);
+        // The rule in the script is the one packages install.
+        QFile rule(QString(SRCDIR) + "/../data/70-couch-cec.rules");
+        QVERIFY(rule.open(QIODevice::ReadOnly));
+        QVERIFY(Cec::setupScript().contains(rule.readAll()));
+    }
+
+    void keyboardSuggestions()
+    {
+        const QString lan = "192.168.1.";
+        QCOMPARE(Typer::suggestions("address", "", lan, "IT"), QStringList({"http://", "https://", lan, "localhost"}));
+        QCOMPARE(Typer::suggestions("address", "http://", lan, "IT"), QStringList({lan, "localhost"}));
+        QCOMPARE(Typer::suggestions("address", "http://192.168.1.20", lan, "IT").first(), QString(":8096"));
+        QCOMPARE(Typer::suggestions("address", "http://192.168.1.20:8096", lan, "IT"), QStringList({"/"}));
+        QVERIFY(Typer::suggestions("web", "raiplay", lan, "IT").contains(".it"));
+        QVERIFY(Typer::suggestions("web", "bbc.co", lan, "GB").contains(".uk"));
+        QVERIFY(!Typer::suggestions("app", "", lan, "US").contains(".us"));
+        QVERIFY(Typer::suggestions("app", "", lan, "").contains("@gmail.com"));
+        QVERIFY(Typer::suggestions("", "", lan, "IT").isEmpty());
+    }
+
     void superwhisperTranscribes()
     {
         QTemporaryDir runtime;
@@ -3114,6 +3169,14 @@ while :; do /bin/sleep 0.02; done
         QCOMPARE(SamsungTv::channelPath("123"), QString("/api/v2/channels/samsung.remote.control?name=Q291Y2g=&token=123"));
         QCOMPARE(SamsungTv::remoteKeyName("back"), QString("KEY_RETURN"));
         QCOMPARE(SamsungTv::remoteKeyName("nope"), QString());
+        QCOMPARE(SamsungTv::remoteKeyName("channelup"), QString("KEY_CHUP"));
+        QCOMPARE(SamsungTv::remoteKeyName("7"), QString("KEY_7"));
+        QCOMPARE(TvControl::keyName(Qt::Key_Back), QString("back"));
+        QCOMPARE(TvControl::keyName(Qt::Key_Select), QString("ok"));
+        QCOMPARE(TvControl::keyName(Qt::Key_7), QString("7"));
+        // Couch's own ways back to the PC never go to the TV.
+        QCOMPARE(TvControl::keyName(Qt::Key_Escape), QString());
+        QCOMPARE(TvControl::keyName(Qt::Key_HomePage), QString());
         const QJsonObject event = QJsonDocument::fromJson(R"({"event":"ed.installedApp.get","data":{"data":[
             {"appId":"3201907018807","app_type":2,"name":"Netflix","icon":"/opt/netflix.png"},
             {"appId":"","name":"Broken"}]}})").object();

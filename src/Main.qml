@@ -55,7 +55,8 @@ ApplicationWindow {
     }
     // Asked again later, it is the first run again: the home steps aside
     // and makes its entrance once more when the questions are answered.
-    function openSetup() { firstRun = true; bloom.opacity = 0; setup.open(true) }
+    property bool tourAgain: false
+    function openSetup() { firstRun = true; tourAgain = true; bloom.opacity = 0; setup.open(true) }
     // A controller press by name ("Down", "R1"), for the offscreen check.
     function press(name) {
         if (name === "Tour") { tour.open(); return }
@@ -66,7 +67,7 @@ ApplicationWindow {
         if (name === "Watching" && home.item) { home.item.openSystem("watching"); return }
         if (screenFit.shown) { if (Gamepad[name] !== undefined) screenFit.handle(Gamepad[name]); return }
         if (setup.shown) { if (Gamepad[name] !== undefined) setup.handle(Gamepad[name]); return }
-        if (tour.shown) tour.hide()
+        if (tour.shown && Gamepad[name] !== undefined) { tour.handle(Gamepad[name]); return }
         if (home.item && Gamepad[name] !== undefined) home.item.handle(Gamepad[name])
     }
 
@@ -97,7 +98,11 @@ ApplicationWindow {
     }
     function opening() { bloomIn.start(); home.item.intro(); firstRunDelay.start() }
     Timer { id: firstRunDelay; interval: theme.motion ? 1400 : 300; onTriggered: app.startTour() }
-    function startTour() { if (!backend.tourDone) tour.open(); else afterTour() }
+    function startTour() {
+        if (!backend.tourDone || tourAgain) tour.open()
+        else afterTour()
+        tourAgain = false
+    }
     // Asked to set up an AI model: its page, once the tour is over.
     function afterTour() {
         if (!setup.wantsAi) return

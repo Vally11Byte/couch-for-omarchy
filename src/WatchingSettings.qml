@@ -112,6 +112,7 @@ Item {
         unit: root.unit
         title: root.fieldTitle
         secret: root.editing === "password"
+        suggest: root.editing === "address" ? "address" : ""
         onSubmitted: value => { root[root.editing] = value }
     }
 }
