@@ -284,7 +284,7 @@ Backend::Backend(const QString &configPath, QObject *parent, const QString &data
     m_sleep.setSingleShot(true);
     connect(&m_sleep, &QTimer::timeout, this, [this] {
         if (screensaver())
-            QProcess::startDetached("systemctl", {"suspend"});
+            power("suspend");
     });
 
     // The panel names its app by place in the list, which moves.
@@ -2040,7 +2040,11 @@ void Backend::power(const QString &what) {
     if (what == "reboot" || what == "poweroff") {
         QProcess::startDetached("omarchy-system", {what == "reboot" ? "reboot" : "shutdown"});
     } else if (what == "suspend") {
-        QProcess::startDetached("systemctl", {"suspend"});
+        const auto suspend = [] { QProcess::startDetached("systemctl", {"suspend"}); };
+        if (m_beforeSleep)
+            m_beforeSleep(suspend);
+        else
+            suspend();
     }
 }
 

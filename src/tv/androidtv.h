@@ -4,6 +4,7 @@
 #include <QTimer>
 
 #include "networktv.h"
+#include "websocket.h"
 
 // Google TV and Android TV, through the protocol Google's own TV remote app
 // uses ("Android TV Remote v2"): TLS on port 6467 to pair, with a code the
@@ -27,6 +28,7 @@ public:
     bool isConnected() const override { return m_remoteReady; }
 
     void powerOff() override;
+    void drop() override { WebSocket::drop(m_remote); }
     void powerOn() override;
     void volumeUp() override { key(24); }
     void volumeDown() override { key(25); }

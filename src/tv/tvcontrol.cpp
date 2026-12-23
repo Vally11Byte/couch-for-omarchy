@@ -699,10 +699,42 @@ void TvControl::wakeWithPc() {
         QTimer::singleShot(delay, this, &TvControl::wakeOnLan);
 }
 
+void TvControl::offThen(std::function<void()> sleep) {
+    if (m_offForSleep)
+        return; // already on its way
+    if (!offOnSleep() || cecReady() || !m_tv || m_pairing || !canPowerOff()) {
+        sleep();
+        return;
+    }
+    m_offForSleep = true;
+    auto *once = new QTimer(this);
+    once->setSingleShot(true);
+    connect(once, &QTimer::timeout, this, [this, once, sleep = std::move(sleep)] {
+        once->deleteLater();
+        sleep();
+        // Had the PC not slept after all, the next time counts again.
+        QTimer::singleShot(20000, this, [this] { m_offForSleep = false; });
+    });
+    connect(m_tv, &NetworkTv::poweredOff, once, [once] { once->start(0); });
+    // The others do not say when: time for a request to arrive.
+    once->start(m_tv->brand() == "samsung" ? 8000 : 2000);
+    powerOff();
+}
+
 void TvControl::sleeping(bool before) {
     ++m_wakeTries; // ends a wait still going on
+    if (!before) {
+        m_offForSleep = false;
+        // What could not leave before the sleep would arrive now, and turn
+        // off a TV that is coming back on.
+        if (m_tv && !m_pairing) {
+            m_tv->drop();
+            useNetworkTv(makeNetworkTv(brand(), host()));
+        }
+    }
     if (before) {
-        if (offOnSleep())
+        // For a sleep Couch did not start: it arrives if it is quick.
+        if (offOnSleep() && !m_offForSleep)
             powerOff();
     } else if (powerWithPc()) {
         m_wakeTries = 0;

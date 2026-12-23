@@ -111,6 +111,9 @@ public:
     void setPauseOnLeave(bool on);
     // How Kodi, which the desktop's media controls do not reach, is told to
     // play or pause; it answers whether it could.
+    // What has to happen before the PC sleeps (the TV turned off); it then
+    // calls the function it is given.
+    void setBeforeSleep(std::function<void(std::function<void()>)> before) { m_beforeSleep = std::move(before); }
     void setKodiMedia(std::function<void(const QString &, std::function<void(bool)>)> media) { m_kodiMedia = std::move(media); }
     bool showWallpaper() const { return m_settings.showWallpaper; }
     void setShowWallpaper(bool on);
@@ -383,6 +386,7 @@ private:
     void mediaCommand(const QString &method, bool onlyPlaying = false, const QString &window = {});
     void mprisCommand(const QString &method, bool onlyPlaying, qint64 pid);
     std::function<void(const QString &, std::function<void(bool)>)> m_kodiMedia;
+    std::function<void(std::function<void()>)> m_beforeSleep;
     void openTerminalTask(const QString &task, const QString &name, const QString &icon, const QString &command = {});
     QString openByVoice(const QString &name);
     void closeWindow(const QString &window);

@@ -73,6 +73,9 @@ public:
     QString tvName() const;
     bool available() const { return cecReady() || configured(); }
     bool canPowerOn() const { return cecReady() || (m_tv && (m_tv->supports(NetworkTv::PowerOn) || !mac().isEmpty())); }
+    // Turns the TV off, when it goes off with the PC, and then runs `sleep`.
+    // As soon as a sleep begins the network is taken down, too early for it.
+    void offThen(std::function<void()> sleep);
     bool canPowerOff() const { return cecReady() || (m_tv && m_tv->supports(NetworkTv::PowerOff)); }
     bool canRemote() const { return cecReady(); }
     bool canApps() const { return m_tv && m_tv->supports(NetworkTv::LaunchApp); }
@@ -171,6 +174,7 @@ private:
     void setAppShown(bool shown);
     void detectPcInput();
     void wakeWithPc();
+    bool m_offForSleep = false; // told before the sleep began
     void set(const QString &key, const QJsonValue &value);
     QString mac() const { return m_config.value("mac").toString(); }
     void wakeOnLan();

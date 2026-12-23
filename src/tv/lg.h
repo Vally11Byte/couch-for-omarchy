@@ -22,6 +22,7 @@ public:
     bool isConnected() const override { return m_authorized && m_socket.isOpen(); }
 
     void powerOff() override;
+    void drop() override { m_socket.drop(); m_pointer.drop(); }
     void volumeUp() override;
     void volumeDown() override;
     void mute() override;

@@ -34,6 +34,7 @@ public:
     bool isConnected() const override { return m_socket.isOpen() && m_authorized; }
 
     void powerOff() override;
+    void drop() override;
     void powerOn() override;
     void volumeUp() override { sendKey("KEY_VOLUP"); }
     void volumeDown() override { sendKey("KEY_VOLDOWN"); }
@@ -74,6 +75,7 @@ private:
     void addApps(const QVariantList &apps);
     // The TV's power state from its REST info: "on", "standby", or empty
     // when it does not answer (off, or an older model).
+    void shut(quint64 revision, QElapsedTimer since);
     void wake(quint64 revision, QElapsedTimer since);
     quint64 m_powerRevision = 0; // a newer power command ends the last one
     void readInfo(std::function<void(const QString &power)> done);

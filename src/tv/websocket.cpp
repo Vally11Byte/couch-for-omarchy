@@ -2,6 +2,7 @@
 
 #include <QCryptographicHash>
 #include <QRandomGenerator>
+#include <sys/socket.h>
 
 WebSocket::WebSocket(QObject *parent) : QObject(parent) {
     auto handshake = [this] {
@@ -65,6 +66,19 @@ void WebSocket::close() {
         send(0x8, QByteArray());
     m_open = m_handshaken = false;
     m_socket.abort();
+}
+
+void WebSocket::drop() {
+    m_open = m_handshaken = false;
+    drop(m_socket);
+}
+
+void WebSocket::drop(QAbstractSocket &socket) {
+    if (socket.socketDescriptor() >= 0) {
+        const linger now{1, 0};
+        setsockopt(int(socket.socketDescriptor()), SOL_SOCKET, SO_LINGER, &now, sizeof now);
+    }
+    socket.abort();
 }
 
 bool WebSocket::sendText(const QByteArray &text) {

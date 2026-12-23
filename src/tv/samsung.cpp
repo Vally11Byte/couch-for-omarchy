@@ -200,10 +200,37 @@ void SamsungTv::readInfo(std::function<void(const QString &power)> done) {
 
 // KEY_POWER toggles, so it is only sent when the TV says it is on.
 void SamsungTv::powerOff() {
-    readInfo([this, revision = ++m_powerRevision](const QString &power) {
-        if (power == "on" && revision == m_powerRevision)
-            sendKey("KEY_POWER");
+    QElapsedTimer since;
+    since.start();
+    shut(++m_powerRevision, since);
+}
+
+void SamsungTv::shut(quint64 revision, QElapsedTimer since) {
+    if (revision != m_powerRevision || since.elapsed() > 10000)
+        return;
+    readInfo([this, revision, since](const QString &power) {
+        if (revision != m_powerRevision)
+            return;
+        if (power != "on") {
+            emit poweredOff();
+        } else if (isConnected()) {
+            send(keyMessage("KEY_POWER"), {});
+            QTimer::singleShot(400, this, &SamsungTv::poweredOff); // to leave the PC
+        } else {
+            m_idle.start();
+            open();
+            QTimer::singleShot(300, this, [this, revision, since] { shut(revision, since); });
+        }
     });
+}
+
+void SamsungTv::drop() {
+    ++m_powerRevision;
+    m_authorized = m_tilesReady = false;
+    m_queue.clear();
+    m_tilesQueue.clear();
+    m_socket.drop();
+    m_tiles.drop();
 }
 
 // A TV in network standby (its screen off, still on the network) wakes

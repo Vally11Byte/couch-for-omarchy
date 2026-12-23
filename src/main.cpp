@@ -440,6 +440,7 @@ int main(int argc, char *argv[]) {
     TvControl tv;
     QObject::connect(&tv, &TvControl::operationFailed, &backend, &Backend::operationFailed);
     QObject::connect(&session, &Session::sleeping, &tv, &TvControl::sleeping);
+    backend.setBeforeSleep([&tv](std::function<void()> sleep) { tv.offThen(std::move(sleep)); });
     auto holdSleep = [&] { session.setHoldSleep(tv.offOnSleep() && tv.canPowerOff()); };
     QObject::connect(&tv, &TvControl::changed, &session, holdSleep);
     holdSleep();

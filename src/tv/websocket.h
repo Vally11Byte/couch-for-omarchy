@@ -17,6 +17,10 @@ public:
 
     void open(const QUrl &url);
     void close();
+    // Ends the connection and what it still had to send. An ordinary close
+    // leaves that to Linux, which delivers it even after a sleep.
+    void drop();
+    static void drop(QAbstractSocket &socket);
     bool isOpen() const { return m_open; }
     bool sendText(const QByteArray &text);
 

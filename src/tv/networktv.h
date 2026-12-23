@@ -46,6 +46,8 @@ public:
     virtual bool isConnected() const = 0;
 
     virtual void powerOff() {}
+    // Forgets the connection and every command still in it.
+    virtual void drop() {}
     virtual void powerOn() {}
     virtual void volumeUp() {}
     virtual void volumeDown() {}
@@ -72,6 +74,8 @@ public:
 
 signals:
     void connectedChanged();
+    // After powerOff(), from a TV that can tell: it was told, or was off.
+    void poweredOff();
     // Pairing: what the TV wants the user to do ("Accept Couch on the TV").
     void pairingPrompt(const QString &message);
     void paired(const QJsonObject &credentials);
