@@ -9,6 +9,7 @@
 #include <QTimer>
 #include <QUdpSocket>
 #include <QVariantList>
+#include <functional>
 
 #include "cec.h"
 #include "networktv.h"
@@ -127,6 +128,15 @@ public:
     // The HDMI number in a TV's own input name ("...hdmi@HDMI2/1" is 2), 0
     // when the name is not an HDMI input.
     static int hdmiFromSource(const QString &source);
+    // The TV's HDMI input the PC is plugged into, as the TV itself tells the
+    // PC over the cable (the CEC address in its EDID); 0 when it does not.
+    static int hdmiFromEdid(const QByteArray &edid);
+    // The same from every screen connected ({"DP-2", EDID}): the one Couch
+    // is on when it can be the TV of this brand, else the only one that can.
+    static int hdmiFromScreens(const QList<QPair<QString, QByteArray>> &screens, const QString &couchScreen,
+                               const QString &brand);
+    // How to know which screen Couch is on ("DP-2").
+    void setScreen(std::function<QString()> screen) { m_screen = std::move(screen); }
     void sessionStarted();
 
     // Pure helpers, public for the tests.
@@ -159,6 +169,7 @@ private:
     void load();
     bool save(const QJsonObject &config);
     void setAppShown(bool shown);
+    void detectPcInput();
     void set(const QString &key, const QJsonValue &value);
     QString mac() const { return m_config.value("mac").toString(); }
     void wakeOnLan();
@@ -168,6 +179,7 @@ private:
     void portOpen(const QString &host, int port);
 
     QString m_configPath;
+    std::function<QString()> m_screen;
     QJsonObject m_config;
     Cec m_cec;
     QPointer<NetworkTv> m_tv;

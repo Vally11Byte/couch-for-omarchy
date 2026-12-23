@@ -11,7 +11,13 @@
 SamsungTv::SamsungTv(const QString &host, QObject *parent) : NetworkTv(host, parent) {
     m_tilesIdle.setSingleShot(true);
     m_tilesIdle.setInterval(30000);
-    connect(&m_tilesIdle, &QTimer::timeout, &m_tiles, &WebSocket::close);
+    // Closing it from this side does not come back as disconnected(), so what
+    // was true of the old connection is cleared here: otherwise the next
+    // command would go to a channel that is no longer open, and be lost.
+    connect(&m_tilesIdle, &QTimer::timeout, this, [this] {
+        m_tilesReady = false;
+        m_tiles.close();
+    });
     connect(&m_tiles, &WebSocket::textReceived, this, &SamsungTv::onTilesMessage);
     const auto tilesClosed = [this] {
         m_tilesReady = false;
@@ -22,7 +28,11 @@ SamsungTv::SamsungTv(const QString &host, QObject *parent) : NetworkTv(host, par
     connect(&m_tiles, &WebSocket::failed, this, tilesClosed);
     m_idle.setSingleShot(true);
     m_idle.setInterval(5 * 60 * 1000);
-    connect(&m_idle, &QTimer::timeout, &m_socket, &WebSocket::close);
+    connect(&m_idle, &QTimer::timeout, this, [this] {
+        m_authorized = false;
+        m_socket.close();
+        emit connectedChanged();
+    });
     connect(&m_socket, &WebSocket::textReceived, this, &SamsungTv::onMessage);
     connect(&m_socket, &WebSocket::disconnected, this, [this] {
         m_authorized = false;

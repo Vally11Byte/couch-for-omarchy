@@ -3285,6 +3285,41 @@ while :; do /bin/sleep 0.02; done
         QCOMPARE(TvControl::hdmiFromSource("s/source.layer.tv@TV"), 0);
     }
 
+    void pcInputFromTheCable()
+    {
+        // A screen's EDID, with a video block before HDMI's own data.
+        const auto screen = [](const QByteArray &maker, int address) {
+            QByteArray edid(256, '\0');
+            edid.replace(8, 2, maker);
+            edid[126] = 1;
+            const QByteArray data = QByteArray("\x42\x10\x1f", 3) + QByteArray("\x65\x03\x0c\x00", 4)
+                                  + char(address) + QByteArray("\x00", 1);
+            edid[128] = 0x02;
+            edid[130] = char(4 + data.size());
+            edid.replace(132, data.size(), data);
+            return edid;
+        };
+        const QByteArray samsung("\x4c\x2d", 2), lg("\x1e\x6d", 2);
+        QCOMPARE(TvControl::hdmiFromEdid(screen(samsung, 0x40)), 4);
+        QCOMPARE(TvControl::hdmiFromEdid(screen(samsung, 0x21)), 2); // through a receiver
+        QCOMPARE(TvControl::hdmiFromEdid(screen(samsung, 0x00)), 0);
+        QCOMPARE(TvControl::hdmiFromEdid(screen(samsung, 0xf0)), 0);
+        QCOMPARE(TvControl::hdmiFromEdid(screen(samsung, 0x40).left(128)), 0); // a laptop's own screen
+        QCOMPARE(TvControl::hdmiFromEdid(screen(samsung, 0x40).left(140)), 0);
+        QCOMPARE(TvControl::hdmiFromEdid({}), 0);
+        QByteArray broken = screen(samsung, 0x40);
+        broken[132] = char(0x7f); // longer than what holds it
+        QCOMPARE(TvControl::hdmiFromEdid(broken), 0);
+
+        const QList<QPair<QString, QByteArray>> screens{
+            {"eDP-1", QByteArray(128, '\0')}, {"DP-2", screen(samsung, 0x40)}, {"HDMI-A-1", screen(lg, 0x10)}};
+        QCOMPARE(TvControl::hdmiFromScreens(screens, "DP-2", "samsung"), 4);
+        QCOMPARE(TvControl::hdmiFromScreens(screens, "eDP-1", "samsung"), 4);
+        QCOMPARE(TvControl::hdmiFromScreens(screens, "DP-2", "lg"), 1);
+        QCOMPARE(TvControl::hdmiFromScreens(screens, "HDMI-A-1", "roku"), 1);
+        QCOMPARE(TvControl::hdmiFromScreens(screens, "eDP-1", "roku"), 0); // either could be it
+    }
+
     void cecRemoteKeys()
     {
         QCOMPARE(Cec::keyFromLine("DEBUG:   [   12345]\tkey pressed: select (0) current(0) duration(0)"), QString("ok"));

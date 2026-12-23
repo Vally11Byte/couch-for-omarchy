@@ -18,6 +18,7 @@
 #include <QtQml>
 #include <QQuickStyle>
 #include <QProcess>
+#include <QPointer>
 #include <QQuickWindow>
 #include <QScreen>
 #include <QTextStream>
@@ -613,6 +614,10 @@ int main(int argc, char *argv[]) {
         // A theme switch crossfades: picture the window in its old colors right
         // before they change, and let the QML fade that picture out.
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+        // Which of the screens is the TV, to know the input it is on.
+        tv.setScreen([window = QPointer<QQuickWindow>(window)] {
+            return window && window->screen() ? window->screen()->name() : QString();
+        });
         window->installEventFilter(&voice);
         window->installEventFilter(new AcceptKeys(&gamepad, window));
         QObject::connect(&theme, &Theme::aboutToChange, window, [window, snapshots] {

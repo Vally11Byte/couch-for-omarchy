@@ -140,6 +140,7 @@ void TvControl::useNetworkTv(NetworkTv *tv) {
         }
         m_config = config;
         m_pairingError.clear();
+        detectPcInput();
         emit pairingChanged();
         emit changed();
         refreshApps();
@@ -355,6 +356,11 @@ void TvControl::choose(const QString &brand, const QString &host) {
         return;
     if (!m_pairing)
         m_previousConfig = m_config;
+    // Another TV has the PC on an input of its own.
+    if (host != this->host()) {
+        m_config.remove("hdmi");
+        m_config.remove("cableHdmi");
+    }
     m_config.insert("brand", brand);
     m_config.insert("host", host);
     m_config.remove("credentials");
@@ -402,7 +408,7 @@ void TvControl::cancelPairing() {
 
 void TvControl::forget() {
     QJsonObject config = m_config;
-    for (const char *key : {"brand", "host", "credentials", "mac", "name", "pcSource"})
+    for (const char *key : {"brand", "host", "credentials", "mac", "name", "pcSource", "hdmi", "cableHdmi"})
         config.remove(key);
     if (!save(config)) {
         emit operationFailed(tr("Could not save TV settings"));
@@ -579,6 +585,7 @@ void TvControl::returnToPc() {
         done(true);
     } else if (m_tv && m_tv->supports(NetworkTv::SwitchInput)) {
         QTimer::singleShot(7000, this, [done] { done(false); });
+        detectPcInput();
         m_tv->switchInput(hdmiInput(), done);
     } else {
         done(false);
@@ -586,8 +593,75 @@ void TvControl::returnToPc() {
 }
 
 void TvControl::learnPcInput() {
+    detectPcInput();
     if (m_tv && !m_tvAppShown && !m_sourcePending && !cecReady())
         m_tv->readCurrentSource();
+}
+
+// Some TVs do not say which input they show (a 2022 QN90B answers with an
+// empty list), but nearly all tell it to what is plugged in.
+void TvControl::detectPcInput() {
+    // An input the TV has named is used as it is.
+    if (!m_tv || !m_config.value("pcSource").toString().isEmpty())
+        return;
+    QList<QPair<QString, QByteArray>> screens;
+    const QDir drm("/sys/class/drm");
+    for (const QString &connector : drm.entryList({"card*-*"}, QDir::Dirs)) {
+        QFile edid(drm.filePath(connector + "/edid"));
+        if (edid.open(QIODevice::ReadOnly))
+            screens.append({connector.section('-', 1), edid.readAll()});
+    }
+    const int hdmi = hdmiFromScreens(screens, m_screen ? m_screen() : QString(), brand());
+    // Applied once for each place the cable is in, so an input chosen by
+    // hand stays until the cable moves.
+    const int before = m_config.value("cableHdmi").toInt();
+    if (hdmi == 0 || hdmi == before)
+        return;
+    const bool chosen = before == 0 && m_config.contains("hdmi");
+    set("cableHdmi", hdmi);
+    if (!chosen)
+        setHdmiInput(hdmi);
+}
+
+int TvControl::hdmiFromEdid(const QByteArray &edid) {
+    const auto byte = [&edid](int at) { return quint8(edid.at(at)); };
+    for (int block = 128; block + 128 <= edid.size(); block += 128) {
+        if (byte(block) != 0x02) // CTA-861, where HDMI keeps its data
+            continue;
+        const int end = block + qMin<int>(byte(block + 2), 127);
+        for (int at = block + 4; at < end;) {
+            const int length = byte(at) & 0x1f;
+            if (at + length >= end)
+                break;
+            // HDMI's own data: 00-0C-03 backwards, then the address, whose
+            // first digit is the TV's input, also through a receiver.
+            if ((byte(at) >> 5) == 3 && length >= 5 && edid.mid(at + 1, 3) == QByteArray("\x03\x0c\x00", 3)) {
+                const int input = byte(at + 4) >> 4;
+                return input >= 1 && input <= 4 ? input : 0;
+            }
+            at += length + 1;
+        }
+    }
+    return 0;
+}
+
+int TvControl::hdmiFromScreens(const QList<QPair<QString, QByteArray>> &screens, const QString &couchScreen,
+                               const QString &brand) {
+    // The maker, in the EDID as Samsung and LG sign theirs; Google TV and
+    // Roku TVs come from many.
+    static const QHash<QString, QByteArray> makers{{"samsung", QByteArray("\x4c\x2d", 2)},
+                                                   {"lg", QByteArray("\x1e\x6d", 2)}};
+    const QByteArray maker = makers.value(brand);
+    QSet<int> found;
+    for (const auto &[name, edid] : screens) {
+        const int hdmi = hdmiFromEdid(edid);
+        if (hdmi == 0 || (!maker.isEmpty() && edid.mid(8, 2) != maker))
+            continue;
+        if (name == couchScreen)
+            return hdmi;
+        found.insert(hdmi);
+    }
+    return found.size() == 1 ? *found.cbegin() : 0;
 }
 
 int TvControl::hdmiFromSource(const QString &source) {
