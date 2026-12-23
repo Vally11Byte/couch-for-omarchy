@@ -16,11 +16,11 @@ declare -A gifs=(
     [keyboard]=keyboard.gif [mouse]=mouse.gif [quick]=quick.gif
     [add]=add.gif [rows]=rows.gif [files]=files.gif [theme]=theme.gif
     [wallpaper]=wallpaper.gif [screenfit]=screenfit.gif [tour]=tour.gif [voice]=voice.gif
-    [control]=control.gif
+    [control]=control.gif [library]=library.gif [search]=search.gif
 )
-# The README shows home, launch, control, add, voice, and theme; the rest
+# The README shows home, launch, control, add, library, search, voice, and theme; the rest
 # stay for pages that want them.
-scenes=(home launch control add voice theme panel keyboard mouse quick rows files wallpaper screenfit tour)
+scenes=(home launch control add library search voice theme panel keyboard mouse quick rows files wallpaper screenfit tour)
 
 list_scenes() {
     for scene in "${scenes[@]}"; do
@@ -58,6 +58,7 @@ couch=$(realpath -- "$couch")
 umask 077
 tmp=$(mktemp -d /tmp/couch-demo.XXXXXXXX)
 created=0
+server=
 recorder=
 pad=
 demo=
@@ -122,6 +123,10 @@ cleanup() {
     trap '' INT TERM
     stop_recorder || true
     stop_demo
+    if [[ -n $server ]]; then
+        kill "$server" 2>/dev/null || true
+        wait "$server" 2>/dev/null || true
+    fi
     if [[ -n $pad ]]; then
         exec 4>&-
         wait "$pad" 2>/dev/null || true
@@ -280,7 +285,7 @@ done
 # The seeded web tiles show their real logos, from the collection Couch
 # itself uses when a service is added from the + screen.
 mkdir -p "$tmp/icons"
-for slug in youtube netflix prime-video disney-plus twitch spotify wikipedia; do
+for slug in youtube netflix prime-video disney-plus spotify wikipedia; do
     curl -fsSL --max-time 15 -o "$tmp/icons/$slug.png" \
         "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/$slug.png" ||
         printf 'Could not fetch the %s icon; the tile keeps a line icon.\n' "$slug" >&2
@@ -361,7 +366,7 @@ cat > "$tmp/seed.json" <<'JSON'
     {"name":"Netflix","url":"https://www.netflix.com","icon":"@netflix","color":"#3a0508"},
     {"name":"Prime Video","url":"https://www.primevideo.com","icon":"@prime-video","color":"#082a44"},
     {"name":"Disney+","url":"https://www.disneyplus.com","icon":"@disney-plus","color":"#0a1838"},
-    {"name":"Twitch","url":"https://www.twitch.tv","icon":"@twitch","color":"#24133f"},
+    {"name":"Skyline","url":"","icon":"film","color":"#24133f"},
     {"name":"Spotify","url":"https://open.spotify.com","icon":"@spotify","color":"#0b3019"},
     {"name":"Wikipedia","url":"https://www.wikipedia.org","icon":"@wikipedia","color":"#2a2a30"},
     {"name":"Moonlight","command":"moonlight","icon":"stream","color":"#3b4cc0","row":"games"},
@@ -374,11 +379,125 @@ JSON
 jq --arg dir "$tmp/icons" '.tiles |= map(if (.icon // "") | startswith("@")
         then .icon = ($dir + "/" + .icon[1:] + ".png") else . end)' "$tmp/seed.json" > "$tmp/seed.next"
 mv -f -- "$tmp/seed.next" "$tmp/seed.json"
-for slug in youtube netflix prime-video disney-plus twitch spotify wikipedia; do
+for slug in youtube netflix prime-video disney-plus spotify wikipedia; do
     [[ -s $tmp/icons/$slug.png ]] || sed -i "s|\"$tmp/icons/$slug.png\"|\"globe\"|" "$tmp/seed.json"
 done
 
-cp "$tmp/seed.json" "$tmp/all.json"
+# Serve only invented titles, shipped artwork and a local web app. Never
+# proxy a request or use the request path as a filename.
+cat > "$tmp/jellyfin.py" <<'PYTHON'
+import json
+import subprocess
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+base = Path(__file__).parent
+themes = Path("/usr/share/omarchy/themes")
+films = [
+    ("Orbit Nine", "Adventure", "ethereal/1-cosmic", "A courier follows a distress call to a moon that vanished forty years ago."),
+    ("Amber Quay", "Mystery", "gruvbox/1-the-backwater", "A ferry returns to port with one extra cabin."),
+    ("Pine Signal", "Adventure", "everforest/1-tree-tops", "Two sisters trace a radio signal through the canopy."),
+    ("Neon Atlas", "Drama", "hackerman/1-synth-scape", "A cartographer draws a city from memory."),
+    ("Tin Sails", "Adventure", "matte-black/0-ship-at-sea", "A crew of inventors races the winter tide."),
+    ("Lilac Hour", "Drama", "lupine/03-pastel-clouds", "An artist returns to the valley where she grew up."),
+]
+shows = [
+    ("Orbit West", "Mystery", "ethereal/3-roadster-starlight", "Every night a new road appears in the desert. A pair of drivers set out to map it before sunrise."),
+    ("Sea of Ink", "Adventure", "kanagawa/1-kanagawa", "Three sailors chase the edge of the map."),
+    ("Juniper Post", "Drama", "gruvbox/3-village-square", "Letters bring a quiet village together."),
+    ("Echo Mesa", "Mystery", "anduril-bluechip/3-mojave", "A pilot hears tomorrow’s news."),
+    ("Reed Valley", "Drama", "ethereal/2-meadow", "A family rebuilds a windmill."),
+]
+items = {}
+images = {}
+for i, (name, genre, art, plot) in enumerate(films + shows):
+    key = str(i + 1)
+    kind = "Movie" if i < len(films) else "Series"
+    items[key] = dict(Id=key, Name=name, Type=kind, Genres=[genre], Overview=plot,
+                      DateCreated=f"2026-05-{28-i:02}T12:00:00Z", ProductionYear=2026-i%4,
+                      CommunityRating=8.4, RunTimeTicks=61800000000 if kind == "Movie" else 0,
+                      ImageTags={"Primary": key}, BackdropImageTags=[key])
+    if key in ("2", "3", "5"):
+        items[key]["UserData"] = {"PlaybackPositionTicks": i * 12000000000}
+    theme, stem = art.split("/")
+    source = next((themes / theme / "backgrounds").glob(stem + ".*"))
+    def render(*args):
+        return subprocess.check_output(["magick", source, *args, "-quality", "88", "jpg:-"])
+    images[f"/Items/{key}/Images/Backdrop/0"] = render("-resize", "1920x1080^", "-gravity", "center", "-extent", "1920x1080")
+    images[f"/Items/{key}/Images/Primary"] = render(
+        "-resize", "480x720^", "-gravity", "center", "-extent", "480x720",
+        "(", "-size", "480x720", "gradient:transparent-#080f28", ")", "-composite",
+        "-gravity", "south", "-fill", "white", "-font", "Adwaita-Sans-Black",
+        "-pointsize", "46", "-annotate", "+0+68", name.upper())
+
+def episodes(show):
+    for season, names in enumerate([["Dust Radio", "The Long Mile", "Blue Exit"],
+                                    ["Night Ferry", "Glass Highway", "First Light"]], 1):
+        for number, name in enumerate(names, 1):
+            yield dict(Id=f"{show['Id']}-{season}-{number}", Name=name, Type="Episode",
+                       SeriesId=show["Id"], SeriesName=show["Name"], RunTimeTicks=25200000000,
+                       ParentIndexNumber=season, IndexNumber=number)
+
+def response(path, query):
+    if path == "/Users/demo/Items/Resume" and (base / "resume").exists():
+        return {"Items": [items[key] for key in ("2", "3", "5")]}
+    if path == "/Genres":
+        return {"Items": [{"Name": g} for g in sorted({x["Genres"][0] for x in items.values()})]}
+    if path == "/Users/demo/Items":
+        types = query["IncludeItemTypes"][0].split(",")
+        words = query.get("SearchTerm", [""])[0].lower()
+        genre = query.get("Genres", [""])[0]
+        return {"Items": [x for x in items.values() if x["Type"] in types and
+                          words in x["Name"].lower() and (not genre or genre in x["Genres"])]}
+    if path.startswith("/Shows/") and path.endswith("/Episodes"):
+        return {"Items": list(episodes(items[path.split("/")[2]]))}
+    if path.startswith("/Users/demo/Items/") and path.split("/")[-1] in items:
+        return items[path.split("/")[-1]]
+    return {"Items": []}  # Resume and NextUp
+
+class Demo(BaseHTTPRequestHandler):
+    def do_GET(self):
+        url = urlsplit(self.path)
+        if url.path in images:
+            mime, data = "image/jpeg", images[url.path]
+        elif url.path == "/":
+            mime = "text/html"
+            data = b"""<title>Skyline</title><style>
+            body{margin:7%;color:white;font:36px sans-serif;background:
+            linear-gradient(90deg,#090b22,transparent),url(/Items/1/Images/Backdrop/0) center/cover fixed}
+            header{letter-spacing:12px;color:#99deff}h1{font-size:120px;margin:20vh 0 0}
+            p{max-width:760px;line-height:1.5}button{font:bold 30px sans-serif;padding:20px 60px;
+            border:0;border-radius:40px;background:#99deff}</style>
+            <header>SKYLINE</header><h1>Orbit Nine</h1>
+            <p>A courier follows a distress call to a moon that vanished forty years ago.</p>
+            <button>&#9654; &nbsp; Play</button>"""
+        else:
+            mime = "application/json"
+            data = json.dumps(response(url.path, parse_qs(url.query))).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+with HTTPServer(("127.0.0.1", 0), Demo) as http:
+    (base / "url").write_text(f"http://127.0.0.1:{http.server_port}")
+    http.serve_forever()
+PYTHON
+python3 "$tmp/jellyfin.py" 2>"$tmp/server.log" &
+server=$!
+for ((i=0; i<300; i++)); do
+    [[ ! -s $tmp/url ]] && kill -0 "$server" 2>/dev/null || break
+    sleep .1
+done
+[[ -s $tmp/url ]] || { cat "$tmp/server.log" >&2; fail "demo library failed to start"; }
+jq --arg url "$(cat "$tmp/url")" '
+    .watching.jellyfin = {url:$url, userId:"demo", token:"demo"} |
+    .rows |= map(if .id == "apps" then ., {id:"library-films"}, {id:"library-series"} else . end) |
+    (.tiles[] | select(.name == "Skyline") | .url) = $url
+' "$tmp/seed.json" > "$tmp/all.json"
+
 
 # Reserve the output name before changing any settings. Verify the mode because
 # some Hyprland versions return success even when a monitor rule had no effect.
@@ -454,6 +573,14 @@ ready() {
 }
 
 start_demo() {
+    rm -f "$tmp/resume"
+    if [[ $scene == home ]]; then
+        touch "$tmp/resume"
+        # Put Films immediately below Resume for the still as well as the GIF.
+        jq '.rows |= (map(select(.id != "apps")) |
+            map(if .id == "games" then {id:"apps"}, . else . end))' "$tmp/seed.json" > "$tmp/seed.next"
+        mv "$tmp/seed.next" "$tmp/seed.json"
+    fi
     cp -- "$tmp/seed.json" "$tmp/config/couch/tiles.json"
     # The wallpaper is on by default; its own scene starts with it off to
     # show the switch.
@@ -488,7 +615,7 @@ start_demo() {
 send() {
     in_workspace || fail "demo workspace lost focus"
     [[ -S $tmp/run/couch.sock ]] && kill -0 "$demo" 2>/dev/null || fail "the demo Couch stopped"
-    COUCH_RUNTIME_DIR="$tmp/run" "$couch" "$@" || fail "could not send the demo Couch request"
+    HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/config" COUCH_RUNTIME_DIR="$tmp/run" "$couch" "$@" || fail "could not send the demo Couch request"
 }
 type_keys() {
     in_workspace || fail "demo workspace lost focus"
@@ -521,34 +648,6 @@ combo() {
 # A stick pushed for a while, then let go.
 push() { pad_send axis "$1" "$2"; sleep "$3"; pad_send axis "$1" 0; }
 
-# Decline Twitch's cookie banner before the take. Only click if the purple
-# strip is present in the isolated Firefox window at this resolution.
-prepare_twitch() {
-    open_twitch || fail "could not prepare Twitch"
-    look 5
-    has_app || fail "Twitch lost focus"
-    local banner
-    banner=$(grim -o "$output" -t ppm - | magick ppm:- -crop 160x90+0+0 +repage -scale 1x1 \
-        -format '%[fx:b>0.38 && b>1.6*r && r>2*g]' info:)
-    if [[ $banner == 1 ]]; then
-        press SELECT
-        wait_for 15 has_layer couch-mouse || fail "could not use the demo pointer"
-        move_pointer 1564 132
-        look .4
-        has_app || fail "Twitch lost focus"
-        press A
-        press SELECT
-        move_pointer 1900 1050
-    fi
-    if [[ $scene != home ]]; then
-        # A normal exit saves the choice in the temporary Firefox profile.
-        has_app || fail "Twitch lost focus"
-        type_keys -M ctrl -k w -m ctrl
-        wait_for 50 on_home || fail "Firefox did not close"
-        look 1
-        press_n LEFT 4 .3
-    fi
-}
 # Wikipedia stays for the pointer and keyboard takes: a long page to scroll,
 # and a search field. Both count from the first tile of the Apps row.
 open_tile() {
@@ -556,7 +655,7 @@ open_tile() {
     pad_send tap A
     wait_for 50 has_app || { skip "Firefox did not open on the demo output"; return 1; }
 }
-open_twitch() { open_tile 4 "$@"; }
+open_skyline() { open_tile 4 "$@"; }
 open_wikipedia() { open_tile 6 "$@"; }
 open_app_panel() {
     has_app || fail "the app is no longer focused"
@@ -564,21 +663,45 @@ open_app_panel() {
     wait_for 15 has_layer couch-panel || fail "the panel over the app did not open"
 }
 
-# Twitch was opened before the take, so the home starts with it under In
-# progress, its picture live; then down through the apps and the games.
 record_home() {
+    look 1.4
+    press RIGHT 1
+    press DOWN 1.4
+    press RIGHT 1
+    press DOWN 1.4
+    press RIGHT 1
+    press DOWN 1.3
+    press_n RIGHT 2 .55; press DOWN 1.6
+}
+record_library() {
     look 1
-    press UP 1.8
-    press DOWN; look .3
-    press_n RIGHT 3 .5; look .6
-    # The Steam games, as upright covers.
-    press DOWN; look 1.2
-    press_n RIGHT 3 .5; look 1
-    press_n UP 2 .6; look 1.5
+    press_n RIGHT 6 .55; look 1
+    press A 1.6
+    grep -q "DateLastMediaAdded,Genres" "$tmp/server.log" || grep -q "DateLastMediaAdded%2CGenres" "$tmp/server.log" || fail "Films library did not open"
+    press UP .5; press RIGHT .7; press A 1.6
+    press DOWN .7; press A 3
+    press B 1
+    press RB 1.5
+    press A 2.8
+    press DOWN; press RIGHT 1.2
+    press DOWN; press RIGHT 1.6
+}
+record_search() {
+    look 1
+    press UP; press LEFT; press A 1.3
+    type_keys -d 260 orbit
+    look 1.4
+    type_keys -k Return
+    look 1.4
+    press UP .7
+    type_keys -M ctrl -k a -m ctrl -k BackSpace
+    look 1
+    press DOWN; press RIGHT; press A 2
+    press RIGHT 1.6
 }
 record_launch() {
     look 1
-    open_twitch 0.5 || return 1
+    open_skyline 0.5 || return 1
     browser_ready=$EPOCHREALTIME
     look 5
     open_app_panel; look .6
@@ -587,7 +710,8 @@ record_launch() {
     leaving=$EPOCHREALTIME
     press A
     wait_for 20 on_home || fail "could not return to Couch"
-    press UP 2
+    # Couch selects the card of the app just left by itself.
+    look 2
 }
 record_panel() {
     look 1.5
@@ -664,7 +788,7 @@ record_rows() {
 record_files() {
     look 1
     # Files is the section after Games; Pictures is its fourth place.
-    press RB; press RB; look 1
+    press_n RB 4; look 1
     press_n RIGHT 3 .45; press A; look 2
     press DOWN; press A; look 2
     press RIGHT 1.8; press RIGHT 1.8
@@ -756,14 +880,9 @@ record_voice() {
     look 1
     send do "volume down" || return 1
     look 2.5
-    send do "open Twitch" || return 1
-    wait_for 50 has_app || { skip "the voice command did not open Firefox"; return 1; }
-    browser_ready=$EPOCHREALTIME
-    look 5
-    leaving=$EPOCHREALTIME
-    send do "go home" || return 1
-    wait_for 20 on_home || fail "could not return to Couch"
-    look 2.5
+    send do "show me adventure" || return 1
+    look 4
+    press A 2.5
 }
 
 # The file browser shows the user's own folders, so its scene points them
@@ -802,13 +921,9 @@ convert() {
     # both transitions and the page load, relative to the end of the video
     # so recorder startup time doesn't affect the cuts.
     local edit=
-    if [[ $scene == launch || $scene == voice ]]; then
+    if [[ $scene == launch ]]; then
         local app="($length-($stopped-$browser_ready))" back="($length-($stopped-$leaving))"
         edit="select='not(between(t,$app-0.45,$app+3.1)+between(t,$back-0.12,$back+0.65))',setpts=N/(30*TB),"
-        # Leave time to read the spoken command on the launch screen.
-        if [[ $scene == voice ]]; then
-            edit="select='not(between(t,$app-0.35,$app+3.1)+between(t,$back-0.12,$back+0.65))',setpts='N/(30*TB)+gte(T,$app)*1.1/TB',"
-        fi
     fi
     local rates="15 12 10 8 6"
     [[ $scene != control ]] || rates="10 8 6"
@@ -831,7 +946,7 @@ convert() {
 
 for scene in "${requested[@]}"; do
     case "$scene" in
-        home|launch|panel|keyboard|mouse|control|voice)
+        launch|panel|keyboard|mouse|control)
             command -v firefox >/dev/null || { skip "Firefox is missing"; continue; } ;;
     esac
     switch_theme "$shipped/tokyo-night"
@@ -846,22 +961,18 @@ for scene in "${requested[@]}"; do
         panel|keyboard|mouse|control)
             # Open the app before the take, so the GIF is about the overlay;
             # long enough for the page to draw.
-            if [[ $scene == panel ]]; then opened=open_twitch; else opened=open_wikipedia; fi
+            if [[ $scene == panel ]]; then opened=open_skyline; else opened=open_wikipedia; fi
             if ! "$opened"; then stop_demo; continue; fi
             sleep 5 ;;
-        launch|voice) prepare_twitch ;;
+        library) look 4; press DOWN 1 ;;
         home)
-            # Twitch under In progress, then back home for the take.
-            prepare_twitch
-            look 2
-            open_app_panel; press DOWN; press A; sleep 2
-            wait_for 20 on_home || fail "could not return to Couch"
-            move_pointer 1900 1050
-            press_n LEFT 4 .3; look .8
+            press_n LB 3 .4; press DOWN 1
+            move_pointer 1919 1079; look 1
             grim -o "$output" "$tmp/screenshot.png"
             chmod 644 "$tmp/screenshot.png"
             mv -f -- "$tmp/screenshot.png" "$root/docs/screenshot.png"
-            written+=("$root/docs/screenshot.png") ;;
+            written+=("$root/docs/screenshot.png")
+            press UP 1 ;;
     esac
     rm -f -- "$tmp/$scene.mp4"
     env --default-signal=INT gpu-screen-recorder -w "$output" -f 30 -o "$tmp/$scene.mp4" >"$tmp/recorder.log" 2>&1 &

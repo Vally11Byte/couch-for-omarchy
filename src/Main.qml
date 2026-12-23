@@ -62,6 +62,7 @@ ApplicationWindow {
         if (name === "Setup") { openSetup(); return }
         if (name === "Releases" && home.item) { home.item.openSystem("releases"); return }
         if (name === "Search" && home.item) { home.item.openScreen("search", ""); return }
+        if ((name === "Films" || name === "Series") && home.item) { home.item.openScreen(name.toLowerCase(), ""); return }
         if (name === "Watching" && home.item) { home.item.openSystem("watching"); return }
         if (screenFit.shown) { if (Gamepad[name] !== undefined) screenFit.handle(Gamepad[name]); return }
         if (setup.shown) { if (Gamepad[name] !== undefined) setup.handle(Gamepad[name]); return }

@@ -686,5 +686,20 @@
   "%1 is installed, but has no app to open": "%1 מותקן אבל אין לו אפליקציה לפתוח",
   "%1 was not uninstalled": "ההתקנה של %1 לא הוסרה",
   "TV series": "סדרות",
-  "Could not find an episode to play": "לא נמצא פרק להפעלה"
+  "Could not find an episode to play": "לא נמצא פרק להפעלה",
+  "Films and series": "סרטים וסדרות",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "חברו את Jellyfin או Kodi כדי שהסרטים והסדרות שלכם יהיו במסך הבית ותוכלו להמשיך מה שהפסקתם באמצע. אפשר לעשות זאת גם אחר כך בהגדרות.",
+  "Install Kodi": "התקנת Kodi",
+  "Kodi is not installed on this PC": "Kodi לא מותקן במחשב הזה",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "ב-Kodi הפעילו הגדרות › שירותים › שליטה › אפשר שליטה מרחוק דרך HTTP",
+  "See all": "הצגת הכול",
+  "Start over": "מההתחלה",
+  "Mark as watched": "סימון כנצפה",
+  "Mark as not watched": "סימון כלא נצפה",
+  "Season %1": "עונה %1",
+  "Specials": "פרקים מיוחדים",
+  "Newest first": "החדשים קודם",
+  "By name": "לפי שם",
+  "Nothing here yet": "עדיין אין כאן כלום",
+  "Watch": "צפייה"
 }

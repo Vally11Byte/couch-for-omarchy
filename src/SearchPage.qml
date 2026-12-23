@@ -97,7 +97,9 @@ Rectangle {
             return
         const slot = grid.itemAtIndex(index)
         chosen(item, slot ? slot.card : null)
-        close()
+        // A film opens its page over the results, and Back returns to them.
+        if (item.kind === "library") leaveField()
+        else close()
     }
 
     function handle(button) {
@@ -184,46 +186,16 @@ Rectangle {
         }
     }
 
-    ListView {
+    ChipRow {
         id: chips
         anchors { top: bar.bottom; topMargin: root.unit * 1.4; left: parent.left; right: parent.right }
-        height: root.genres.length ? root.unit * 6.6 : 0
-        visible: root.genres.length > 0
-        orientation: ListView.Horizontal
-        spacing: root.unit * 1.4
         leftMargin: root.unit * 8.9
         rightMargin: root.unit * 8.9
-        interactive: false
-        clip: true
-        model: root.genres
-        currentIndex: root.genre
-        highlightMoveDuration: root.ms(140)
-        highlightRangeMode: ListView.ApplyRange
-        preferredHighlightBegin: leftMargin
-        preferredHighlightEnd: width * 0.78
-        delegate: Rectangle {
-            required property int index
-            required property string modelData
-            readonly property bool selected: root.pickingGenre && index === root.genre
-            y: root.unit * 0.9
-            width: name.implicitWidth + root.unit * 4
-            height: root.unit * 4.8
-            radius: theme.radius > 0 ? height / 2 : 0
-            color: selected ? theme.accent : theme.surface
-            border.color: theme.accent
-            border.width: !selected && root.plain(modelData) === root.query ? theme.borderWidth : 0
-            FocusRing { shown: parent.selected; radius: parent.radius; gapColor: theme.background }
-            Label {
-                id: name
-                anchors.centerIn: parent
-                textFormat: Text.PlainText
-                text: parent.modelData
-                color: parent.selected ? theme.accentForeground : theme.foreground
-                font.pixelSize: Math.round(root.unit * 2.2)
-                font.weight: parent.selected ? Font.Bold : Font.Medium
-            }
-            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.pickGenre(parent.index) }
-        }
+        unit: root.unit
+        items: root.genres.map(name => ({ label: name, marked: root.plain(name) === root.query }))
+        current: root.genre
+        active: root.pickingGenre
+        onPicked: index => root.pickGenre(index)
     }
 
     Label {

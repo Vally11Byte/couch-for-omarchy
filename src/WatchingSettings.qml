@@ -15,6 +15,13 @@ Item {
     property string password
     property bool enabledForKodi
     property string fieldTitle
+    // The first run opens this too, to connect a server for the first time.
+    property string heading: qsTr("Continue watching")
+    property bool connecting: false
+    // A Kodi on this PC has to be there: Couch offers to install it.
+    property bool kodiHere: true
+    readonly property bool kodiMissing: provider === "kodi" && !kodiHere && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])([:/]|$)/.test(address)
+    Connections { target: backend; function onTerminalTaskClosed() { root.kodiHere = watching.kodiInstalled() } }
 
     function open() { providers.open(0) }
 
@@ -35,7 +42,7 @@ Item {
         id: providers
         unit: root.unit
         covered: settings.shown
-        title: qsTr("Continue watching")
+        title: root.heading
         choices: [
             {id: "jellyfin", label: qsTr("Jellyfin"), checked: watching.jellyfinEnabled, enabled: !watching.busy},
             {id: "kodi", label: qsTr("Kodi"), checked: watching.kodiEnabled, enabled: !watching.busy}
@@ -45,7 +52,8 @@ Item {
             root.address = id === "kodi" ? watching.kodiUrl : watching.jellyfinUrl
             root.username = id === "kodi" ? watching.kodiUser : ""
             root.password = ""
-            root.enabledForKodi = watching.kodiEnabled
+            root.enabledForKodi = watching.kodiEnabled || root.connecting
+            root.kodiHere = watching.kodiInstalled()
             settings.open(0)
         }
     }
@@ -55,15 +63,19 @@ Item {
         unit: root.unit
         nested: true
         covered: editor.shown
-        crumb: qsTr("Continue watching")
+        crumb: root.heading
         title: root.provider === "kodi" ? qsTr("Kodi") : qsTr("Jellyfin")
-        subtitle: watching.status
+        subtitle: root.kodiMissing ? qsTr("Kodi is not installed on this PC")
+                : watching.status !== "" || root.provider !== "kodi" || watching.kodiEnabled ? watching.status
+                : qsTr("In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP")
         choices: {
             const entries = [
                 {id: "address", label: qsTr("Server address"), hint: root.address},
                 {id: "username", label: qsTr("Username"), hint: root.username},
                 {id: "password", label: qsTr("Password"), hint: root.password ? "••••••" : ""}
             ]
+            if (root.kodiMissing)
+                entries.unshift({id: "install", label: qsTr("Install Kodi"), icon: "download"})
             if (root.provider === "kodi") {
                 entries.push({id: "toggle", label: qsTr("Enable Kodi"), checked: root.enabledForKodi})
                 entries.push({id: "save", label: qsTr("Save"), enabled: !watching.busy})
@@ -77,6 +89,8 @@ Item {
         onClosed: root.password = ""
         onPicked: id => {
             if (id === "toggle") root.enabledForKodi = !root.enabledForKodi
+            // In Omarchy's terminal, which asks before it installs.
+            else if (id === "install") backend.installPackage("kodi")
             else if (id === "signout") watching.signOut()
             else if (id === "save") {
                 if (root.provider === "kodi")

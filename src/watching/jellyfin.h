@@ -15,8 +15,13 @@ public:
     void episodes(const WatchItem &series, Episodes done) override;
     void search(const QString &words, By by, Episodes done) override;
     void genres(std::function<void(QStringList)> done) override;
+    void library(bool series, Episodes done) override;
+    void details(const WatchItem &item, std::function<void(WatchDetails)> done) override;
+    void setWatched(const WatchItem &item, bool watched, std::function<void(bool)> done) override;
     void play(const WatchItem &item) override;
     std::function<QStringList()> mpvInput;
+    // The film or episode a player started by play() has, from its command.
+    static QString playing(const QString &command);
     static QByteArray authorization(const QString &token);
     void signIn(const QString &server, const QString &user, const QString &password,
                 std::function<void(QJsonObject, QString)> done);

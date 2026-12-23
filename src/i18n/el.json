@@ -684,5 +684,20 @@
   "%1 is installed, but has no app to open": "Το %1 είναι εγκατεστημένο αλλά δεν έχει εφαρμογή για άνοιγμα",
   "%1 was not uninstalled": "Το %1 δεν απεγκαταστάθηκε",
   "TV series": "Σειρές",
-  "Could not find an episode to play": "Δεν βρέθηκε επεισόδιο για αναπαραγωγή"
+  "Could not find an episode to play": "Δεν βρέθηκε επεισόδιο για αναπαραγωγή",
+  "Films and series": "Ταινίες και σειρές",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Συνδέστε το Jellyfin ή το Kodi για να έχετε τις ταινίες και τις σειρές σας στην αρχική και να συνεχίζετε ό,τι αφήσατε στη μέση. Μπορείτε να το κάνετε και αργότερα από τις Ρυθμίσεις.",
+  "Install Kodi": "Εγκατάσταση Kodi",
+  "Kodi is not installed on this PC": "Το Kodi δεν είναι εγκατεστημένο σε αυτόν τον υπολογιστή",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "Στο Kodi ενεργοποιήστε Ρυθμίσεις › Υπηρεσίες › Έλεγχος › Να επιτρέπεται ο απομακρυσμένος έλεγχος μέσω HTTP",
+  "See all": "Προβολή όλων",
+  "Start over": "Από την αρχή",
+  "Mark as watched": "Σήμανση ως προβεβλημένο",
+  "Mark as not watched": "Σήμανση ως μη προβεβλημένο",
+  "Season %1": "Κύκλος %1",
+  "Specials": "Ειδικά επεισόδια",
+  "Newest first": "Πρώτα τα νεότερα",
+  "By name": "Κατά όνομα",
+  "Nothing here yet": "Τίποτα εδώ ακόμη",
+  "Watch": "Παρακολούθηση"
 }

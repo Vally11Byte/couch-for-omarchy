@@ -37,7 +37,7 @@ Item {
 
     readonly property string kind: tile.kind || ""
     readonly property bool resume: kind === "running" || kind === "watching" || kind === "drive"
-    readonly property bool system: kind === "add" || kind === "manage" || kind === "place" || tile.action === "browser"
+    readonly property bool system: kind === "add" || kind === "manage" || kind === "place" || kind === "all" || tile.action === "browser"
     readonly property string picture: kind === "watching" || kind === "library" || kind === "steam" ? (tile.art || "")
                                     : kind === "running" ? (tile.thumb || "") : ""
     readonly property bool available: tile.available !== false
@@ -153,7 +153,7 @@ Item {
             visible: root.system || root.kind === "drive" || ((root.kind === "watching" || root.kind === "library") && !picture.visible)
             size: root.system ? root.unit * 4 : root.unit * 7
             color: root.selected ? theme.foreground : theme.textMuted
-            name: root.kind === "add" ? "plus" : root.kind === "manage" ? "settings"
+            name: root.kind === "add" ? "plus" : root.kind === "all" ? "apps" : root.kind === "manage" ? "settings"
                 : root.kind === "drive" ? "usb" : root.kind === "watching" ? "play"
                 : root.kind === "library" ? (tile.series ? "tv" : "film")
                 : root.kind === "place" ? (tile.glyph || "folder") : tile.action === "browser" ? "globe" : ""

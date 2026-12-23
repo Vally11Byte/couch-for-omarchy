@@ -684,5 +684,20 @@
   "%1 is installed, but has no app to open": "%1 is geïnstalleerd, maar heeft geen app om te openen",
   "%1 was not uninstalled": "%1 is niet verwijderd",
   "TV series": "Series",
-  "Could not find an episode to play": "Geen aflevering gevonden om af te spelen"
+  "Could not find an episode to play": "Geen aflevering gevonden om af te spelen",
+  "Films and series": "Films en series",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Verbind Jellyfin of Kodi om je films en series op het startscherm te hebben en verder te kijken waar je was gebleven. Je kunt het ook later doen bij Instellingen.",
+  "Install Kodi": "Kodi installeren",
+  "Kodi is not installed on this PC": "Kodi is niet geïnstalleerd op deze pc",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "Zet in Kodi Instellingen › Diensten › Bediening › Bediening op afstand via HTTP toestaan aan",
+  "See all": "Alles bekijken",
+  "Start over": "Opnieuw beginnen",
+  "Mark as watched": "Markeren als gezien",
+  "Mark as not watched": "Markeren als niet gezien",
+  "Season %1": "Seizoen %1",
+  "Specials": "Specials",
+  "Newest first": "Nieuwste eerst",
+  "By name": "Op naam",
+  "Nothing here yet": "Hier is nog niets",
+  "Watch": "Kijken"
 }

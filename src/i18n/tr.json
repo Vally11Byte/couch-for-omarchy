@@ -684,5 +684,20 @@
   "%1 is installed, but has no app to open": "%1 yüklü ama açılacak bir uygulaması yok",
   "%1 was not uninstalled": "%1 kaldırılmadı",
   "TV series": "Diziler",
-  "Could not find an episode to play": "Oynatılacak bölüm bulunamadı"
+  "Could not find an episode to play": "Oynatılacak bölüm bulunamadı",
+  "Films and series": "Filmler ve diziler",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Filmlerinin ve dizilerinin ana ekranda olması ve yarım bıraktıklarına devam etmek için Jellyfin veya Kodi'yi bağla. Bunu daha sonra Ayarlar'dan da yapabilirsin.",
+  "Install Kodi": "Kodi'yi yükle",
+  "Kodi is not installed on this PC": "Kodi bu bilgisayarda yüklü değil",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "Kodi'de Ayarlar › Hizmetler › Denetim › HTTP üzerinden uzaktan denetime izin ver seçeneğini aç",
+  "See all": "Tümünü gör",
+  "Start over": "Baştan başla",
+  "Mark as watched": "İzlendi olarak işaretle",
+  "Mark as not watched": "İzlenmedi olarak işaretle",
+  "Season %1": "%1. sezon",
+  "Specials": "Özel bölümler",
+  "Newest first": "Önce en yeniler",
+  "By name": "Ada göre",
+  "Nothing here yet": "Burada henüz bir şey yok",
+  "Watch": "İzle"
 }

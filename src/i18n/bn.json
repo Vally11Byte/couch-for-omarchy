@@ -684,5 +684,20 @@
   "%1 is installed, but has no app to open": "%1 ইনস্টল আছে কিন্তু খোলার মতো কোনো অ্যাপ নেই",
   "%1 was not uninstalled": "%1 আনইনস্টল হয়নি",
   "TV series": "টিভি সিরিজ",
-  "Could not find an episode to play": "চালানোর মতো কোনো পর্ব পাওয়া যায়নি"
+  "Could not find an episode to play": "চালানোর মতো কোনো পর্ব পাওয়া যায়নি",
+  "Films and series": "চলচ্চিত্র ও সিরিজ",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "হোমে আপনার চলচ্চিত্র ও সিরিজ পেতে এবং অর্ধেক দেখা জিনিস চালিয়ে যেতে Jellyfin বা Kodi সংযুক্ত করুন। পরে সেটিংস থেকেও করতে পারবেন।",
+  "Install Kodi": "Kodi ইনস্টল করুন",
+  "Kodi is not installed on this PC": "এই পিসিতে Kodi ইনস্টল করা নেই",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "Kodi-তে সেটিংস › সার্ভিস › কন্ট্রোল › HTTP-এর মাধ্যমে রিমোট কন্ট্রোলের অনুমতি চালু করুন",
+  "See all": "সব দেখুন",
+  "Start over": "শুরু থেকে",
+  "Mark as watched": "দেখা হয়েছে চিহ্নিত করুন",
+  "Mark as not watched": "দেখা হয়নি চিহ্নিত করুন",
+  "Season %1": "সিজন %1",
+  "Specials": "বিশেষ পর্ব",
+  "Newest first": "নতুনগুলো আগে",
+  "By name": "নাম অনুসারে",
+  "Nothing here yet": "এখানে এখনও কিছু নেই",
+  "Watch": "দেখুন"
 }

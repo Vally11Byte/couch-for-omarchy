@@ -688,5 +688,20 @@
   "%1 is installed, but has no app to open": "%1 встановлено, але в ньому немає застосунку, який можна відкрити",
   "%1 was not uninstalled": "%1 не видалено",
   "TV series": "Серіали",
-  "Could not find an episode to play": "Не вдалося знайти серію для відтворення"
+  "Could not find an episode to play": "Не вдалося знайти серію для відтворення",
+  "Films and series": "Фільми та серіали",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Підключіть Jellyfin або Kodi, щоб фільми й серіали були на головному екрані та можна було продовжити розпочате. Це можна зробити й пізніше в налаштуваннях.",
+  "Install Kodi": "Установити Kodi",
+  "Kodi is not installed on this PC": "Kodi не встановлено на цьому комп'ютері",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "У Kodi увімкніть Налаштування › Служби › Керування › Дозволити віддалене керування через HTTP",
+  "See all": "Показати всі",
+  "Start over": "Почати спочатку",
+  "Mark as watched": "Позначити як переглянуте",
+  "Mark as not watched": "Позначити як непереглянуте",
+  "Season %1": "Сезон %1",
+  "Specials": "Спецвипуски",
+  "Newest first": "Спочатку нові",
+  "By name": "За назвою",
+  "Nothing here yet": "Тут ще нічого немає",
+  "Watch": "Дивитися"
 }

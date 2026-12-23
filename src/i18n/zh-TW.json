@@ -682,5 +682,20 @@
   "%1 is installed, but has no app to open": "%1 已安裝，但沒有可開啟的應用程式",
   "%1 was not uninstalled": "%1 未解除安裝成功",
   "TV series": "影集",
-  "Could not find an episode to play": "找不到可播放的集數"
+  "Could not find an episode to play": "找不到可播放的集數",
+  "Films and series": "電影和影集",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "連接 Jellyfin 或 Kodi，讓您的電影和影集出現在主畫面上，並繼續觀看未看完的內容。也可以稍後在設定中進行。",
+  "Install Kodi": "安裝 Kodi",
+  "Kodi is not installed on this PC": "這台電腦尚未安裝 Kodi",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "在 Kodi 中開啟「設定 › 服務 › 控制 › 允許透過 HTTP 遠端控制」",
+  "See all": "查看全部",
+  "Start over": "從頭開始",
+  "Mark as watched": "標記為已觀看",
+  "Mark as not watched": "標記為未觀看",
+  "Season %1": "第 %1 季",
+  "Specials": "特別篇",
+  "Newest first": "最新優先",
+  "By name": "依名稱",
+  "Nothing here yet": "這裡還沒有內容",
+  "Watch": "觀看"
 }

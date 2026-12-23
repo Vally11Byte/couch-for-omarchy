@@ -686,5 +686,20 @@
   "%1 is installed, but has no app to open": "%1 està instal·lat, però no té cap app per obrir",
   "%1 was not uninstalled": "%1 no s'ha desinstal·lat",
   "TV series": "Sèries",
-  "Could not find an episode to play": "No s'ha trobat cap episodi per reproduir"
+  "Could not find an episode to play": "No s'ha trobat cap episodi per reproduir",
+  "Films and series": "Pel·lícules i sèries",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Connecta Jellyfin o Kodi per tenir les teves pel·lícules i sèries a l'inici i continuar el que has deixat a mitges. Ho pots fer més tard a Configuració.",
+  "Install Kodi": "Instal·la Kodi",
+  "Kodi is not installed on this PC": "Kodi no està instal·lat en aquest PC",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "A Kodi, activa Configuració › Serveis › Control › Permet el control remot per HTTP",
+  "See all": "Mostra-ho tot",
+  "Start over": "Torna a començar",
+  "Mark as watched": "Marca com a vist",
+  "Mark as not watched": "Marca com a no vist",
+  "Season %1": "Temporada %1",
+  "Specials": "Especials",
+  "Newest first": "Primer els més nous",
+  "By name": "Per nom",
+  "Nothing here yet": "Encara no hi ha res",
+  "Watch": "Mira"
 }

@@ -684,5 +684,20 @@
   "%1 is installed, but has no app to open": "%1 on paigaldatud, kuid sel pole avatavat rakendust",
   "%1 was not uninstalled": "%1 jäi eemaldamata",
   "TV series": "Sarjad",
-  "Could not find an episode to play": "Esitatavat osa ei leitud"
+  "Could not find an episode to play": "Esitatavat osa ei leitud",
+  "Films and series": "Filmid ja sarjad",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Ühenda Jellyfin või Kodi, et su filmid ja sarjad oleksid avakuval ja saaksid pooleli jäänut jätkata. Seda saab teha ka hiljem seadetes.",
+  "Install Kodi": "Paigalda Kodi",
+  "Kodi is not installed on this PC": "Kodi pole sellesse arvutisse paigaldatud",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "Lülita Kodis sisse Seaded › Teenused › Juhtimine › Luba kaugjuhtimine HTTP kaudu",
+  "See all": "Näita kõiki",
+  "Start over": "Algusest",
+  "Mark as watched": "Märgi vaadatuks",
+  "Mark as not watched": "Märgi mittevaadatuks",
+  "Season %1": "%1. hooaeg",
+  "Specials": "Eriosad",
+  "Newest first": "Uuemad enne",
+  "By name": "Nime järgi",
+  "Nothing here yet": "Siin pole veel midagi",
+  "Watch": "Vaata"
 }

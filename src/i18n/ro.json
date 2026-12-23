@@ -686,5 +686,20 @@
   "%1 is installed, but has no app to open": "%1 este instalat, dar nu are nicio aplicație de deschis",
   "%1 was not uninstalled": "%1 nu a fost dezinstalat",
   "TV series": "Seriale",
-  "Could not find an episode to play": "Nu s-a găsit niciun episod de redat"
+  "Could not find an episode to play": "Nu s-a găsit niciun episod de redat",
+  "Films and series": "Filme și seriale",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Conectează Jellyfin sau Kodi ca să ai filmele și serialele pe ecranul principal și să continui ce ai lăsat la jumătate. O poți face și mai târziu din Setări.",
+  "Install Kodi": "Instalează Kodi",
+  "Kodi is not installed on this PC": "Kodi nu este instalat pe acest PC",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "În Kodi, activează Setări › Servicii › Control › Permite controlul de la distanță prin HTTP",
+  "See all": "Vezi tot",
+  "Start over": "De la început",
+  "Mark as watched": "Marchează ca vizionat",
+  "Mark as not watched": "Marchează ca nevizionat",
+  "Season %1": "Sezonul %1",
+  "Specials": "Episoade speciale",
+  "Newest first": "Cele mai noi întâi",
+  "By name": "După nume",
+  "Nothing here yet": "Încă nu e nimic aici",
+  "Watch": "Vizionează"
 }

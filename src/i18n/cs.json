@@ -686,5 +686,20 @@
   "%1 is installed, but has no app to open": "%1 je nainstalováno, ale nemá žádnou aplikaci k otevření",
   "%1 was not uninstalled": "%1 nebylo odinstalováno",
   "TV series": "Seriály",
-  "Could not find an episode to play": "Nepodařilo se najít epizodu k přehrání"
+  "Could not find an episode to play": "Nepodařilo se najít epizodu k přehrání",
+  "Films and series": "Filmy a seriály",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Připojte Jellyfin nebo Kodi a mějte své filmy a seriály na domovské obrazovce a pokračujte v rozkoukaném. Můžete to udělat i později v Nastavení.",
+  "Install Kodi": "Nainstalovat Kodi",
+  "Kodi is not installed on this PC": "Kodi není na tomto počítači nainstalováno",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "V Kodi zapněte Nastavení › Služby › Ovládání › Povolit dálkové ovládání přes HTTP",
+  "See all": "Zobrazit vše",
+  "Start over": "Od začátku",
+  "Mark as watched": "Označit jako zhlédnuté",
+  "Mark as not watched": "Označit jako nezhlédnuté",
+  "Season %1": "%1. řada",
+  "Specials": "Speciály",
+  "Newest first": "Od nejnovějších",
+  "By name": "Podle názvu",
+  "Nothing here yet": "Zatím tu nic není",
+  "Watch": "Přehrát"
 }

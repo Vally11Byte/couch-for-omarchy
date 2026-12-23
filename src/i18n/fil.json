@@ -684,5 +684,20 @@
   "%1 is installed, but has no app to open": "Naka-install ang %1 pero walang app na mabubuksan",
   "%1 was not uninstalled": "Hindi na-uninstall ang %1",
   "TV series": "Mga serye sa TV",
-  "Could not find an episode to play": "Walang nahanap na episode na mape-play"
+  "Could not find an episode to play": "Walang nahanap na episode na mape-play",
+  "Films and series": "Mga pelikula at serye",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Ikonekta ang Jellyfin o Kodi para nasa home ang mga pelikula at serye mo at maituloy ang naiwan mong kalahati. Magagawa mo rin ito mamaya sa Mga Setting.",
+  "Install Kodi": "I-install ang Kodi",
+  "Kodi is not installed on this PC": "Hindi naka-install ang Kodi sa PC na ito",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "Sa Kodi, i-on ang Settings › Services › Control › Allow remote control via HTTP",
+  "See all": "Tingnan lahat",
+  "Start over": "Magsimula ulit",
+  "Mark as watched": "Markahang napanood na",
+  "Mark as not watched": "Markahang hindi pa napanood",
+  "Season %1": "Season %1",
+  "Specials": "Mga espesyal",
+  "Newest first": "Pinakabago muna",
+  "By name": "Ayon sa pangalan",
+  "Nothing here yet": "Wala pa rito",
+  "Watch": "Panoorin"
 }

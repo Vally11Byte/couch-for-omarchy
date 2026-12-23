@@ -690,5 +690,20 @@
   "%1 is installed, but has no app to open": "Tá %1 suiteáilte ach níl aip ar bith aige le hoscailt",
   "%1 was not uninstalled": "Níor díshuiteáladh %1",
   "TV series": "Sraitheanna teilifíse",
-  "Could not find an episode to play": "Níor aimsíodh eipeasóid le seinm"
+  "Could not find an episode to play": "Níor aimsíodh eipeasóid le seinm",
+  "Films and series": "Scannáin agus sraitheanna",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Ceangail Jellyfin nó Kodi chun do chuid scannán agus sraitheanna a bheith ar an mbaile, agus lean ar aghaidh leis an méid a d'fhág tú leath bealaigh. Is féidir é a dhéanamh níos déanaí sna Socruithe.",
+  "Install Kodi": "Suiteáil Kodi",
+  "Kodi is not installed on this PC": "Níl Kodi suiteáilte ar an ríomhaire seo",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "In Kodi, cas air Socruithe › Seirbhísí › Rialú › Ceadaigh cianrialú trí HTTP",
+  "See all": "Féach gach ceann",
+  "Start over": "Tosaigh arís",
+  "Mark as watched": "Marcáil mar fheicthe",
+  "Mark as not watched": "Marcáil mar neamhfheicthe",
+  "Season %1": "Séasúr %1",
+  "Specials": "Eagráin speisialta",
+  "Newest first": "Is nuaí ar dtús",
+  "By name": "De réir ainm",
+  "Nothing here yet": "Níl aon rud anseo fós",
+  "Watch": "Féach"
 }

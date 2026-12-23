@@ -682,5 +682,20 @@
   "%1 is installed, but has no app to open": "%1 dipasang tetapi tiada apl untuk dibuka",
   "%1 was not uninstalled": "%1 tidak dinyahpasang",
   "TV series": "Siri TV",
-  "Could not find an episode to play": "Tidak dapat mencari episod untuk dimainkan"
+  "Could not find an episode to play": "Tidak dapat mencari episod untuk dimainkan",
+  "Films and series": "Filem dan siri",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Sambungkan Jellyfin atau Kodi supaya filem dan siri anda ada di skrin utama dan sambung apa yang belum habis ditonton. Anda boleh melakukannya kemudian dalam Tetapan.",
+  "Install Kodi": "Pasang Kodi",
+  "Kodi is not installed on this PC": "Kodi tidak dipasang pada PC ini",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "Dalam Kodi, hidupkan Tetapan › Perkhidmatan › Kawalan › Benarkan kawalan jauh melalui HTTP",
+  "See all": "Lihat semua",
+  "Start over": "Mula semula",
+  "Mark as watched": "Tandai sudah ditonton",
+  "Mark as not watched": "Tandai belum ditonton",
+  "Season %1": "Musim %1",
+  "Specials": "Episod khas",
+  "Newest first": "Terbaharu dahulu",
+  "By name": "Mengikut nama",
+  "Nothing here yet": "Belum ada apa-apa di sini",
+  "Watch": "Tonton"
 }

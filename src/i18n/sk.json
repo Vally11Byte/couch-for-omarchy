@@ -686,5 +686,20 @@
   "%1 is installed, but has no app to open": "%1 je nainštalované, ale nemá žiadnu aplikáciu na otvorenie",
   "%1 was not uninstalled": "%1 sa neodinštalovalo",
   "TV series": "Seriály",
-  "Could not find an episode to play": "Nenašla sa epizóda na prehratie"
+  "Could not find an episode to play": "Nenašla sa epizóda na prehratie",
+  "Films and series": "Filmy a seriály",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Pripojte Jellyfin alebo Kodi a majte svoje filmy a seriály na domovskej obrazovke a pokračujte v rozpozeranom. Môžete to urobiť aj neskôr v Nastaveniach.",
+  "Install Kodi": "Nainštalovať Kodi",
+  "Kodi is not installed on this PC": "Kodi nie je na tomto počítači nainštalované",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "V Kodi zapnite Nastavenia › Služby › Ovládanie › Povoliť diaľkové ovládanie cez HTTP",
+  "See all": "Zobraziť všetko",
+  "Start over": "Od začiatku",
+  "Mark as watched": "Označiť ako pozreté",
+  "Mark as not watched": "Označiť ako nepozreté",
+  "Season %1": "%1. séria",
+  "Specials": "Špeciály",
+  "Newest first": "Od najnovších",
+  "By name": "Podľa názvu",
+  "Nothing here yet": "Zatiaľ tu nič nie je",
+  "Watch": "Pozerať"
 }

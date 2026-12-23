@@ -686,5 +686,20 @@
   "%1 is installed, but has no app to open": "%1 įdiegta, bet neturi programos, kurią būtų galima atverti",
   "%1 was not uninstalled": "%1 nebuvo pašalinta",
   "TV series": "Serialai",
-  "Could not find an episode to play": "Nepavyko rasti serijos, kurią būtų galima paleisti"
+  "Could not find an episode to play": "Nepavyko rasti serijos, kurią būtų galima paleisti",
+  "Films and series": "Filmai ir serialai",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Prijunkite „Jellyfin“ arba „Kodi“, kad filmai ir serialai būtų pradžios ekrane, ir tęskite, ką palikote nebaigę. Tai galite padaryti ir vėliau nustatymuose.",
+  "Install Kodi": "Įdiegti „Kodi“",
+  "Kodi is not installed on this PC": "„Kodi“ šiame kompiuteryje neįdiegta",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "„Kodi“ įjunkite Nustatymai › Paslaugos › Valdymas › Leisti nuotolinį valdymą per HTTP",
+  "See all": "Rodyti viską",
+  "Start over": "Iš pradžių",
+  "Mark as watched": "Žymėti kaip peržiūrėtą",
+  "Mark as not watched": "Žymėti kaip neperžiūrėtą",
+  "Season %1": "%1 sezonas",
+  "Specials": "Specialūs epizodai",
+  "Newest first": "Naujausi pirmiau",
+  "By name": "Pagal pavadinimą",
+  "Nothing here yet": "Čia dar nieko nėra",
+  "Watch": "Žiūrėti"
 }

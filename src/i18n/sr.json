@@ -686,5 +686,20 @@
   "%1 is installed, but has no app to open": "%1 је инсталиран, али нема апликацију за отварање",
   "%1 was not uninstalled": "%1 није деинсталиран",
   "TV series": "Серије",
-  "Could not find an episode to play": "Није пронађена епизода за репродукцију"
+  "Could not find an episode to play": "Није пронађена епизода за репродукцију",
+  "Films and series": "Филмови и серије",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Повежите Jellyfin или Kodi да филмови и серије буду на почетном екрану и да наставите оно што сте оставили на пола. Можете то урадити и касније у Подешавањима.",
+  "Install Kodi": "Инсталирај Kodi",
+  "Kodi is not installed on this PC": "Kodi није инсталиран на овом рачунару",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "У Kodi-ју укључите Подешавања › Услуге › Управљање › Дозволи даљинско управљање преко HTTP-а",
+  "See all": "Прикажи све",
+  "Start over": "Испочетка",
+  "Mark as watched": "Означи као одгледано",
+  "Mark as not watched": "Означи као неодгледано",
+  "Season %1": "Сезона %1",
+  "Specials": "Посебне епизоде",
+  "Newest first": "Прво најновије",
+  "By name": "По називу",
+  "Nothing here yet": "Овде још нема ничега",
+  "Watch": "Гледај"
 }

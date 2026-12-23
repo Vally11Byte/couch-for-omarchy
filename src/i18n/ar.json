@@ -692,5 +692,20 @@
   "%1 is installed, but has no app to open": "%1 مثبّت لكن ليس له تطبيق لفتحه",
   "%1 was not uninstalled": "لم يُلغَ تثبيت %1",
   "TV series": "مسلسلات",
-  "Could not find an episode to play": "تعذّر العثور على حلقة لتشغيلها"
+  "Could not find an episode to play": "تعذّر العثور على حلقة لتشغيلها",
+  "Films and series": "الأفلام والمسلسلات",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "صِل Jellyfin أو Kodi لتظهر أفلامك ومسلسلاتك على الشاشة الرئيسية وتتابع ما تركته في منتصفه. يمكنك فعل ذلك لاحقًا من الإعدادات.",
+  "Install Kodi": "تثبيت Kodi",
+  "Kodi is not installed on this PC": "Kodi غير مثبّت على هذا الكمبيوتر",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "في Kodi فعّل الإعدادات › الخدمات › التحكم › السماح بالتحكم عن بُعد عبر HTTP",
+  "See all": "عرض الكل",
+  "Start over": "البدء من جديد",
+  "Mark as watched": "وضع علامة تمت مشاهدته",
+  "Mark as not watched": "وضع علامة لم تتم مشاهدته",
+  "Season %1": "الموسم %1",
+  "Specials": "حلقات خاصة",
+  "Newest first": "الأحدث أولًا",
+  "By name": "حسب الاسم",
+  "Nothing here yet": "لا شيء هنا بعد",
+  "Watch": "مشاهدة"
 }

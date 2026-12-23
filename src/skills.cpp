@@ -94,7 +94,7 @@ QString percent(const QString &value) { return value + "%"; }
 
 QString Skills::manual() {
     return R"(You are the expert on Couch itself, and explain it when asked. What there is to know:
-- The home has sections one above the other: Resume (apps in progress and things to keep watching), Films and TV series (the newest on the user's Jellyfin or Kodi, when one is connected; a series opens at the next episode to watch), Apps, Games, Drives while one is plugged in, Files, and the user's own rows. Up and down change section, left and right move along it, OK (A on a controller) opens. The last tile of a section, +, adds an app, a site, or a TV app.
+- The home has sections one above the other: Resume (apps in progress and things to keep watching), Films and TV series (the newest on the user's Jellyfin or Kodi, when one is connected; OK opens the page of a film or series, with its plot, seasons, and episodes, and Watch, Start over, or Mark as watched; See all, at the end, is the whole library, by genre, newest first or by name), Apps, Games, Drives while one is plugged in, Files, and the user's own rows. Up and down change section, left and right move along it, OK (A on a controller) opens. The last tile of a section, +, adds an app, a site, or a TV app.
 - Search finds films, series, games, and apps by name, and films and series by genre: the magnifying glass at the top right, or / on a keyboard.
 - Holding OK on a tile (Y on a controller, E on a keyboard) opens its menu: move it, change its row, color, or browser, close it, remove it. With a mouse, press and hold a tile and drag it.
 - The quick panel has the volume, audio output, microphone, Bluetooth, Wi-Fi, TV, Settings, and Power. It opens with the button at the top right, Home on a remote, Esc on a keyboard, or by holding Select and Start on a controller, also over an app. From there a second press goes back to the home.
@@ -151,6 +151,9 @@ void Skills::teach(Controls &controls) const {
     screen("add-app", QT_TR_NOOP("Add an app"), "search and add apps, sites, and TV apps");
     screen("manage-rows", QT_TR_NOOP("Manage rows"), "create, rename, hide, and order the home's rows");
     screen("search", QT_TR_NOOP("Search"), "find a film, a series, a game, or an app by its name");
+    const auto connected = [w] { return w->jellyfinEnabled() || w->kodiEnabled(); };
+    screen("films", QT_TR_NOOP("Films"), "all of the user's films", connected);
+    screen("series", QT_TR_NOOP("TV series"), "all of the user's series, with their seasons and episodes", connected);
     screen("files", QT_TR_NOOP("Files"), "browse videos, music, pictures, and drives");
 
     // Settings.

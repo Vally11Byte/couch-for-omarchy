@@ -2,6 +2,7 @@
 #include "items.h"
 #include "../tiles.h"
 
+#include <QRegularExpression>
 #include <QDir>
 #include <QFile>
 #include <QQueue>
@@ -256,6 +257,53 @@ void Jellyfin::search(const QString &words, By by, Episodes done) {
         else
             done(WatchItems::jellyfin(reply, server, WatchItems::All));
     });
+}
+
+void Jellyfin::library(bool series, Episodes done) {
+    const QUrl server(m_config.value("url").toString());
+    get("/Users/" + m_config.value("userId").toString() + "/Items",
+        QString("Recursive=true&IncludeItemTypes=") + (series ? "Series" : "Movie")
+            + "&Fields=DateCreated,DateLastMediaAdded,Genres&EnableUserData=true&EnableImages=true&EnableTotalRecordCount=false",
+        [server, done](int status, const QJsonObject &reply) {
+        if (status < 200 || status >= 300 || !reply.value("Items").isArray())
+            done(std::nullopt);
+        else
+            done(WatchItems::jellyfin(reply, server, WatchItems::All));
+    });
+}
+
+void Jellyfin::details(const WatchItem &item, std::function<void(WatchDetails)> done) {
+    auto backdrop = endpoint(QUrl(m_config.value("url").toString()), "/Items/" + item.id + "/Images/Backdrop/0");
+    backdrop.setQuery("maxWidth=1920");
+    get("/Users/" + m_config.value("userId").toString() + "/Items/" + item.id, {}, [backdrop, done](int, const QJsonObject &reply) {
+        WatchDetails details;
+        details.plot = reply.value("Overview").toString();
+        details.rating = reply.value("CommunityRating").toDouble();
+        if (const auto progress = reply.value("UserData").toObject(); !progress.isEmpty()) {
+            details.position = progress.value("PlaybackPositionTicks").toDouble() / 10000000;
+            details.watched = progress.value("Played").toBool();
+        }
+        if (!reply.value("BackdropImageTags").toArray().isEmpty())
+            details.backdrop = backdrop;
+        done(details);
+    });
+}
+
+void Jellyfin::setWatched(const WatchItem &item, bool watched, std::function<void(bool)> done) {
+    auto call = request(endpoint(QUrl(m_config.value("url").toString()),
+                                 "/Users/" + m_config.value("userId").toString() + "/PlayedItems/" + item.id), m_config.value("token").toString());
+    call.setTransferTimeout(5000);
+    call.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+    auto *reply = watched ? m_network.post(call, QByteArray()) : m_network.deleteResource(call);
+    connect(reply, &QNetworkReply::finished, this, [reply, done] {
+        reply->deleteLater();
+        done(reply->error() == QNetworkReply::NoError);
+    });
+}
+
+QString Jellyfin::playing(const QString &command) {
+    static const QRegularExpression stream("^command:\"mpv\" .*/Videos/([^/\"]+)/stream\\?static=true&PlaySessionId=[^\"]*\"$");
+    return stream.match(command).captured(1);
 }
 
 void Jellyfin::play(const WatchItem &item) {

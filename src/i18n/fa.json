@@ -684,5 +684,20 @@
   "%1 is installed, but has no app to open": "%1 نصب است اما برنامه‌ای برای باز کردن ندارد",
   "%1 was not uninstalled": "نصب %1 حذف نشد",
   "TV series": "سریال‌ها",
-  "Could not find an episode to play": "قسمتی برای پخش پیدا نشد"
+  "Could not find an episode to play": "قسمتی برای پخش پیدا نشد",
+  "Films and series": "فیلم‌ها و سریال‌ها",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Jellyfin یا Kodi را متصل کنید تا فیلم‌ها و سریال‌هایتان در صفحهٔ خانه باشند و آنچه نیمه‌کاره مانده را ادامه دهید. بعداً هم می‌توانید از تنظیمات این کار را بکنید.",
+  "Install Kodi": "نصب Kodi",
+  "Kodi is not installed on this PC": "Kodi روی این رایانه نصب نیست",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "در Kodi گزینهٔ تنظیمات › سرویس‌ها › کنترل › اجازهٔ کنترل از راه دور با HTTP را روشن کنید",
+  "See all": "دیدن همه",
+  "Start over": "شروع از اول",
+  "Mark as watched": "علامت‌گذاری به‌عنوان دیده‌شده",
+  "Mark as not watched": "علامت‌گذاری به‌عنوان دیده‌نشده",
+  "Season %1": "فصل %1",
+  "Specials": "ویژه‌ها",
+  "Newest first": "جدیدترین‌ها اول",
+  "By name": "بر اساس نام",
+  "Nothing here yet": "هنوز چیزی اینجا نیست",
+  "Watch": "تماشا"
 }

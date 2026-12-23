@@ -682,5 +682,20 @@
   "%1 is installed, but has no app to open": "ติดตั้ง %1 แล้วแต่ไม่มีแอปให้เปิด",
   "%1 was not uninstalled": "ไม่ได้ถอนการติดตั้ง %1",
   "TV series": "ซีรีส์",
-  "Could not find an episode to play": "ไม่พบตอนที่จะเล่น"
+  "Could not find an episode to play": "ไม่พบตอนที่จะเล่น",
+  "Films and series": "ภาพยนตร์และซีรีส์",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "เชื่อมต่อ Jellyfin หรือ Kodi เพื่อให้ภาพยนตร์และซีรีส์ของคุณอยู่บนหน้าแรก และดูต่อจากที่ค้างไว้ คุณทำภายหลังได้ในการตั้งค่า",
+  "Install Kodi": "ติดตั้ง Kodi",
+  "Kodi is not installed on this PC": "ไม่ได้ติดตั้ง Kodi บนพีซีเครื่องนี้",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "ใน Kodi ให้เปิด การตั้งค่า › บริการ › การควบคุม › อนุญาตการควบคุมระยะไกลผ่าน HTTP",
+  "See all": "ดูทั้งหมด",
+  "Start over": "เริ่มใหม่",
+  "Mark as watched": "ทำเครื่องหมายว่าดูแล้ว",
+  "Mark as not watched": "ทำเครื่องหมายว่ายังไม่ได้ดู",
+  "Season %1": "ซีซัน %1",
+  "Specials": "ตอนพิเศษ",
+  "Newest first": "ใหม่สุดก่อน",
+  "By name": "ตามชื่อ",
+  "Nothing here yet": "ยังไม่มีอะไรที่นี่",
+  "Watch": "ดู"
 }

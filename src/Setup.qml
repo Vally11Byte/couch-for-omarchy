@@ -7,8 +7,8 @@ import Couch
 // on, B goes back. Down reaches the buttons under it (Back, Skip, Next, Skip
 // all), so a keyboard or a remote can do all a mouse can; the held combo, or
 // a remote's Home key, leaves them all.
-// Pages for what already works (the voice, a reading voice, an AI model)
-// are left out. Hyprland's part (Couch's workspace and Super + Alt + T)
+// Pages for what already works (the voice, a reading voice, an AI model,
+// Jellyfin or Kodi) are left out. Hyprland's part (Couch's workspace and Super + Alt + T)
 // needs no question: Couch does it either way.
 Item {
     id: root
@@ -55,6 +55,8 @@ Item {
           text: qsTr("The box goes to sleep after this long without a press on Home. Any button on the controller or the keyboard wakes it.") },
         { id: "autostart", icon: "power", title: qsTr("Start at login"),
           text: qsTr("Couch opens by itself when the box starts, like a TV box does.") },
+        { id: "films", icon: "film", title: qsTr("Films and series"),
+          text: qsTr("Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.") },
         { id: "voice", icon: "mic", title: qsTr("Voice"),
           text: (gamepad.inUse ? qsTr("Hold R3, speak, and let go.") : qsTr("Press the remote's microphone key, or hold V, and speak."))
                 + " " + qsTr("Open apps and games, search, or type wherever a keyboard shows. On this PC, nothing you say leaves it, and a speech model is downloaded once, in a terminal. You can change it under Settings.") },
@@ -83,9 +85,15 @@ Item {
         list.push({ id: "next", label: last ? qsTr("Done") : qsTr("Next"), primary: true })
         return list
     }
-    // The picture's size and edges are not stepped here: OK on them opens
-    // the screen that adjusts them.
-    readonly property bool adjusts: current.id === "screen"
+    // The picture's size and edges, and the servers, are not stepped here:
+    // OK on them opens the screen that sets them.
+    readonly property bool adjusts: current.id === "screen" || current.id === "films"
+    readonly property string adjustLabel: current.id === "films" ? qsTr("Connect") : qsTr("Adjust")
+    function adjust() {
+        if (current.id === "films") connect.open()
+        else screenFit.open()
+    }
+    readonly property bool keys: shown && !fitting && !connect.typing
     // On a new page the selection rests on Next, the usual answer being
     // there already. Worked out from the page itself: the bindings above may
     // not have caught up yet when the page changes.
@@ -108,6 +116,7 @@ Item {
     function valueText(id) {
         if (id === "language") return languageChoice === "" ? qsTr("The system's: %1").arg(languageName(translator.systemLanguage.split("-")[0])) : languageName(languageChoice)
         if (id === "screen") return qsTr("Size %1%").arg(backend.uiScale) + "  ·  " + qsTr("Edges %1%").arg(backend.overscan)
+        if (id === "films") return [watching.jellyfinEnabled ? "Jellyfin" : "", watching.kodiEnabled ? "Kodi" : ""].filter(name => name !== "").join("  ·  ") || qsTr("Not connected")
         if (id === "screensaver") return minutes(screensaver)
         if (id === "sleep") return minutes(sleep)
         if (id === "autostart") return autostart ? qsTr("On") : qsTr("Off")
@@ -123,6 +132,7 @@ Item {
     function open(everything) {
         // What already works needs no question.
         const skip = []
+        if ((watching.jellyfinEnabled || watching.kodiEnabled) && !everything) skip.push("films")
         if (voice.ready && !everything) skip.push("voice")
         if (speaker.ready && !everything) skip.push("reading")
         if (backend.aiModels.length > 0 && !everything) skip.push("ai")
@@ -157,6 +167,7 @@ Item {
     }
     // Back again stays on Back, to go back several pages in a row.
     function back() {
+        if (connect.shown) { connect.handle(Gamepad.Back); return }
         if (page === 0) return
         page -= 1
         if (page > 0) { atButtons = true; button = 0 }
@@ -210,6 +221,7 @@ Item {
 
     function handle(button) {
         if (fitting) return
+        if (connect.shown) { connect.handle(button); return }
         if (button === Gamepad.Down) { atButtons = true; return }
         if (button === Gamepad.Up) { atButtons = false; return }
         if (button === Gamepad.Back) { back(); return }
@@ -219,7 +231,7 @@ Item {
             else if (button === Gamepad.Accept) press(buttons[root.button].id)
             return
         }
-        if (adjusts) { if (button === Gamepad.Accept) screenFit.open(); return }
+        if (adjusts) { if (button === Gamepad.Accept) adjust(); return }
         if (button === Gamepad.Left) change(-1)
         else if (button === Gamepad.Right) change(1)
         else if (button === Gamepad.Accept) next()
@@ -230,12 +242,12 @@ Item {
         function onPressed(button) { if (root.Window.active) root.handle(button) }
     }
     // A keyboard, or a remote that acts as one.
-    Shortcut { enabled: root.shown && !root.fitting; sequence: "Left"; onActivated: root.handle(Gamepad.Left) }
-    Shortcut { enabled: root.shown && !root.fitting; sequence: "Right"; onActivated: root.handle(Gamepad.Right) }
-    Shortcut { enabled: root.shown && !root.fitting; sequence: "Up"; onActivated: root.handle(Gamepad.Up) }
-    Shortcut { enabled: root.shown && !root.fitting; sequence: "Down"; onActivated: root.handle(Gamepad.Down) }
-    Shortcut { enabled: root.shown && !root.fitting; sequences: ["Return", "Enter", "Select", "Space"]; autoRepeat: false; onActivated: root.handle(Gamepad.Accept) }
-    Shortcut { enabled: root.shown && !root.fitting; sequences: ["Escape", "Backspace", "Back"]; onActivated: root.handle(Gamepad.Back) }
+    Shortcut { enabled: root.keys; sequence: "Left"; onActivated: root.handle(Gamepad.Left) }
+    Shortcut { enabled: root.keys; sequence: "Right"; onActivated: root.handle(Gamepad.Right) }
+    Shortcut { enabled: root.keys; sequence: "Up"; onActivated: root.handle(Gamepad.Up) }
+    Shortcut { enabled: root.keys; sequence: "Down"; onActivated: root.handle(Gamepad.Down) }
+    Shortcut { enabled: root.keys; sequences: ["Return", "Enter", "Select", "Space"]; autoRepeat: false; onActivated: root.handle(Gamepad.Accept) }
+    Shortcut { enabled: root.keys; sequences: ["Escape", "Backspace", "Back"]; onActivated: root.handle(Gamepad.Back) }
 
     Rectangle { anchors.fill: parent; color: theme.scrim }
 
@@ -332,13 +344,13 @@ Item {
                 MouseArea {
                     anchors.fill: parent; z: -1
                     cursorShape: root.adjusts ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    onClicked: { root.atButtons = false; if (root.adjusts) screenFit.open() }
+                    onClicked: { root.atButtons = false; if (root.adjusts) root.adjust() }
                 }
                 // Size and edges: what OK on them does, at the end.
                 Label {
                     visible: root.adjusts
                     anchors { verticalCenter: parent.verticalCenter; right: parent.right; rightMargin: root.unit * 2.4 }
-                    text: qsTr("Adjust") + "  ›"
+                    text: root.adjustLabel + "  ›"
                     color: theme.accent
                     font.pixelSize: Math.round(root.unit * 2.3)
                     font.weight: Font.Bold
@@ -400,9 +412,9 @@ Item {
                     if (root.atButtons) {
                         if (root.buttons.length > 1) list.push({ key: "← →", label: qsTr("Choose") })
                         list.push({ key: accept, label: qsTr("Press") })
-                        list.push({ key: "↑", label: root.adjusts ? qsTr("Adjust") : qsTr("Change") })
+                        list.push({ key: "↑", label: root.adjusts ? root.adjustLabel : qsTr("Change") })
                     } else if (root.adjusts) {
-                        list.push({ key: accept, label: qsTr("Adjust") })
+                        list.push({ key: accept, label: root.adjustLabel })
                         list.push({ key: "↓", label: root.last ? qsTr("Done") : qsTr("Next") })
                     } else {
                         list.push({ key: "← →", label: qsTr("Change") })
@@ -416,4 +428,13 @@ Item {
     }
 
     ModalShield {}
+
+    WatchingSettings {
+        id: connect
+        unit: root.unit
+        usingPad: root.pad
+        heading: qsTr("Films and series")
+        connecting: true
+        onShownChanged: if (!shown) root.rest()
+    }
 }

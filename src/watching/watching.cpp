@@ -59,6 +59,16 @@ void Watching::reload() {
     m_genres.clear();
     emit genresChanged();
     search({});
+    ++m_browse;
+    ++m_arranged;
+    m_all.clear();
+    m_library.clear();
+    m_shown.clear();
+    m_browsing = 0;
+    m_described.reset();
+    m_detail.clear();
+    emit libraryChanged();
+    emit detailChanged();
     m_choosing = false;
     m_offline.clear();
     for (const auto &entry : m_providers)
@@ -118,6 +128,201 @@ QVariantList tiles(const WatchProvider::Items &items, const QString &kind) {
     return result;
 }
 }
+
+void Watching::browse(bool series) {
+    const auto browse = ++m_browse;
+    m_all.clear();
+    m_genre.clear();
+    m_byName = false;
+    m_browsing = 0;
+    for (const auto &entry : m_providers) {
+        if (!entry->configured())
+            continue;
+        ++m_browsing;
+        entry->library(series, [this, browse](const std::optional<WatchProvider::Items> &items) {
+            if (browse != m_browse)
+                return;
+            --m_browsing;
+            // Nothing from this one, perhaps after a long wait: what is on
+            // the screen stays as it is.
+            if (!items || items->isEmpty()) {
+                emit libraryChanged();
+                return;
+            }
+            m_all += *items;
+            m_libraryGenres.clear();
+            for (const auto &item : std::as_const(m_all))
+                for (const auto &genre : item.genres)
+                    if (!m_libraryGenres.contains(genre, Qt::CaseInsensitive))
+                        m_libraryGenres << genre;
+            m_libraryGenres.sort(Qt::CaseInsensitive);
+            arrange(m_genre, m_byName);
+        });
+    }
+    m_libraryGenres.clear();
+    arrange({}, false);
+}
+
+void Watching::arrange(const QString &genre, bool byName) {
+    m_genre = genre;
+    m_byName = byName;
+    ++m_arranged;
+    m_fetching = false;
+    m_library = WatchItems::arranged(m_all, byName, genre);
+    m_shown.clear();
+    emit libraryChanged();
+    browseMore();
+}
+
+void Watching::browseMore() {
+    constexpr int step = 60;
+    const auto from = m_shown.size();
+    if (m_fetching || from >= m_library.size())
+        return;
+    m_fetching = true;
+    // Each server gives the pictures of its own.
+    struct More { WatchProvider::Items items; int pending = 0; };
+    const auto more = std::make_shared<More>();
+    more->items = m_library.mid(from, step);
+    QList<WatchProvider *> servers;
+    for (const auto &entry : m_providers)
+        if (std::any_of(more->items.cbegin(), more->items.cend(), [&](const WatchItem &item) { return item.provider == entry->id(); }))
+            servers << entry.get();
+    more->pending = int(servers.size());
+    for (auto *entry : std::as_const(servers)) {
+        WatchProvider::Items own = more->items;
+        own.removeIf([&](const WatchItem &item) { return item.provider != entry->id(); });
+        entry->artwork(own, [this, more, id = entry->id(), arranged = m_arranged](const WatchProvider::Items &pictured) {
+            qsizetype at = 0;
+            for (auto &item : more->items)
+                if (item.provider == id)
+                    item.art = pictured.at(at++).art;
+            if (--more->pending || arranged != m_arranged)
+                return;
+            m_fetching = false;
+            m_shown += tiles(more->items, "library");
+            emit libraryChanged();
+        });
+    }
+}
+
+std::optional<WatchItem> Watching::known(const QString &providerId, const QString &itemId) const {
+    for (const auto &list : {m_films.value(providerId), m_series.value(providerId), m_found.value(providerId), m_all, m_episodes, m_items.value(providerId)})
+        for (const auto &item : list)
+            if (item.id == itemId && item.provider == providerId)
+                return item;
+    if (m_described && m_described->id == itemId && m_described->provider == providerId)
+        return m_described;
+    return {};
+}
+
+void Watching::describe(const QString &providerId, const QString &itemId) {
+    const auto item = known(providerId, itemId);
+    auto *entry = provider(providerId);
+    if (!item || !entry)
+        return;
+    const bool again = m_described && m_described->id == itemId && m_described->provider == providerId;
+    m_described = item;
+    if (!again) {
+        m_details = {};
+        m_episodes.clear();
+    }
+    m_loading = !again && item->type == WatchItem::Series;
+    showDetail();
+    const auto current = [this, itemId, providerId] { return m_described && m_described->id == itemId && m_described->provider == providerId; };
+    entry->artwork({*item}, [this, current](const WatchProvider::Items &pictured) {
+        if (!current())
+            return;
+        m_described->art = pictured.first().art;
+        showDetail();
+    });
+    entry->details(*item, [this, current](const WatchDetails &details) {
+        if (!current())
+            return;
+        m_details = details;
+        if (details.position && m_described->type == WatchItem::Film)
+            remember(m_described->provider, m_described->id, details.watched, *details.position);
+        else
+            showDetail();
+    });
+    if (item->type != WatchItem::Series)
+        return;
+    entry->episodes(*item, [this, entry, current](const std::optional<WatchProvider::Items> &episodes) {
+        entry->artwork(WatchItems::inOrder(episodes.value_or(WatchProvider::Items())), [this, current](const WatchProvider::Items &pictured) {
+            if (!current())
+                return;
+            m_loading = false;
+            m_episodes = pictured;
+            showDetail();
+        });
+    });
+}
+
+void Watching::showDetail() {
+    if (!m_described)
+        return;
+    m_detail = tiles({*m_described}, "library").first().toMap();
+    m_detail.insert({{"plot", m_details.plot}, {"rating", m_details.rating}, {"backdrop", m_details.backdrop.toString()},
+                     {"year", m_described->year}, {"genres", m_described->genres}, {"loading", m_loading}});
+    QVariantList episodes;
+    for (const auto &item : std::as_const(m_episodes)) {
+        auto one = tiles({item}, "episode").first().toMap();
+        one.insert({{"season", item.season}, {"number", item.number}, {"label", item.name}});
+        episodes << one;
+    }
+    m_detail.insert("episodes", episodes);
+    if (const auto next = WatchItems::nextEpisode(m_episodes))
+        m_detail.insert("next", next->id);
+    emit detailChanged();
+}
+
+// Every list that has it says the same.
+void Watching::remember(const QString &providerId, const QString &itemId, bool watched, double position) {
+    bool changed = false;
+    const auto mark = [&](WatchItem &one) {
+        if (one.id != itemId || one.provider != providerId)
+            return;
+        changed |= one.watched != watched || one.position != position;
+        one.watched = watched;
+        one.position = position;
+    };
+    for (auto *list : {&m_films[providerId], &m_found[providerId], &m_all, &m_library, &m_episodes})
+        for (auto &one : *list)
+            mark(one);
+    if (m_described)
+        mark(*m_described);
+    for (auto &shown : m_shown) {
+        auto one = shown.toMap();
+        if (one.value("id") != itemId || one.value("provider") != providerId)
+            continue;
+        one.insert("watched", watched);
+        one.insert("position", position);
+        shown = one;
+    }
+    showDetail();
+    if (!changed)
+        return;
+    emit libraryChanged();
+    emit foundChanged();
+}
+
+void Watching::setWatched(const QString &providerId, const QString &itemId, bool watched) {
+    const auto item = known(providerId, itemId);
+    auto *entry = provider(providerId);
+    if (!item || !entry || item->type == WatchItem::Series)
+        return;
+    entry->setWatched(*item, watched, [this, providerId, itemId, watched, entry](bool done) {
+        if (!done) {
+            emit playbackFailed(tr("%1 not answering").arg(entry->name()));
+            return;
+        }
+        remember(providerId, itemId, watched, 0);
+        refresh();
+    });
+}
+
+QString Watching::playing(const QString &key) const { return Jellyfin::playing(key); }
+bool Watching::kodiInstalled() const { return Kodi::installed(); }
 
 QVariantList Watching::films() const { return tiles(WatchItems::newest({m_films.value("jellyfin"), m_films.value("kodi")}), "library"); }
 QVariantList Watching::series() const { return tiles(WatchItems::newest({m_series.value("jellyfin"), m_series.value("kodi")}), "library"); }
@@ -210,14 +415,18 @@ void Watching::dismiss(const QString &id, const QString &itemId) {
     }
 }
 
-void Watching::play(const QString &id, const QString &itemId) {
-    auto *entry = provider(id);
-    if (!entry)
+void Watching::play(const QString &id, const QString &itemId) { play(id, itemId, false); }
+void Watching::playFromStart(const QString &id, const QString &itemId) { play(id, itemId, true); }
+
+void Watching::play(const QString &id, const QString &itemId, bool fromStart) {
+    auto item = known(id, itemId);
+    if (!item)
         return;
-    const auto known = m_items.value(id) + m_films.value(id) + m_series.value(id) + m_found.value(id);
-    const auto item = std::find_if(known.cbegin(), known.cend(), [&](const WatchItem &one) { return one.id == itemId; });
-    if (item != known.cend())
-        start(*item);
+    if (fromStart) {
+        item->fromStart = true;
+        item->position = 0;
+    }
+    start(*item);
 }
 
 void Watching::kodiMedia(const QString &method, std::function<void(bool)> done) {

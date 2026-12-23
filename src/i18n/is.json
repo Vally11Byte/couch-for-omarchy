@@ -684,5 +684,20 @@
   "%1 is installed, but has no app to open": "%1 er uppsett en hefur ekkert forrit til að opna",
   "%1 was not uninstalled": "%1 var ekki fjarlægt",
   "TV series": "Þáttaraðir",
-  "Could not find an episode to play": "Enginn þáttur fannst til að spila"
+  "Could not find an episode to play": "Enginn þáttur fannst til að spila",
+  "Films and series": "Kvikmyndir og þáttaraðir",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Tengdu Jellyfin eða Kodi til að hafa kvikmyndirnar og þáttaraðirnar þínar á heimaskjánum og halda áfram með það sem þú hættir í miðju kafi. Þú getur gert það síðar í Stillingum.",
+  "Install Kodi": "Setja upp Kodi",
+  "Kodi is not installed on this PC": "Kodi er ekki uppsett á þessari tölvu",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "Í Kodi skaltu kveikja á Stillingar › Þjónustur › Stýring › Leyfa fjarstýringu um HTTP",
+  "See all": "Sjá allt",
+  "Start over": "Byrja upp á nýtt",
+  "Mark as watched": "Merkja sem séð",
+  "Mark as not watched": "Merkja sem óséð",
+  "Season %1": "Þáttaröð %1",
+  "Specials": "Aukaþættir",
+  "Newest first": "Nýjast fyrst",
+  "By name": "Eftir nafni",
+  "Nothing here yet": "Ekkert hér enn",
+  "Watch": "Horfa"
 }

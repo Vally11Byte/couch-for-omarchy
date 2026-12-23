@@ -684,5 +684,20 @@
   "%1 is installed, but has no app to open": "%1 er installeret, men har ingen app at åbne",
   "%1 was not uninstalled": "%1 blev ikke afinstalleret",
   "TV series": "Tv-serier",
-  "Could not find an episode to play": "Kunne ikke finde et afsnit at afspille"
+  "Could not find an episode to play": "Kunne ikke finde et afsnit at afspille",
+  "Films and series": "Film og serier",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Forbind Jellyfin eller Kodi for at have dine film og serier på startskærmen og fortsætte det, du er i gang med. Du kan gøre det senere under Indstillinger.",
+  "Install Kodi": "Installer Kodi",
+  "Kodi is not installed on this PC": "Kodi er ikke installeret på denne pc",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "I Kodi skal du slå Indstillinger › Tjenester › Styring › Tillad fjernstyring via HTTP til",
+  "See all": "Se alle",
+  "Start over": "Start forfra",
+  "Mark as watched": "Markér som set",
+  "Mark as not watched": "Markér som ikke set",
+  "Season %1": "Sæson %1",
+  "Specials": "Specialafsnit",
+  "Newest first": "Nyeste først",
+  "By name": "Efter navn",
+  "Nothing here yet": "Intet her endnu",
+  "Watch": "Se"
 }

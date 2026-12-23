@@ -1,8 +1,11 @@
 #include "items.h"
+#include "../intents.h"
 
+#include <QCollator>
 #include <QCoreApplication>
 #include <QJsonArray>
 #include <QFileInfo>
+#include <QRegularExpression>
 #include <QUrlQuery>
 #include <algorithm>
 
@@ -46,6 +49,8 @@ bool later(const QDateTime &left, const QDateTime &right) {
 
 }
 
+QUrl WatchItems::kodiPicture(const QString &picture, const QUrl &endpoint) { return kodiArt(picture, endpoint); }
+
 WatchProvider::Items WatchItems::jellyfin(const QJsonObject &response, const QUrl &server, Which which) {
     WatchProvider::Items items;
     for (const auto &value : response.value("Items").toArray()) {
@@ -59,10 +64,12 @@ WatchProvider::Items WatchItems::jellyfin(const QJsonObject &response, const QUr
         // An episode a server only knows about has no file to play.
         if (item.id.isEmpty() || (which == Halfway && item.position <= 0) || entry.value("LocationType") == "Virtual")
             continue;
-        item.title = entry.value("Name").toString();
+        item.title = item.name = entry.value("Name").toString();
         const QString type = entry.value("Type").toString();
         item.type = type == "Series" ? WatchItem::Series : type == "Episode" ? WatchItem::Episode : WatchItem::Film;
         item.watched = progress.value("Played").toBool();
+        item.year = entry.value("ProductionYear").toInt();
+        item.genres = entry.value("Genres").toVariant().toStringList();
         item.series = entry.value("SeriesId").toString();
         item.season = entry.value("ParentIndexNumber").toInt(-1);
         item.number = entry.value("IndexNumber").toInt(-1);
@@ -110,10 +117,12 @@ WatchProvider::Items WatchItems::kodi(const QJsonObject &response, bool episodes
         item.watched = entry.value("playcount").toInt() > 0;
         if (episodes && entry.contains("tvshowid"))
             item.series = "tvshow:" + QString::number(entry.value("tvshowid").toInt());
+        item.year = entry.value("year").toInt();
+        item.genres = entry.value("genre").toVariant().toStringList();
         item.season = entry.value("season").toInt(-1);
         item.number = entry.value("episode").toInt(-1);
         item.id = (episodes ? "episode:" : "movie:") + QString::number(id);
-        item.title = entry.value("label").toString();
+        item.title = item.name = entry.value("label").toString();
         const QString show = entry.value("showtitle").toString();
         if (episodes && !show.isEmpty()) {
             item.subtitle = episodeSubtitle(item.title, entry.value("season").toInt(-1), entry.value("episode").toInt(-1));
@@ -147,11 +156,40 @@ WatchProvider::Items WatchItems::kodiSeries(const QJsonObject &response, const Q
         item.id = "tvshow:" + QString::number(id);
         item.title = entry.value("label").toString();
         item.watched = entry.value("playcount").toInt() > 0;
+        item.year = entry.value("year").toInt();
+        item.genres = entry.value("genre").toVariant().toStringList();
         item.art = kodiArt(art.value("poster").toString(art.value("thumb").toString()), endpoint);
         item.lastPlayed = kodiDate(entry.value("lastplayed").toString());
         item.added = kodiDate(entry.value("dateadded").toString());
         items.append(item);
     }
+    return items;
+}
+
+WatchProvider::Items WatchItems::inOrder(WatchProvider::Items episodes) {
+    std::stable_sort(episodes.begin(), episodes.end(), [](const auto &left, const auto &right) {
+        return left.season != right.season ? left.season < right.season : left.number < right.number;
+    });
+    return episodes;
+}
+
+WatchProvider::Items WatchItems::arranged(WatchProvider::Items items, bool byName, const QString &genre) {
+    if (!genre.isEmpty())
+        items.removeIf([&](const WatchItem &item) { return !item.genres.contains(genre, Qt::CaseInsensitive); });
+    if (!byName) {
+        std::stable_sort(items.begin(), items.end(), [](const auto &left, const auto &right) { return later(left.added, right.added); });
+        return items;
+    }
+    // "The Matrix" is under M.
+    static const QRegularExpression article("^(?:the|il|lo|la|i|gli|le|l) ");
+    QList<QPair<QString, WatchItem>> named;
+    for (const auto &item : std::as_const(items))
+        named.append({Intents::folded(item.title).remove(article), item});
+    QCollator collator;
+    collator.setNumericMode(true); // Alien 2 before Alien 10
+    std::stable_sort(named.begin(), named.end(), [&](const auto &left, const auto &right) { return collator.compare(left.first, right.first) < 0; });
+    for (qsizetype i = 0; i < items.size(); ++i)
+        items[i] = named.at(i).second;
     return items;
 }
 
@@ -162,9 +200,7 @@ std::optional<WatchItem> WatchItems::nextEpisode(WatchProvider::Items episodes) 
         episodes.erase(std::remove_if(episodes.begin(), episodes.end(), special), episodes.end());
     if (episodes.isEmpty())
         return {};
-    std::stable_sort(episodes.begin(), episodes.end(), [](const auto &left, const auto &right) {
-        return left.season != right.season ? left.season < right.season : left.number < right.number;
-    });
+    episodes = inOrder(std::move(episodes));
     // From the one played last: itself when left halfway, or the first one
     // after it not seen yet. Seen episodes may carry no date; then the last
     // of them counts.

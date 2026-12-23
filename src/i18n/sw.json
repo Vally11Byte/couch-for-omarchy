@@ -684,5 +684,20 @@
   "%1 is installed, but has no app to open": "%1 imesakinishwa lakini haina programu ya kufungua",
   "%1 was not uninstalled": "%1 haikuondolewa",
   "TV series": "Mfululizo wa TV",
-  "Could not find an episode to play": "Hakuna kipindi cha kucheza kilichopatikana"
+  "Could not find an episode to play": "Hakuna kipindi cha kucheza kilichopatikana",
+  "Films and series": "Filamu na mfululizo",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Unganisha Jellyfin au Kodi ili filamu na mfululizo wako uwe kwenye skrini ya mwanzo na uendelee na ulichoacha katikati. Unaweza kufanya hivyo baadaye katika Mipangilio.",
+  "Install Kodi": "Sakinisha Kodi",
+  "Kodi is not installed on this PC": "Kodi haijasakinishwa kwenye PC hii",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "Katika Kodi, washa Mipangilio › Huduma › Udhibiti › Ruhusu udhibiti wa mbali kupitia HTTP",
+  "See all": "Ona zote",
+  "Start over": "Anza upya",
+  "Mark as watched": "Weka alama imetazamwa",
+  "Mark as not watched": "Weka alama haijatazamwa",
+  "Season %1": "Msimu %1",
+  "Specials": "Vipindi maalum",
+  "Newest first": "Mpya kwanza",
+  "By name": "Kwa jina",
+  "Nothing here yet": "Bado hakuna kitu hapa",
+  "Watch": "Tazama"
 }

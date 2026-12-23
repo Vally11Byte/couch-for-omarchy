@@ -339,7 +339,7 @@ int main(int argc, char *argv[]) {
         }
         // "The film of Minecraft" is not the game.
         const bool opens = action == Intents::Open || action == Intents::Resume;
-        if (opens && Intents::title(argument).library) {
+        if (const auto title = Intents::title(argument); opens && title.library && !title.name.isEmpty()) {
             fromLibrary();
             return;
         }

@@ -684,5 +684,20 @@
   "%1 is installed, but has no app to open": "%1 ist installiert, hat aber keine App zum Öffnen",
   "%1 was not uninstalled": "%1 wurde nicht deinstalliert",
   "TV series": "Serien",
-  "Could not find an episode to play": "Keine Folge zum Abspielen gefunden"
+  "Could not find an episode to play": "Keine Folge zum Abspielen gefunden",
+  "Films and series": "Filme und Serien",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Verbinde Jellyfin oder Kodi, um deine Filme und Serien auf dem Startbildschirm zu haben und Angefangenes weiterzusehen. Das geht auch später in den Einstellungen.",
+  "Install Kodi": "Kodi installieren",
+  "Kodi is not installed on this PC": "Kodi ist auf diesem PC nicht installiert",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "Schalte in Kodi Einstellungen › Dienste › Steuerung › Fernsteuerung über HTTP erlauben ein",
+  "See all": "Alle anzeigen",
+  "Start over": "Von vorn beginnen",
+  "Mark as watched": "Als gesehen markieren",
+  "Mark as not watched": "Als nicht gesehen markieren",
+  "Season %1": "Staffel %1",
+  "Specials": "Specials",
+  "Newest first": "Neueste zuerst",
+  "By name": "Nach Name",
+  "Nothing here yet": "Noch nichts hier",
+  "Watch": "Ansehen"
 }

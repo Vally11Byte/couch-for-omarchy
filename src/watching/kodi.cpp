@@ -28,8 +28,8 @@ QJsonArray episodeProperties() {
     return {"resume", "showtitle", "season", "episode", "art", "lastplayed", "playcount", "runtime", "tvshowid"};
 }
 
-QJsonArray filmProperties() { return {"resume", "art", "lastplayed", "playcount", "dateadded", "runtime"}; }
-QJsonArray seriesProperties() { return {"art", "playcount", "lastplayed", "dateadded"}; }
+QJsonArray filmProperties() { return {"resume", "art", "lastplayed", "playcount", "dateadded", "runtime", "year", "genre"}; }
+QJsonArray seriesProperties() { return {"art", "playcount", "lastplayed", "dateadded", "year", "genre"}; }
 
 QString databaseFolder() { return QDir::homePath() + "/.kodi/userdata/Database"; }
 
@@ -65,6 +65,13 @@ QString artOf(const QString &id, const QString &type, const QString &first, cons
         + "' THEN 0 WHEN '" + second + "' THEN 1 ELSE 2 END LIMIT 1)";
 }
 
+// The genres of a film or series, one on each line.
+QString genresOf(const QString &id, const QString &type) {
+    return " (SELECT group_concat(genre.name, char(10)) FROM genre_link link JOIN genre ON genre.genre_id=link.genre_id"
+           " WHERE link.media_id=" + id + " AND link.media_type='" + type + "')";
+}
+QJsonArray lines(const QString &text) { return QJsonArray::fromStringList(text.split('\n', Qt::SkipEmptyParts)); }
+
 // Films or episodes, in the shape Kodi's web server gives them.
 std::optional<QJsonObject> readVideos(QSqlDatabase &database, bool episodes, bool upright, const QString &rest) {
     const QString type = episodes ? "episode" : "movie";
@@ -75,6 +82,7 @@ std::optional<QJsonObject> readVideos(QSqlDatabase &database, bool episodes, boo
     if (!query.exec("SELECT " + id + ", media.c00, f.lastPlayed, b.timeInSeconds, b.totalTimeInSeconds,"
                     + artOf(id, type, upright ? "poster" : "thumb", upright ? "thumb" : "poster")
                     + ", f.playCount, f.dateAdded" + (episodes ? ", show.c00, media.c12, media.c13, media.idShow" : ", '', -1, -1, -1")
+                    + "," + (episodes ? QString(" ''") : genresOf(id, type))
                     + " FROM " + type + " media JOIN files f ON f.idFile=media.idFile"
                       " LEFT JOIN bookmark b ON b.idFile=f.idFile AND b.type=1"
                     + (episodes ? " LEFT JOIN tvshow show ON show.idShow=media.idShow" : "") + " " + rest))
@@ -85,7 +93,8 @@ std::optional<QJsonObject> readVideos(QSqlDatabase &database, bool episodes, boo
                           {"label", query.value(1).toString()}, {"lastplayed", query.value(2).toString()},
                           {"resume", QJsonObject{{"position", query.value(3).toDouble()}, {"total", query.value(4).toDouble()}}},
                           {"art", QJsonObject{{upright ? "poster" : "thumb", query.value(5).toString()}}},
-                          {"playcount", query.value(6).toInt()}, {"dateadded", query.value(7).toString()}};
+                          {"playcount", query.value(6).toInt()}, {"dateadded", query.value(7).toString()},
+                          {"genre", lines(query.value(12).toString())}};
         if (episodes) {
             entry.insert("showtitle", query.value(8).toString());
             entry.insert("season", query.value(9).toInt());
@@ -99,20 +108,20 @@ std::optional<QJsonObject> readVideos(QSqlDatabase &database, bool episodes, boo
 
 struct Show {
     int id, total, seen;
-    QString title, added, lastPlayed, art;
+    QString title, added, lastPlayed, art, genres;
 };
 
 // A series is as new, and as recently seen, as the last of its episodes.
 bool readShows(QSqlDatabase &database, const QString &where, QList<Show> &shows) {
     QSqlQuery query(database);
     if (!query.exec("SELECT show.idShow, show.c00, MAX(f.dateAdded) added, MAX(f.lastPlayed), COUNT(*), COUNT(NULLIF(f.playCount,0)),"
-                    + artOf("show.idShow", "tvshow", "poster", "thumb")
+                    + artOf("show.idShow", "tvshow", "poster", "thumb") + "," + genresOf("show.idShow", "tvshow")
                     + " FROM tvshow show JOIN episode media ON media.idShow=show.idShow JOIN files f ON f.idFile=media.idFile "
                     + where + " GROUP BY show.idShow ORDER BY added DESC"))
         return false;
     while (query.next())
         shows.append({query.value(0).toInt(), query.value(4).toInt(), query.value(5).toInt(), query.value(1).toString(),
-                      query.value(2).toString(), query.value(3).toString(), query.value(6).toString()});
+                      query.value(2).toString(), query.value(3).toString(), query.value(6).toString(), query.value(7).toString()});
     return true;
 }
 
@@ -120,7 +129,7 @@ WatchProvider::Items seriesOf(const QList<Show> &shows) {
     QJsonArray entries;
     for (const auto &show : shows)
         entries.append(QJsonObject{{"tvshowid", show.id}, {"label", show.title}, {"dateadded", show.added}, {"lastplayed", show.lastPlayed},
-                                   {"playcount", int(show.seen == show.total)}, {"art", QJsonObject{{"poster", show.art}}}});
+                                   {"playcount", int(show.seen == show.total)}, {"genre", lines(show.genres)}, {"art", QJsonObject{{"poster", show.art}}}});
     return WatchItems::kodiSeries({{"result", QJsonObject{{"tvshows", entries}}}});
 }
 
@@ -318,6 +327,46 @@ QStringList Kodi::localGenres(const QString &directory) {
     return names;
 }
 
+std::optional<WatchProvider::Items> Kodi::localLibrary(const QString &directory, bool series) {
+    std::optional<Items> found;
+    readLibrary(directory, [&](QSqlDatabase &database) {
+        QList<Show> shows;
+        if (series && readShows(database, {}, shows))
+            found = seriesOf(shows);
+        else if (const auto films = series ? std::nullopt : readVideos(database, false, true, "ORDER BY f.dateAdded DESC"))
+            found = WatchItems::kodi(*films, false, {}, WatchItems::All);
+        return found.has_value();
+    });
+    return found;
+}
+
+WatchDetails Kodi::localDetails(const QString &directory, const WatchItem &item) {
+    WatchDetails details;
+    const bool series = item.type == WatchItem::Series;
+    readLibrary(directory, [&](QSqlDatabase &database) {
+        const QString id = QString::number(item.id.section(':', 1).toInt());
+        QSqlQuery query(database);
+        if (!query.exec("SELECT c01, (SELECT url FROM art WHERE media_id=" + id + " AND media_type='" + (series ? "tvshow" : "movie")
+                        + "' AND type='fanart') FROM " + (series ? "tvshow WHERE idShow=" : "movie WHERE idMovie=") + id) || !query.next())
+            return false;
+        details.plot = query.value(0).toString();
+        const QString picture = query.value(1).toString();
+        if (picture.startsWith("http") || picture.startsWith('/'))
+            details.backdrop = picture.startsWith('/') ? QUrl::fromLocalFile(picture) : QUrl(picture);
+        return true;
+    });
+    return details;
+}
+
+bool Kodi::installed() {
+    if (!QStandardPaths::findExecutable("kodi").isEmpty())
+        return true;
+    for (const auto &apps : {QString("/var/lib/flatpak/app/"), QDir::homePath() + "/.local/share/flatpak/app/"})
+        if (QFileInfo::exists(apps + "tv.kodi.Kodi"))
+            return true;
+    return false;
+}
+
 bool Kodi::local() const {
     const auto host = QUrl(m_config.value("url").toString(defaultAddress())).host();
     return host == "localhost" || host == "127.0.0.1" || host == "::1";
@@ -481,6 +530,69 @@ void Kodi::search(const QString &words, By by, Episodes done) {
     });
 }
 
+void Kodi::artwork(const Items &items, std::function<void(Items)> done) {
+    resolveArtwork(items, QUrl(m_config.value("url").toString(defaultAddress())), std::move(done));
+}
+
+void Kodi::library(bool series, Episodes done) {
+    const QUrl endpoint(m_config.value("url").toString(defaultAddress()));
+    rpc(series ? "VideoLibrary.GetTVShows" : "VideoLibrary.GetMovies", {{"properties", series ? seriesProperties() : filmProperties()}},
+        [this, series, endpoint, done](int status, const QJsonObject &reply) {
+        if (reply.contains("result"))
+            return done(series ? WatchItems::kodiSeries(reply, endpoint) : WatchItems::kodi(reply, false, endpoint, WatchItems::All));
+        if (status != 0 || !local())
+            return done(std::nullopt);
+        auto *task = new QFutureWatcher<std::optional<Items>>(this);
+        connect(task, &QFutureWatcherBase::finished, this, [task, done] {
+            task->deleteLater();
+            done(task->result());
+        });
+        task->setFuture(QtConcurrent::run(localLibrary, databaseFolder(), series));
+    });
+}
+
+void Kodi::details(const WatchItem &item, std::function<void(WatchDetails)> done) {
+    const QUrl endpoint(m_config.value("url").toString(defaultAddress()));
+    const bool series = item.type == WatchItem::Series;
+    rpc(series ? "VideoLibrary.GetTVShowDetails" : "VideoLibrary.GetMovieDetails",
+        {{series ? "tvshowid" : "movieid", item.id.section(':', 1).toInt()},
+         {"properties", series ? QJsonArray{"plot", "rating", "art"} : QJsonArray{"plot", "rating", "art", "resume", "playcount"}}},
+        [this, item, series, endpoint, done](int status, const QJsonObject &reply) {
+        if (status == 0 && local()) {
+            auto *task = new QFutureWatcher<WatchDetails>(this);
+            connect(task, &QFutureWatcherBase::finished, this, [task, done] {
+                task->deleteLater();
+                done(task->result());
+            });
+            task->setFuture(QtConcurrent::run(localDetails, databaseFolder(), item));
+            return;
+        }
+        const auto found = reply.value("result").toObject().value(series ? "tvshowdetails" : "moviedetails").toObject();
+        WatchDetails details;
+        details.plot = found.value("plot").toString();
+        details.rating = found.value("rating").toDouble();
+        if (found.contains("resume")) {
+            details.position = found.value("resume").toObject().value("position").toDouble();
+            details.watched = found.value("playcount").toInt() > 0;
+        }
+        WatchItem picture;
+        picture.art = WatchItems::kodiPicture(found.value("art").toObject().value("fanart").toString(), endpoint);
+        resolveArtwork({picture}, endpoint, [details, done](const Items &pictures) mutable {
+            details.backdrop = pictures.first().art;
+            done(details);
+        });
+    });
+}
+
+void Kodi::setWatched(const WatchItem &item, bool watched, std::function<void(bool)> done) {
+    const bool episode = item.id.startsWith("episode:");
+    // Seen, or to see again: either way nothing is left halfway.
+    rpc(episode ? "VideoLibrary.SetEpisodeDetails" : "VideoLibrary.SetMovieDetails",
+        {{episode ? "episodeid" : "movieid", item.id.section(':', 1).toInt()}, {"playcount", int(watched)},
+         {"resume", QJsonObject{{"position", 0}, {"total", 0}}}},
+        [done](int, const QJsonObject &reply) { done(reply.contains("result")); });
+}
+
 void Kodi::play(const WatchItem &item) { open(item, 0, true); }
 
 // The player of the film or music now on, or -1.
@@ -512,9 +624,11 @@ void Kodi::start(const WatchItem &item, std::function<void(bool)> done) {
     const auto answered = [done](int, const QJsonObject &reply) { done(reply.contains("result")); };
     const bool episode = item.id.startsWith("episode:");
     const int id = item.id.section(':', 1).toInt();
-    const auto open = [this, episode, id, answered] {
-        rpc("Player.Open", {{"item", QJsonObject{{episode ? "episodeid" : "movieid", id}}}, {"options", QJsonObject{{"resume", true}}}}, answered);
+    const auto open = [this, episode, id, resume = !item.fromStart, answered] {
+        rpc("Player.Open", {{"item", QJsonObject{{episode ? "episodeid" : "movieid", id}}}, {"options", QJsonObject{{"resume", resume}}}}, answered);
     };
+    if (item.fromStart)
+        return open();
     // Left paused there, it goes on: opened again, it would start from the
     // last place Kodi wrote down, which it does only when a film is stopped.
     withPlayer([this, episode, id, answered, open](int player) {

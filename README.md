@@ -13,7 +13,7 @@
   <a href="#privacy-and-network-connections">Privacy</a>
 </p>
 
-![Moving between a Twitch preview, apps, and Steam games on the Couch home](docs/media/home.gif)
+![Moving from partially watched films to Films, TV series, apps, and Steam games](docs/media/home.gif)
 
 Couch is a home screen made for the TV. Everything is big, readable from
 across the room, and reachable with a few buttons. Pick an app and it opens
@@ -28,10 +28,28 @@ full screen.
 | **You are stuck in an app** without a keyboard. | Press Home on the remote, or hold Select + Start on a controller: a panel opens over the app, with the home one step away. |
 | **Outside Steam, a controller does nothing on the desktop.** | It becomes a mouse, and a keyboard appears on screen, in any app. |
 | **Streaming, games, and files live in separate programs.** | They are all on one home screen. |
+| **Your own films and series need yet another app.** | Connect Jellyfin or Kodi, and they are on the home too, next to Netflix and your games. |
 | **Switching between a gaming mode and the desktop** is a hassle, and the gaming session can freeze. | Couch runs on your normal desktop. No separate gaming session. |
 | **Nothing on the PC understands "find the Dune trailer".** | Connect an AI model, and ask in your own language: it finds things, answers, and changes settings for you. |
 
 ## What you can do
+
+### Your films and series, on the home
+
+Connect Jellyfin or Kodi, and your films and series are on the home, with what
+you left halfway ready to resume. Browse by genre, read what a film is about,
+and pick a season and an episode. Jellyfin needs no app of its own, and if you
+use both, they share one library.
+
+![Browsing films by genre, then the seasons and episodes of a series](docs/media/library.gif)
+
+### Find anything
+
+One search covers your films, series, games, and apps. Type a name, or pick a
+genre when you don't know what to watch. Or just ask: "play the film Dune",
+"resume Breaking Bad".
+
+![Searching the library by name and by genre](docs/media/search.gif)
 
 ### Open an app and come back home
 
@@ -39,7 +57,7 @@ Netflix, YouTube, Steam, or any app opens full screen. Go home when you like:
 the app stays open, ready to resume, and what was playing pauses in the apps
 that allow it, such as browsers, mpv, and Kodi.
 
-![Opening Twitch full screen and returning home from the panel while Twitch stays open](docs/media/launch.gif)
+![Opening Skyline full screen and returning home from the panel while Skyline stays open](docs/media/launch.gif)
 
 ### Use any app from the sofa
 
@@ -62,7 +80,7 @@ Press the remote's microphone button and say "open Netflix", "pause", or
 "volume down". Speech is understood on your PC, unless you choose a cloud
 service. These quick commands work in English and Italian, with no AI at all.
 
-![Voice commands lower the volume, open Twitch, and return home](docs/media/voice.gif)
+![Voice commands lower the volume and find adventure films and series](docs/media/voice.gif)
 
 ### An assistant that runs your TV
 
@@ -98,12 +116,13 @@ Streaming sites on Linux play below the quality you pay for. Pair your TV
 Video, or Disney+ on the home: Couch switches the TV to them, in the best
 quality the TV has, up to 4K and HDR, next to everything on the PC.
 
+> **Tested only with a Samsung TV so far.** The other brands use their own
+> remote protocols, but nobody has tried them on a real TV yet: some things may
+> work differently, or not at all. If you have one, please
+> [say how it went](https://github.com/Vally11Byte/couch-for-omarchy/issues).
+
 ### And also
 
-- **Your films and series** from Jellyfin or Kodi: the newest on the home, and
-  Continue watching with the next episode. Jellyfin needs no app of its own.
-- **Search** every film, series, game, and app from one place, or pick a genre.
-- **Ask by voice** for a film or a series, or to go on with what you left halfway.
 - **Browse photos, videos, and music**, on the PC or a USB drive.
 - **Play games from another PC** with Moonlight.
 - **Control your TV:** it turns on with the PC, and off when the PC sleeps;
@@ -160,9 +179,8 @@ everything it connects to.
   instead of recognition on your PC.
 - **Hugging Face and PyPI**, for the list of reading voices when you open it,
   and to download Piper and a voice when you set it up.
-- **Jellyfin or Kodi**, for Continue watching and the rows of films and series.
-  Jellyfin also receives how far
-  you watched.
+- **Jellyfin or Kodi**, for Continue watching and your films and series.
+  They also receive what you mark as watched, and Jellyfin how far you watched.
 - **Your TV**, on your local network. Looking for one sends an SSDP search and
   tries each local address at the TV ports below. Once paired, Couch uses the
   brand's own remote protocol (Samsung 8001/8002, LG 3000/3001, Android TV

@@ -686,5 +686,20 @@
   "%1 is installed, but has no app to open": "%1 ir instalēts, bet tam nav lietotnes, ko atvērt",
   "%1 was not uninstalled": "%1 netika atinstalēts",
   "TV series": "Seriāli",
-  "Could not find an episode to play": "Neizdevās atrast atskaņojamu sēriju"
+  "Could not find an episode to play": "Neizdevās atrast atskaņojamu sēriju",
+  "Films and series": "Filmas un seriāli",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Savienojiet Jellyfin vai Kodi, lai filmas un seriāli būtu sākuma ekrānā un varētu turpināt iesākto. To var izdarīt arī vēlāk iestatījumos.",
+  "Install Kodi": "Instalēt Kodi",
+  "Kodi is not installed on this PC": "Kodi šajā datorā nav instalēts",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "Programmā Kodi ieslēdziet Iestatījumi › Pakalpojumi › Vadība › Atļaut tālvadību, izmantojot HTTP",
+  "See all": "Skatīt visu",
+  "Start over": "No sākuma",
+  "Mark as watched": "Atzīmēt kā noskatītu",
+  "Mark as not watched": "Atzīmēt kā nenoskatītu",
+  "Season %1": "%1. sezona",
+  "Specials": "Īpašās sērijas",
+  "Newest first": "Vispirms jaunākie",
+  "By name": "Pēc nosaukuma",
+  "Nothing here yet": "Šeit vēl nekā nav",
+  "Watch": "Skatīties"
 }

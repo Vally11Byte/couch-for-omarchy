@@ -684,5 +684,20 @@
   "%1 is installed, but has no app to open": "%1 انسٹال ہے لیکن کھولنے کو کوئی ایپ نہیں",
   "%1 was not uninstalled": "%1 ان انسٹال نہیں ہوا",
   "TV series": "ٹی وی سیریز",
-  "Could not find an episode to play": "چلانے کے لیے کوئی قسط نہیں ملی"
+  "Could not find an episode to play": "چلانے کے لیے کوئی قسط نہیں ملی",
+  "Films and series": "فلمیں اور سیریز",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Jellyfin یا Kodi کو جوڑیں تاکہ آپ کی فلمیں اور سیریز ہوم پر ہوں اور ادھوری چھوڑی چیزیں جاری رکھ سکیں۔ یہ بعد میں ترتیبات میں بھی کر سکتے ہیں۔",
+  "Install Kodi": "Kodi انسٹال کریں",
+  "Kodi is not installed on this PC": "اس پی سی پر Kodi انسٹال نہیں ہے",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "Kodi میں ترتیبات › سروسز › کنٹرول › HTTP کے ذریعے ریموٹ کنٹرول کی اجازت آن کریں",
+  "See all": "سب دیکھیں",
+  "Start over": "شروع سے",
+  "Mark as watched": "دیکھا ہوا نشان زد کریں",
+  "Mark as not watched": "نہ دیکھا ہوا نشان زد کریں",
+  "Season %1": "سیزن %1",
+  "Specials": "خصوصی اقساط",
+  "Newest first": "نئی پہلے",
+  "By name": "نام کے لحاظ سے",
+  "Nothing here yet": "یہاں ابھی کچھ نہیں",
+  "Watch": "دیکھیں"
 }

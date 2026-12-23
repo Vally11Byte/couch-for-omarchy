@@ -688,5 +688,20 @@
   "%1 is installed, but has no app to open": "%1 установлено, но в нём нет приложения, которое можно открыть",
   "%1 was not uninstalled": "%1 не удалено",
   "TV series": "Сериалы",
-  "Could not find an episode to play": "Не удалось найти серию для воспроизведения"
+  "Could not find an episode to play": "Не удалось найти серию для воспроизведения",
+  "Films and series": "Фильмы и сериалы",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Подключите Jellyfin или Kodi, чтобы фильмы и сериалы были на главном экране и можно было продолжить начатое. Это можно сделать и позже в настройках.",
+  "Install Kodi": "Установить Kodi",
+  "Kodi is not installed on this PC": "Kodi не установлен на этом компьютере",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "В Kodi включите Настройки › Службы › Управление › Разрешить удалённое управление по HTTP",
+  "See all": "Показать все",
+  "Start over": "Начать сначала",
+  "Mark as watched": "Отметить как просмотренное",
+  "Mark as not watched": "Отметить как непросмотренное",
+  "Season %1": "Сезон %1",
+  "Specials": "Спецвыпуски",
+  "Newest first": "Сначала новые",
+  "By name": "По названию",
+  "Nothing here yet": "Здесь пока ничего нет",
+  "Watch": "Смотреть"
 }

@@ -684,5 +684,20 @@
   "%1 is installed, but has no app to open": "%1 on asennettu, mutta siinä ei ole avattavaa sovellusta",
   "%1 was not uninstalled": "Kohdetta %1 ei poistettu",
   "TV series": "TV-sarjat",
-  "Could not find an episode to play": "Toistettavaa jaksoa ei löytynyt"
+  "Could not find an episode to play": "Toistettavaa jaksoa ei löytynyt",
+  "Films and series": "Elokuvat ja sarjat",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Yhdistä Jellyfin tai Kodi, niin elokuvasi ja sarjasi ovat aloitusnäytössä ja voit jatkaa kesken jäänyttä. Voit tehdä sen myöhemminkin asetuksissa.",
+  "Install Kodi": "Asenna Kodi",
+  "Kodi is not installed on this PC": "Kodia ei ole asennettu tähän tietokoneeseen",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "Ota Kodissa käyttöön Asetukset › Palvelut › Ohjaus › Salli etäohjaus HTTP:n kautta",
+  "See all": "Näytä kaikki",
+  "Start over": "Aloita alusta",
+  "Mark as watched": "Merkitse katsotuksi",
+  "Mark as not watched": "Merkitse katsomattomaksi",
+  "Season %1": "%1. kausi",
+  "Specials": "Erikoisjaksot",
+  "Newest first": "Uusimmat ensin",
+  "By name": "Nimen mukaan",
+  "Nothing here yet": "Täällä ei ole vielä mitään",
+  "Watch": "Katso"
 }

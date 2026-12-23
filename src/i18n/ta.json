@@ -684,5 +684,20 @@
   "%1 is installed, but has no app to open": "%1 நிறுவப்பட்டுள்ளது ஆனால் திறக்க ஆப் எதுவும் இல்லை",
   "%1 was not uninstalled": "%1 நிறுவல் நீக்கப்படவில்லை",
   "TV series": "டிவி தொடர்கள்",
-  "Could not find an episode to play": "இயக்க எந்த எபிசோடும் கிடைக்கவில்லை"
+  "Could not find an episode to play": "இயக்க எந்த எபிசோடும் கிடைக்கவில்லை",
+  "Films and series": "திரைப்படங்களும் தொடர்களும்",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "உங்கள் திரைப்படங்களும் தொடர்களும் முகப்பில் இருக்கவும், பாதியில் விட்டதைத் தொடரவும் Jellyfin அல்லது Kodi-ஐ இணைக்கவும். பின்னர் அமைப்புகளிலும் செய்யலாம்.",
+  "Install Kodi": "Kodi-ஐ நிறுவு",
+  "Kodi is not installed on this PC": "இந்த கணினியில் Kodi நிறுவப்படவில்லை",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "Kodi-இல் அமைப்புகள் › சேவைகள் › கட்டுப்பாடு › HTTP வழியாக தொலை கட்டுப்பாட்டை அனுமதி என்பதை இயக்கவும்",
+  "See all": "அனைத்தையும் காண்க",
+  "Start over": "தொடக்கத்திலிருந்து",
+  "Mark as watched": "பார்த்ததாகக் குறி",
+  "Mark as not watched": "பார்க்காததாகக் குறி",
+  "Season %1": "பருவம் %1",
+  "Specials": "சிறப்புப் பகுதிகள்",
+  "Newest first": "புதியவை முதலில்",
+  "By name": "பெயர் வாரியாக",
+  "Nothing here yet": "இங்கே இன்னும் எதுவும் இல்லை",
+  "Watch": "பார்"
 }

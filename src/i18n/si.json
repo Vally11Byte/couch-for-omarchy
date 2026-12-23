@@ -684,5 +684,20 @@
   "%1 is installed, but has no app to open": "%1 ස්ථාපනය කර ඇති නමුත් විවෘත කිරීමට යෙදුමක් නැත",
   "%1 was not uninstalled": "%1 අස්ථාපනය නොවීය",
   "TV series": "ටීවී කතා මාලා",
-  "Could not find an episode to play": "වාදනය කිරීමට කථාංගයක් සොයාගත නොහැකි විය"
+  "Could not find an episode to play": "වාදනය කිරීමට කථාංගයක් සොයාගත නොහැකි විය",
+  "Films and series": "චිත්‍රපට සහ කතාමාලා",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "ඔබේ චිත්‍රපට සහ කතාමාලා මුල් තිරයේ තබා ගැනීමට සහ අඩක් බැලූ දේ දිගටම බැලීමට Jellyfin හෝ Kodi සම්බන්ධ කරන්න. පසුව සැකසීම් තුළින්ද කළ හැක.",
+  "Install Kodi": "Kodi ස්ථාපනය කරන්න",
+  "Kodi is not installed on this PC": "මෙම පරිගණකයේ Kodi ස්ථාපනය කර නැත",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "Kodi හි සැකසීම් › සේවා › පාලනය › HTTP හරහා දුරස්ථ පාලනයට ඉඩ දෙන්න සක්‍රීය කරන්න",
+  "See all": "සියල්ල බලන්න",
+  "Start over": "මුල සිට",
+  "Mark as watched": "බැලූ ලෙස සලකුණු කරන්න",
+  "Mark as not watched": "නොබැලූ ලෙස සලකුණු කරන්න",
+  "Season %1": "වාරය %1",
+  "Specials": "විශේෂ කොටස්",
+  "Newest first": "අලුත්ම ඒවා මුලින්",
+  "By name": "නම අනුව",
+  "Nothing here yet": "තවම මෙහි කිසිවක් නැත",
+  "Watch": "නරඹන්න"
 }

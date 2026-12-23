@@ -26,7 +26,7 @@ Item {
     function escapePressed() {
         if (launchOverlay.visible)
             launchOverlay.cancel()
-        else if (homeConfirm.shown || aiPage.shown || help.shown || releaseNotes.shown || quickPanel.shown || addSheet.shown || searchPage.shown || colorSheet.shown || moving
+        else if (homeConfirm.shown || aiPage.shown || help.shown || releaseNotes.shown || quickPanel.shown || addSheet.shown || searchPage.shown || libraryPage.shown || detailPage.shown || colorSheet.shown || moving
                 || tileMenu.shown || engineMenu.shown || quitSheet.shown || rowsSheet.shown || watchingSettings.shown || filesPage.shown)
             handle(Gamepad.Back)
         else if (tv.tvAppShown)
@@ -101,7 +101,8 @@ Item {
             if (row.id === "library-films" || row.id === "library-series") {
                 const items = row.id === "library-films" ? watching.films : watching.series
                 if (items.length)
-                    result.push({ key: row.id, title: rowTitle(row), glyph: rowsSheet.glyphFor(row), items: items, adds: false })
+                    result.push({ key: row.id, title: rowTitle(row), glyph: rowsSheet.glyphFor(row), adds: false,
+                                  items: items.concat([{ kind: "all", series: row.id === "library-series", name: qsTr("See all") }]) })
                 continue
             }
             // Drives and Files come right after Games, before the user's
@@ -268,14 +269,14 @@ Item {
     }
 
     // Something is open over the home, with keys and hints of its own.
-    readonly property bool covered: aiPage.shown || help.shown || releaseNotes.shown || quickPanel.shown || addSheet.shown || searchPage.shown || filesPage.shown || rowsSheet.shown
+    readonly property bool covered: aiPage.shown || help.shown || releaseNotes.shown || quickPanel.shown || addSheet.shown || searchPage.shown || libraryPage.shown || detailPage.shown || filesPage.shown || rowsSheet.shown
         || tileMenu.shown || engineMenu.shown || quitSheet.shown || colorSheet.shown || watchingSettings.shown || homeConfirm.shown
 
     // Accept on something with a menu acts when let go, so that holding it
     // can open the menu instead. Everywhere else it acts at once.
     readonly property bool hasMenu: canMove || currentItem.kind === "running" || currentItem.kind === "drive" || currentItem.kind === "watching"
     function acceptPressed() {
-        const holds = covered ? filesPage.shown && filesPage.hasOptions || quickPanel.shown && quickPanel.hasOptions
+        const holds = covered ? detailPage.shown && detailPage.hasOptions || filesPage.shown && filesPage.hasOptions || quickPanel.shown && quickPanel.hasOptions
                               : hasMenu && !moving && topFocus === ""
         if (holds && !launchOverlay.visible
                 && !(Window.window && Window.window.overlayShown))
@@ -328,6 +329,8 @@ Item {
         if (watchingSettings.shown) { watchingSettings.handle(button); return }
         if (filesPage.shown) { filesPage.handle(button); return }
         if (rowsSheet.shown) { rowsSheet.handle(button); return }
+        if (detailPage.shown) { detailPage.handle(button); return }
+        if (libraryPage.shown) { libraryPage.handle(button); return }
         if (searchPage.shown) { searchPage.handle(button); return }
         if (addSheet.shown) { addSheet.handle(button, usingPad); return }
         if (colorSheet.shown) { colorSheet.handle(button); return }
@@ -422,7 +425,9 @@ Item {
     }
     // Opens anything the home or the search shows, from its card.
     function openItem(item, card) {
-        if (item.kind === "watching" || item.kind === "library") { watching.play(item.provider, item.id); return }
+        if (item.kind === "watching") { play(item, false); return }
+        if (item.kind === "library") { detailPage.open(item); return }
+        if (item.kind === "all") { libraryPage.open(item.series); return }
         if (item.kind === "manage") { rowsSheet.open(rowKey); return }
         if (item.kind === "add") {
             addSheet.open(item.row)
@@ -450,6 +455,19 @@ Item {
             backend.playGame(backend.games[item.gameIndex].id)
         else
             backend.activate(item.tileIndex)
+    }
+
+    // Plays a film or an episode. One of Jellyfin's still open in its player
+    // is gone back to, not opened twice; another episode takes its place. A
+    // game may have the same name: only that player is ever closed.
+    function play(item, fromStart) {
+        const at = item.provider === "jellyfin" ? backend.running.findIndex(app => app.name === item.title && watching.playing(app.key) !== "") : -1
+        if (at >= 0) {
+            if (!fromStart && watching.playing(backend.running[at].key) === item.id) { backend.resume(at); return }
+            backend.closeRunning(at)
+        }
+        if (fromStart) watching.playFromStart(item.provider, item.id)
+        else watching.play(item.provider, item.id)
     }
 
     property string pendingDrive: ""
@@ -501,7 +519,7 @@ Item {
     function closeSheets() {
         panelReturn = null
         if (quickPanel.typing) quickPanel.dismissTyping()
-        for (const sheet of [quickPanel, addSheet, searchPage, releaseNotes, tileMenu, engineMenu, quitSheet])
+        for (const sheet of [quickPanel, addSheet, detailPage, libraryPage, searchPage, releaseNotes, tileMenu, engineMenu, quitSheet])
             if (sheet.shown) sheet.close()
         for (const sheet of [homeConfirm, help, colorSheet, filesPage]) sheet.shown = false
         rowsSheet.closeAll()
@@ -523,6 +541,7 @@ Item {
         else if (name === "continue-watching") watchingSettings.open()
         else if (name === "release-notes") releaseNotes.open("")
         else if (name === "search") searchPage.open(!row, row)
+        else if (name === "films" || name === "series") libraryPage.open(name === "series")
         else if (name === "add-app") addSheet.open("apps")
         else if (name === "manage-rows") rowsSheet.open(rowKey)
         else if (name === "files") filesPage.open("", "")
@@ -644,10 +663,11 @@ Item {
         // so A goes straight back in.
         function onTvShown(fromApp) {
             watching.refresh()
-            const row = win.homeRows.findIndex(entry => entry.key === "running")
+            detailPage.renew()
+            const row = win.homeRows.findIndex(entry => entry.key === "resume" && entry.items[0].kind === "running")
             if (fromApp && row >= 0) {
                 win.rowIndex = row
-                win.pick("running", 0)
+                win.pick("resume", 0)
             }
         }
     }
@@ -708,7 +728,7 @@ Item {
     }
     Connections { target: assistant; function onPageOpened() { quickPanel.close() } }
 
-    readonly property bool letters: win.keys && !addSheet.shown && !searchPage.shown
+    readonly property bool letters: win.keys && !addSheet.shown && !searchPage.shown && !libraryPage.shown && !detailPage.shown
     Shortcut { enabled: win.letters; sequences: ["E", "Menu"]; context: Qt.ApplicationShortcut; onActivated: { win.usingPad = false; win.handle(Gamepad.Options) } }
     Shortcut { enabled: win.letters; sequence: "?"; context: Qt.ApplicationShortcut; onActivated: { win.usingPad = false; help.shown = !help.shown } }
     // M mutes while the quick panel is open, wherever its selection is.
@@ -786,7 +806,7 @@ Item {
             anchors { left: parent.left; right: parent.right; top: parent.top
                       leftMargin: parent.side; rightMargin: parent.side; topMargin: parent.topEdge }
             height: win.unit * 6.3
-            opacity: win.introRest * (1 - addSheet.opacity) * (1 - searchPage.opacity) * (1 - aiPage.opacity)
+            opacity: win.introRest * (1 - addSheet.opacity) * (1 - searchPage.opacity) * (1 - libraryPage.opacity) * (1 - detailPage.opacity) * (1 - aiPage.opacity)
 
             // Anchored rather than placed, so right to left puts it on the right.
             SectionPill {
@@ -1033,7 +1053,7 @@ Item {
             Component.onCompleted: contentY = scrollTarget()
             // Gone under the + screen: in Glassy only the frosted desktop
             // shows through it, not the tiles.
-            opacity: win.introRest * (1 - addSheet.opacity) * (1 - searchPage.opacity) * (1 - aiPage.opacity)
+            opacity: win.introRest * (1 - addSheet.opacity) * (1 - searchPage.opacity) * (1 - libraryPage.opacity) * (1 - detailPage.opacity) * (1 - aiPage.opacity)
 
             Column {
                 id: rowsColumn
@@ -1205,7 +1225,6 @@ Item {
                             pad ? { key: x, label: qsTr("Remove from the list"), action: () => win.secondary() }
                                 : { key: k.edit, label: qsTr("Options"), action: edit }, ...more]
                 if (item.kind === "add") hints.push({ key: k.accept, label: qsTr("Add"), action: accept })
-                else if (item.kind === "library" && item.position > 0) hints.push({ key: k.accept, label: qsTr("Resume"), action: accept })
                 else if (item.kind === "steam") hints.push({ key: k.accept, label: qsTr("Play"), action: accept })
                 else hints.push({ key: k.accept, label: qsTr("Open"), action: accept })
                 if (win.canMove || item.kind === "drive")
@@ -1474,6 +1493,19 @@ Item {
             unit: win.unit
             keyNames: win.keyNames
             onChosen: (item, card) => win.openItem(item, card)
+        }
+
+        LibraryPage {
+            id: libraryPage
+            unit: win.unit
+            keyNames: win.keyNames
+            onChosen: item => detailPage.open(item)
+        }
+        DetailPage {
+            id: detailPage
+            unit: win.unit
+            keyNames: win.keyNames
+            onPlay: (item, fromStart) => win.play(item, fromStart)
         }
 
         FileBrowserPage {

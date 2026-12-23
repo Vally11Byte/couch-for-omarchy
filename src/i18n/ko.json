@@ -682,5 +682,20 @@
   "%1 is installed, but has no app to open": "%1이(가) 설치되어 있지만 열 수 있는 앱이 없습니다",
   "%1 was not uninstalled": "%1이(가) 제거되지 않았습니다",
   "TV series": "TV 시리즈",
-  "Could not find an episode to play": "재생할 에피소드를 찾을 수 없습니다"
+  "Could not find an episode to play": "재생할 에피소드를 찾을 수 없습니다",
+  "Films and series": "영화 및 시리즈",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Jellyfin이나 Kodi를 연결하면 영화와 시리즈가 홈에 표시되고 보다 만 것을 이어 볼 수 있습니다. 나중에 설정에서 해도 됩니다.",
+  "Install Kodi": "Kodi 설치",
+  "Kodi is not installed on this PC": "이 PC에 Kodi가 설치되어 있지 않습니다",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "Kodi에서 설정 › 서비스 › 제어 › HTTP를 통한 원격 제어 허용을 켜세요",
+  "See all": "모두 보기",
+  "Start over": "처음부터",
+  "Mark as watched": "시청함으로 표시",
+  "Mark as not watched": "시청 안 함으로 표시",
+  "Season %1": "시즌 %1",
+  "Specials": "스페셜",
+  "Newest first": "최신순",
+  "By name": "이름순",
+  "Nothing here yet": "아직 아무것도 없습니다",
+  "Watch": "보기"
 }

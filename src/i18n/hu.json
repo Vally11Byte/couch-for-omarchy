@@ -684,5 +684,20 @@
   "%1 is installed, but has no app to open": "%1 telepítve van, de nincs megnyitható alkalmazása",
   "%1 was not uninstalled": "%1 nem lett eltávolítva",
   "TV series": "Sorozatok",
-  "Could not find an episode to play": "Nem található lejátszható epizód"
+  "Could not find an episode to play": "Nem található lejátszható epizód",
+  "Films and series": "Filmek és sorozatok",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Csatlakoztasd a Jellyfint vagy a Kodit, hogy a filmjeid és sorozataid a kezdőképernyőn legyenek, és folytathasd, amit félbehagytál. Később a Beállításokban is megteheted.",
+  "Install Kodi": "Kodi telepítése",
+  "Kodi is not installed on this PC": "A Kodi nincs telepítve ezen a gépen",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "A Kodiban kapcsold be: Beállítások › Szolgáltatások › Vezérlés › Távvezérlés engedélyezése HTTP-n keresztül",
+  "See all": "Összes megtekintése",
+  "Start over": "Elölről",
+  "Mark as watched": "Megjelölés megnézettként",
+  "Mark as not watched": "Megjelölés meg nem nézettként",
+  "Season %1": "%1. évad",
+  "Specials": "Különkiadások",
+  "Newest first": "Legújabbak elöl",
+  "By name": "Név szerint",
+  "Nothing here yet": "Itt még nincs semmi",
+  "Watch": "Megnézés"
 }

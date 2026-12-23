@@ -682,5 +682,20 @@
   "%1 is installed, but has no app to open": "%1 đã được cài đặt nhưng không có ứng dụng để mở",
   "%1 was not uninstalled": "%1 chưa được gỡ cài đặt",
   "TV series": "Phim bộ",
-  "Could not find an episode to play": "Không tìm thấy tập nào để phát"
+  "Could not find an episode to play": "Không tìm thấy tập nào để phát",
+  "Films and series": "Phim và phim bộ",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Kết nối Jellyfin hoặc Kodi để có phim và phim bộ của bạn trên màn hình chính và xem tiếp những gì còn dở. Bạn có thể làm sau trong Cài đặt.",
+  "Install Kodi": "Cài đặt Kodi",
+  "Kodi is not installed on this PC": "Kodi chưa được cài trên máy này",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "Trong Kodi, bật Cài đặt › Dịch vụ › Điều khiển › Cho phép điều khiển từ xa qua HTTP",
+  "See all": "Xem tất cả",
+  "Start over": "Xem lại từ đầu",
+  "Mark as watched": "Đánh dấu đã xem",
+  "Mark as not watched": "Đánh dấu chưa xem",
+  "Season %1": "Phần %1",
+  "Specials": "Tập đặc biệt",
+  "Newest first": "Mới nhất trước",
+  "By name": "Theo tên",
+  "Nothing here yet": "Chưa có gì ở đây",
+  "Watch": "Xem"
 }

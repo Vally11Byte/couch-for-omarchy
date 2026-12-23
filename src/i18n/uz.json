@@ -684,5 +684,20 @@
   "%1 is installed, but has no app to open": "%1 oʻrnatilgan, lekin ochiladigan ilovasi yoʻq",
   "%1 was not uninstalled": "%1 oʻchirib tashlanmadi",
   "TV series": "Seriallar",
-  "Could not find an episode to play": "Ijro etiladigan qism topilmadi"
+  "Could not find an episode to play": "Ijro etiladigan qism topilmadi",
+  "Films and series": "Filmlar va seriallar",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "Filmlar va seriallaringiz bosh ekranda bo‘lishi hamda chala qolganini davom ettirish uchun Jellyfin yoki Kodi’ni ulang. Buni keyinroq Sozlamalarda ham qilish mumkin.",
+  "Install Kodi": "Kodi’ni o‘rnatish",
+  "Kodi is not installed on this PC": "Kodi bu kompyuterda o‘rnatilmagan",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "Kodi’da Sozlamalar › Xizmatlar › Boshqaruv › HTTP orqali masofadan boshqarishga ruxsat berishni yoqing",
+  "See all": "Hammasini ko‘rish",
+  "Start over": "Boshidan boshlash",
+  "Mark as watched": "Ko‘rilgan deb belgilash",
+  "Mark as not watched": "Ko‘rilmagan deb belgilash",
+  "Season %1": "%1-fasl",
+  "Specials": "Maxsus qismlar",
+  "Newest first": "Avval yangilari",
+  "By name": "Nomi bo‘yicha",
+  "Nothing here yet": "Bu yerda hali hech narsa yo‘q",
+  "Watch": "Tomosha qilish"
 }

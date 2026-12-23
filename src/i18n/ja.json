@@ -682,5 +682,20 @@
   "%1 is installed, but has no app to open": "%1 はインストールされていますが、開けるアプリがありません",
   "%1 was not uninstalled": "%1 はアンインストールされませんでした",
   "TV series": "TVシリーズ",
-  "Could not find an episode to play": "再生するエピソードが見つかりませんでした"
+  "Could not find an episode to play": "再生するエピソードが見つかりませんでした",
+  "Films and series": "映画とシリーズ",
+  "Connect Jellyfin or Kodi to have your films and series on the home, and go on with what you left halfway. You can do it later under Settings.": "JellyfinまたはKodiを接続すると、映画やシリーズがホームに並び、途中のものを続きから見られます。あとで設定からもできます。",
+  "Install Kodi": "Kodiをインストール",
+  "Kodi is not installed on this PC": "このPCにはKodiがインストールされていません",
+  "In Kodi, turn on Settings › Services › Control › Allow remote control via HTTP": "Kodiで「設定 › サービス › コントロール › HTTP経由のリモートコントロールを許可」をオンにしてください",
+  "See all": "すべて見る",
+  "Start over": "最初から",
+  "Mark as watched": "視聴済みにする",
+  "Mark as not watched": "未視聴にする",
+  "Season %1": "シーズン%1",
+  "Specials": "スペシャル",
+  "Newest first": "新しい順",
+  "By name": "名前順",
+  "Nothing here yet": "まだ何もありません",
+  "Watch": "見る"
 }

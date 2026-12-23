@@ -500,7 +500,7 @@ QVariantList Backend::running() const {
         // time it was taken to get past the image cache.
         const QString thumb = app.thumb.isEmpty() || !QFileInfo::exists(app.thumb) ? QString()
             : QUrl::fromLocalFile(app.thumb).toString() + "?" + QString::number(QFileInfo(app.thumb).lastModified().toMSecsSinceEpoch());
-        list << QVariantMap{{"name", app.name}, {"icon", app.icon}, {"color", app.color},
+        list << QVariantMap{{"key", app.key}, {"name", app.name}, {"icon", app.icon}, {"color", app.color},
                             {"art", app.art}, {"thumb", thumb}, {"opened", app.opened}};
     }
     return list;

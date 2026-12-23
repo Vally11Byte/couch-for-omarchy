@@ -147,10 +147,13 @@ private slots:
         QTemporaryDir root;
         // Home, moving between rows, help, the add page, the quick panel,
         // a tile's menu, the first run, typing Jellyfin's address,
-        // and a search that opens what it finds.
+        // a search that opens what it finds, the library, and connecting a
+        // server from the first run.
         const QStringList runs{"", "Down,Down,Up,Right", "Menu", "X", "Up,Accept", "Options", "Setup,Accept,Accept",
                                "Watching,Accept,Accept,Accept",
-                               "Search,Down,Down,Right,Accept,Menu,Accept"};
+                               "Search,Down,Down,Right,Accept,Menu,Accept",
+                               "Films,Up,Accept,R1,Down,Accept,Back",
+                               "Setup,Accept,Accept,Accept,Accept,Accept,Up,Accept,Down,Accept,Accept"};
         QList<QProcess *> processes;
         for (const QString &presses : runs) {
             // A home and a runtime folder each: Couch is one per session,
@@ -430,8 +433,20 @@ private slots:
         QCOMPARE(play("movie:7"), QString("Player.PlayPause on"));
         QCOMPARE(play("movie:8"), QString("Player.Open"));
         QCOMPARE(play("episode:7"), QString("Player.Open"));
+        film.fromStart = true;
+        QCOMPARE(play("movie:7"), QString("Player.Open"));
+        film.fromStart = false;
         playing = false;
         QCOMPARE(play("movie:7"), QString("Player.Open"));
+        for (const auto &[id, call] : {std::pair{"movie:7", "VideoLibrary.SetMovieDetails"}, std::pair{"episode:7", "VideoLibrary.SetEpisodeDetails"}}) {
+            asked.clear();
+            film.id = id;
+            std::optional<bool> marked;
+            kodi.setWatched(film, true, [&](bool ok) { marked = ok; });
+            QTRY_VERIFY(marked.has_value());
+            QVERIFY(*marked);
+            QCOMPARE(asked, QStringList{call});
+        }
         QVERIFY(!media("Pause"));
         QCOMPARE(failures, QStringList());
     }
@@ -487,6 +502,38 @@ private slots:
         QCOMPARE(Intents::matchTitle("incepton", titles).index, 0);
         QCOMPARE(Intents::matchTitle("matrix", titles).index, 3);
         QCOMPARE(Intents::matchTitle("porta", titles).index, -1);
+    }
+
+    void anOpenPlayerIsKnown()
+    {
+        const QString address = QString("http:/") + "/tv.invalid/jellyfin/Videos/f1/stream?static=true&PlaySessionId=abc";
+        QCOMPARE(Jellyfin::playing("command:\"mpv\" \"--start=0.000\" \"--\" \"" + address + "\""), QString("f1"));
+        // A game with the film's name, or a video from the files, is not it.
+        QVERIFY(Jellyfin::playing("steam:377160").isEmpty());
+        QVERIFY(Jellyfin::playing("command:\"mpv\" \"--\" \"/home/me/Videos/f1/stream.mkv\"").isEmpty());
+    }
+
+    void aLibraryInOrder()
+    {
+        const auto film = [](const QString &title, int day, const QStringList &genres) {
+            WatchItem item;
+            item.title = title;
+            item.added = QDateTime(QDate(2026, 1, day), QTime(12, 0));
+            item.genres = genres;
+            return item;
+        };
+        const WatchProvider::Items films{film("The Matrix", 3, {"Action"}), film("Alien 10", 1, {"Horror"}), film("Il Gladiatore", 4, {"Action", "Drama"}),
+                                         film("alien 2", 2, {"horror"}), film("Èra glaciale", 5, {})};
+        const auto titles = [&](bool byName, const QString &genre) {
+            QStringList names;
+            for (const auto &item : WatchItems::arranged(films, byName, genre))
+                names << item.title;
+            return names;
+        };
+        QCOMPARE(titles(false, {}), (QStringList{"Èra glaciale", "Il Gladiatore", "The Matrix", "alien 2", "Alien 10"}));
+        QCOMPARE(titles(true, {}), (QStringList{"alien 2", "Alien 10", "Èra glaciale", "Il Gladiatore", "The Matrix"}));
+        QCOMPARE(titles(true, "Horror"), (QStringList{"alien 2", "Alien 10"}));
+        QCOMPARE(titles(true, "Western"), QStringList());
     }
 
     void libraryItems()
@@ -614,6 +661,7 @@ private slots:
                      "INSERT INTO art VALUES (2,'movie','thumb','https://x.invalid/t'),(2,'movie','poster','https://x.invalid/p')",
                      "INSERT INTO movie VALUES (1,1,'Halfway'),(2,2,'Newest')",
                      "INSERT INTO tvshow VALUES (9,'Show')",
+                     "ALTER TABLE movie ADD COLUMN c01 TEXT DEFAULT 'What it is about'",
                      "INSERT INTO episode VALUES (31,3,'Pilot','1','1',9),(32,4,'Second','1','2',9)"}) {
                 QSqlQuery query(database);
                 QVERIFY2(query.exec(statement), statement);
@@ -643,6 +691,14 @@ private slots:
         QCOMPARE(search("sho"), QStringList{"Show"});
         QCOMPARE(search("%"), QStringList());
         QCOMPARE(search("it's"), QStringList());
+        const auto films = Kodi::localLibrary(folder.path(), false);
+        QVERIFY(films && !films->isEmpty());
+        QCOMPARE(films->first().title, QString("Newest"));
+        QCOMPARE(films->first().genres, QStringList{"Horror"});
+        const auto series = Kodi::localLibrary(folder.path(), true);
+        QVERIFY(series);
+        QCOMPARE(series->first().genres, QStringList{"Horror"});
+        QCOMPARE(Kodi::localDetails(folder.path(), films->first()).plot, QString("What it is about"));
         QCOMPARE(Kodi::localGenres(folder.path()), (QStringList{"Drama", "Horror"}));
         const auto horror = Kodi::localSearch(folder.path(), "Horror", WatchProvider::Genre);
         QVERIFY(horror);
