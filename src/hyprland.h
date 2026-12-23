@@ -103,6 +103,12 @@ public:
     // for this PC: they come as events (tvKeyPressed). Omarchy's own come
     // back with a reload, which reads whatever the user has them do.
     static QString volumeKeysLua();
+    // A remote's power key puts the box to sleep, and the TV with it, while
+    // Couch runs; the computer's own power button keeps Omarchy's menu.
+    static QString powerKeyLua(bool take);
+    // Whether XF86PowerOff is Omarchy's (or Couch's), not another the user gave it.
+    bool powerKeyFree() const;
+    void takePowerKey(bool take);
     static QString tvKey(const QString &name, const QStringList &fields);
     void takeVolumeKeys(bool take);
 
@@ -119,7 +125,7 @@ signals:
     void bindingsUpdated();
     void workspaceChanged(const QString &name);
     void keyboardKeyPressed(const QString &key);
-    void tvKeyPressed(const QString &key); // "volumeup", "volumedown", "mute"
+    void tvKeyPressed(const QString &key); // "volumeup", "volumedown", "mute", "power"
 
 private:
     void connectEvents();

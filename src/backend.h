@@ -463,7 +463,11 @@ private:
     void watchPassword();
     QTimer m_passwordWatch;
     bool m_passwordAsked = false;
-    bool m_tvApp = false;
+    bool m_tvApp = false, m_powerKeyTaken = false;
+    QElapsedTimer m_awake; // since the last wake-up
+    quint64 m_wakes = 0;
+    void takePowerKey(bool take);
+    void sleepFromRemote();
     // Before sleeping: the TV was on screen, on this monitor, with Couch's
     // own window in front (not one of its apps).
     bool m_wakeTv = false, m_wakeHome = false;

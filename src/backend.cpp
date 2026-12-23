@@ -180,10 +180,16 @@ Backend::Backend(const QString &configPath, QObject *parent, const QString &data
             m_hyprland.takeKeyboardKeys(true);
         if (m_tvApp)
             m_hyprland.takeVolumeKeys(true);
+        m_powerKeyTaken = false;
         m_rulesPending = true; // given once the bindings are read again
     });
     connect(&m_hyprland, &Hyprland::keyboardKeyPressed, this, &Backend::keyboardKey);
-    connect(&m_hyprland, &Hyprland::tvKeyPressed, this, &Backend::tvKey);
+    connect(&m_hyprland, &Hyprland::tvKeyPressed, this, [this](const QString &key) {
+        if (key == "power")
+            sleepFromRemote();
+        else
+            emit tvKey(key);
+    });
     connect(&m_hyprland, &Hyprland::windowClosed, this, [this](const QString &window) {
         if (m_screensavers.remove(window)) {
             if (m_screensavers.isEmpty()) {
@@ -669,6 +675,7 @@ void Backend::quit(bool closeApps) {
     leaveWorkspace();
     if (m_tvApp)
         m_hyprland.takeVolumeKeys(false);
+    takePowerKey(false);
     m_hyprland.takeBackRules();
     // Off the screen at once: the window would otherwise stay up, still,
     // until Hyprland has answered and Couch has wound down, which reads
@@ -1335,6 +1342,7 @@ void Backend::giveHyprlandRules() {
             if (m_hyprland.remoteBinding(key) != Hyprland::RemoteBinding::Conflict)
                 keys << key.key;
     m_hyprland.giveRules(couchProgram(), keys);
+    takePowerKey(m_settings.remoteKeys && m_hyprland.powerKeyFree());
     // So the help's Home key and the Settings' check see them.
     QTimer::singleShot(300, &m_hyprland, &Hyprland::refreshBindings);
 }
@@ -1400,7 +1408,29 @@ void Backend::setRemoteKeys(bool on) {
     });
 }
 
+void Backend::takePowerKey(bool take) {
+    if (take == m_powerKeyTaken)
+        return;
+    m_powerKeyTaken = take;
+    m_hyprland.takePowerKey(take);
+}
+
+// The TV goes off by itself as the box goes to sleep (TvControl::sleeping).
+void Backend::sleepFromRemote() {
+    // The press that woke the box may be this same key, and reach Couch
+    // before the word that it woke: wait a moment, to not sleep again.
+    const auto wakes = m_wakes;
+    QTimer::singleShot(400, this, [this, wakes] {
+        if (wakes == m_wakes && (!m_awake.isValid() || m_awake.elapsed() > 5000))
+            power("suspend");
+    });
+}
+
 void Backend::sleeping(bool before) {
+    if (!before) {
+        ++m_wakes;
+        m_awake.start();
+    }
     if (!m_hyprland.running())
         return;
     QString tv = m_settings.tvWorkspace;

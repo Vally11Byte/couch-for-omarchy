@@ -170,6 +170,7 @@ private:
     bool save(const QJsonObject &config);
     void setAppShown(bool shown);
     void detectPcInput();
+    void wakeWithPc();
     void set(const QString &key, const QJsonValue &value);
     QString mac() const { return m_config.value("mac").toString(); }
     void wakeOnLan();
@@ -184,6 +185,7 @@ private:
     Cec m_cec;
     QPointer<NetworkTv> m_tv;
     bool m_pairing = false, m_tvAppShown = false, m_sourcePending = false;
+    int m_wakeTries = 0;
     quint64 m_tvRevision = 0, m_sourceRevision = 0;
     QJsonObject m_previousConfig;
     QString m_pairingMessage, m_pairingError;

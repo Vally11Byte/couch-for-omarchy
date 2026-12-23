@@ -673,12 +673,40 @@ int TvControl::hdmiFromSource(const QString &source) {
     return number >= 1 && number <= 4 ? number : 0;
 }
 
+// Just awake, the PC has no network for a few seconds, and what is sent to
+// the TV goes nowhere: wait for an address first, for half a minute at most.
+void TvControl::wakeWithPc() {
+    if (cecReady() || !m_tv || m_pairing) {
+        powerOn();
+        return;
+    }
+    const auto addresses = QNetworkInterface::allAddresses();
+    const bool network = std::any_of(addresses.cbegin(), addresses.cend(), [](const QHostAddress &address) {
+        return address.protocol() == QAbstractSocket::IPv4Protocol && !address.isLoopback() && !address.isLinkLocal();
+    });
+    if (!network && ++m_wakeTries < 60) {
+        QTimer::singleShot(500, this, [this, tries = m_wakeTries] {
+            if (tries == m_wakeTries)
+                wakeWithPc();
+        });
+        return;
+    }
+    // The connections from before the sleep look open and lead nowhere.
+    useNetworkTv(makeNetworkTv(brand(), host()));
+    powerOn();
+    // One of these packets alone is easily lost, and more do no harm.
+    for (int delay : {2000, 5000})
+        QTimer::singleShot(delay, this, &TvControl::wakeOnLan);
+}
+
 void TvControl::sleeping(bool before) {
+    ++m_wakeTries; // ends a wait still going on
     if (before) {
         if (offOnSleep())
             powerOff();
     } else if (powerWithPc()) {
-        powerOn();
+        m_wakeTries = 0;
+        wakeWithPc();
     }
 }
 

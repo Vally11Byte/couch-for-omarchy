@@ -2372,6 +2372,14 @@ while :; do /bin/sleep 0.02; done
         QVERIFY(volume.indexOf("hl.unbind(key)") < volume.indexOf("hl.bind(key"));
         QCOMPARE(Hyprland::tvKey("custom", {"couch-tv volumeup"}), QString("volumeup"));
         QCOMPARE(Hyprland::tvKey("custom", {"couch-tv reboot"}), QString());
+        // A remote's power key, and Omarchy's menu back on it afterwards.
+        QCOMPARE(Hyprland::tvKey("custom", {"couch-tv power"}), QString("power"));
+        for (bool take : {true, false}) {
+            const QString power = Hyprland::powerKeyLua(take);
+            QCOMPARE(power.count('('), power.count(')'));
+            QVERIFY(power.indexOf("hl.unbind(") < power.indexOf("hl.bind("));
+            QVERIFY(power.contains("omarchy-menu toggle system") && power.contains("couch-tv power") == take);
+        }
         QCOMPARE(Hyprland::tvKey("custom", {"couch-key Return"}), QString());
         // Quitting takes them all back, and gives nothing.
         const QString back = Hyprland::takeBackRulesLua();

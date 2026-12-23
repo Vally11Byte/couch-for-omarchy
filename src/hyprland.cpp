@@ -243,11 +243,37 @@ QString Hyprland::volumeKeysLua() {
 }
 
 QString Hyprland::tvKey(const QString &name, const QStringList &fields) {
-    static const QStringList keys{"volumeup", "volumedown", "mute"};
+    static const QStringList keys{"volumeup", "volumedown", "mute", "power"};
     if (name != "custom" || fields.size() != 1 || !fields.first().startsWith("couch-tv "))
         return {};
     const QString key = fields.first().mid(9);
     return keys.contains(key) ? key : QString();
+}
+
+QString Hyprland::powerKeyLua(bool take) {
+    const QString menu = "hl.dsp.exec_cmd(\"omarchy-menu toggle system\")";
+    if (!take)
+        return "function() hl.unbind(\"XF86PowerOff\") "
+               "hl.bind(\"XF86PowerOff\", " + menu + ", { description = \"Power menu\" }) end";
+    return "function() "
+           "local own = { \"power-button\", \"power-button-1\", \"gpio-keys\", \"gpio-keys-1\", \"gpio-keys-2\", "
+           "\"video-bus\", \"at-translated-set-2-keyboard\", \"intel-hid-events\" } "
+           "hl.unbind(\"XF86PowerOff\") "
+           "hl.bind(\"XF86PowerOff\", " + menu + ", { description = \"Power menu\", device = { inclusive = true, list = own } }) "
+           "hl.bind(\"XF86PowerOff\", function() "
+           "for _, window in ipairs(hl.get_windows()) do "
+           "if window.class == \"couch\" then hl.dispatch(hl.dsp.event(\"couch-tv power\")) return end end "
+           "hl.dispatch(" + menu + ") "
+           "end, { description = \"Power menu, or sleep from Couch's remote\", device = { inclusive = false, list = own } }) end";
+}
+
+bool Hyprland::powerKeyFree() const {
+    return remoteBinding(RemoteKey{"XF86PowerOff", "Power menu", {}, {}}) == RemoteBinding::Couch;
+}
+
+void Hyprland::takePowerKey(bool take) {
+    if (running())
+        dispatch(powerKeyLua(take));
 }
 
 void Hyprland::takeVolumeKeys(bool take) {

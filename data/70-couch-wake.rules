@@ -1,0 +1,3 @@
+# A remote's USB receiver (a keyboard to Linux) may wake the computer from
+# sleep. Linux allows it by itself only for the plainest keyboards.
+ACTION!="remove", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_interface", ATTR{bInterfaceClass}=="03", ATTR{bInterfaceProtocol}=="01", RUN+="/bin/sh -c 'echo enabled > /sys%p/../power/wakeup'"
