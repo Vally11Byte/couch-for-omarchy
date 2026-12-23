@@ -707,5 +707,6 @@
   "%1 did not finish: check the connection and try again": "%1 no ha acabat: comprova la connexió i torna-ho a provar",
   "This PC's password": "La contrasenya d'aquest PC",
   "Wrong password, try again": "Contrasenya incorrecta, torna-ho a provar",
-  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch llegeix les respostes en veu alta. Pots canviar la veu i la velocitat més tard a Configuració."
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch llegeix les respostes en veu alta. Pots canviar la veu i la velocitat més tard a Configuració.",
+  "Listen": "Escolta"
 }

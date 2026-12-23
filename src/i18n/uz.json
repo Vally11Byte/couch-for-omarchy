@@ -705,5 +705,6 @@
   "%1 did not finish: check the connection and try again": "%1 tugamadi: ulanishni tekshirib, qayta urinib koʻring",
   "This PC's password": "Bu kompyuterning paroli",
   "Wrong password, try again": "Parol notoʻgʻri, qayta urinib koʻring",
-  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch javoblarini ovoz chiqarib o‘qiydi. Ovoz va uning tezligini keyinroq Sozlamalarda o‘zgartirish mumkin."
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch javoblarini ovoz chiqarib o‘qiydi. Ovoz va uning tezligini keyinroq Sozlamalarda o‘zgartirish mumkin.",
+  "Listen": "Tinglash"
 }

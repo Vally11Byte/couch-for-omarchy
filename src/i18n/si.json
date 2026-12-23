@@ -705,5 +705,6 @@
   "%1 did not finish: check the connection and try again": "%1 අවසන් වූයේ නැත: සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න",
   "This PC's password": "මෙම පරිගණකයේ මුරපදය",
   "Wrong password, try again": "වැරදි මුරපදයකි, නැවත උත්සාහ කරන්න",
-  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch එහි පිළිතුරු හඬ නඟා කියවයි. හඬ සහ එහි වේගය පසුව සැකසීම් තුළ වෙනස් කළ හැක."
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch එහි පිළිතුරු හඬ නඟා කියවයි. හඬ සහ එහි වේගය පසුව සැකසීම් තුළ වෙනස් කළ හැක.",
+  "Listen": "සවන් දෙන්න"
 }

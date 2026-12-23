@@ -705,5 +705,6 @@
   "%1 did not finish: check the connection and try again": "%1 ei valmistunut: tarkista yhteys ja yritä uudelleen",
   "This PC's password": "Tämän PC:n salasana",
   "Wrong password, try again": "Väärä salasana, yritä uudelleen",
-  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch lukee vastauksensa ääneen. Voit vaihtaa äänen ja sen nopeuden myöhemmin asetuksissa."
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch lukee vastauksensa ääneen. Voit vaihtaa äänen ja sen nopeuden myöhemmin asetuksissa.",
+  "Listen": "Kuuntele"
 }

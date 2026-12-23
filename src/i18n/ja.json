@@ -703,5 +703,6 @@
   "%1 did not finish: check the connection and try again": "%1が完了しませんでした。接続を確認してもう一度お試しください",
   "This PC's password": "このPCのパスワード",
   "Wrong password, try again": "パスワードが違います。もう一度お試しください",
-  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch は回答を読み上げます。声と速さは後から設定で変更できます。"
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch は回答を読み上げます。声と速さは後から設定で変更できます。",
+  "Listen": "聴く"
 }

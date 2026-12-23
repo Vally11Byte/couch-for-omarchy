@@ -703,5 +703,6 @@
   "%1 did not finish: check the connection and try again": "%1未完成:請檢查連線後重試",
   "This PC's password": "這台電腦的密碼",
   "Wrong password, try again": "密碼錯誤,請重試",
-  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch 會朗讀它的回答。之後可以在設定中變更聲音和語速。"
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch 會朗讀它的回答。之後可以在設定中變更聲音和語速。",
+  "Listen": "試聽"
 }

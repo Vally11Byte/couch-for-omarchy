@@ -705,5 +705,6 @@
   "%1 did not finish: check the connection and try again": "%1 முடியவில்லை: இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்",
   "This PC's password": "இந்தக் கணினியின் கடவுச்சொல்",
   "Wrong password, try again": "தவறான கடவுச்சொல், மீண்டும் முயலவும்",
-  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch தன் பதில்களை உரக்கப் படிக்கும். குரலையும் அதன் வேகத்தையும் பின்னர் அமைப்புகளில் மாற்றலாம்."
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch தன் பதில்களை உரக்கப் படிக்கும். குரலையும் அதன் வேகத்தையும் பின்னர் அமைப்புகளில் மாற்றலாம்.",
+  "Listen": "கேளுங்கள்"
 }

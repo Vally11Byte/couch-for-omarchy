@@ -705,5 +705,6 @@
   "%1 did not finish: check the connection and try again": "%1 haikukamilika: angalia muunganisho kisha ujaribu tena",
   "This PC's password": "Nenosiri la PC hii",
   "Wrong password, try again": "Nenosiri si sahihi, jaribu tena",
-  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch husoma majibu yake kwa sauti. Unaweza kubadilisha sauti na kasi yake baadaye katika Mipangilio."
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch husoma majibu yake kwa sauti. Unaweza kubadilisha sauti na kasi yake baadaye katika Mipangilio.",
+  "Listen": "Sikiliza"
 }

@@ -43,8 +43,10 @@ public:
     Q_INVOKABLE void setUp();
     // A sentence to hear the voice and its speed by.
     Q_INVOKABLE void sample();
-    // The same by another voice, when it is already here.
+    // The same by another voice; one not on this PC yet is heard from the
+    // sample its makers publish, so it can be picked before downloading it.
     Q_INVOKABLE void preview(const QString &voice, int speed);
+    static QString sampleAddress(const QString &voice);
     // The speed a voice sounds natural at: some were recorded in a hurry.
     Q_INVOKABLE static int naturalSpeed(const QString &voice);
     void say(const QString &text);

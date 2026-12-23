@@ -705,5 +705,6 @@
   "%1 did not finish: check the connection and try again": "%1 kláraðist ekki: athugaðu tenginguna og reyndu aftur",
   "This PC's password": "Lykilorð þessarar tölvu",
   "Wrong password, try again": "Rangt lykilorð, reyndu aftur",
-  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch les svörin sín upphátt. Þú getur breytt röddinni og hraða hennar síðar í stillingum."
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch les svörin sín upphátt. Þú getur breytt röddinni og hraða hennar síðar í stillingum.",
+  "Listen": "Hlusta"
 }

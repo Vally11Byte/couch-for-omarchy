@@ -59,8 +59,9 @@ Item {
     readonly property var speedSteps: [60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160]
     property int speedPick: 0 // 0 until one is picked: the voice's own
     readonly property int readingSpeed: speedPick > 0 ? speedPick : speaker.naturalSpeed(readingVoice)
-    // Heard once settled on, when the voice is already on this PC.
-    Timer { id: previewTimer; interval: 700; onTriggered: if (root.shown) speaker.preview(root.readingVoice, root.readingSpeed) }
+    // Heard by itself once another speed is settled on, and with Listen at any time.
+    function listen() { previewTimer.stop(); if (readingVoice !== "off") speaker.preview(readingVoice, readingSpeed) }
+    Timer { id: previewTimer; interval: 700; onTriggered: if (root.shown) root.listen() }
     property bool aiNow: true
     // Asked to add a model: Main opens that page once the tour is over.
     property bool wantsAi: false
@@ -115,9 +116,13 @@ Item {
     // going on with Next is as quick, and leaves Couch set up.
     property bool atButtons: true
     property int button: 0
+    // A page about the reading voice, with one to hear.
+    readonly property bool hears: (current.id === "reading" || current.id === "readingSpeed") && readingVoice !== "off"
+    onHearsChanged: if (atButtons) rest() // Next moves over by one
     readonly property var buttons: {
         const list = []
         if (page > 0) list.push({ id: "back", label: qsTr("Back") })
+        if (hears) list.push({ id: "listen", label: qsTr("Listen") })
         list.push({ id: "next", label: last ? qsTr("Done") : qsTr("Next"), primary: true })
         return list
     }
@@ -136,9 +141,10 @@ Item {
     // not have caught up yet when the page changes.
     function rest() {
         atButtons = true
-        button = page > 0 ? 1 : 0
+        const id = pages[Math.min(page, pages.length - 1)].id
+        button = (page > 0 ? 1 : 0) + ((id === "reading" || id === "readingSpeed") && readingVoice !== "off" ? 1 : 0)
     }
-    onPageChanged: rest()
+    onPageChanged: { rest(); previewTimer.stop() }
 
     function minutes(value) { return value === 0 ? qsTr("Never") : qsTr("%n min", "", value) }
     function stepped(steps, value, direction) {
@@ -207,7 +213,7 @@ Item {
         else if (id === "sleep") sleep = stepped(sleepSteps, sleep, direction)
         else if (id === "autostart") autostart = !autostart
         else if (id === "voice") voiceChoice = stepped(voiceSteps, voiceChoice, direction)
-        else if (id === "reading") { readingPick = stepped(readingSteps, readingVoice, direction); speedPick = 0; previewTimer.restart() }
+        else if (id === "reading") { readingPick = stepped(readingSteps, readingVoice, direction); speedPick = 0 }
         else if (id === "readingSpeed") { speedPick = stepped(speedSteps, readingSpeed, direction); previewTimer.restart() }
         else if (id === "ai") aiNow = !aiNow
     }
@@ -225,6 +231,7 @@ Item {
     }
     function press(id) {
         if (id === "back") back()
+        else if (id === "listen") listen()
         else if (id === "next") next()
     }
     // Size and edges done: back here, on Next.

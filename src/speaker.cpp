@@ -226,7 +226,15 @@ void Speaker::say(const QString &text) {
 }
 
 int Speaker::naturalSpeed(const QString &voice) {
-    return voice.startsWith("it_IT-paola-") ? 80 : 100;
+    return voice.startsWith("it_IT-") ? 80 : 100;
+}
+
+QString Speaker::sampleAddress(const QString &voice) {
+    if (!validVoice(voice))
+        return {};
+    const QString code = voice.section('-', 0, 0);
+    return QString("https://huggingface.co/rhasspy/piper-voices/resolve/main/%1/%2/%3/%4/samples/speaker_0.mp3")
+        .arg(code.section('_', 0, 0), code, voice.section('-', 1, 1), voice.section('-', 2));
 }
 
 void Speaker::sample() {
@@ -235,8 +243,28 @@ void Speaker::sample() {
 }
 
 void Speaker::preview(const QString &voice, int speed) {
-    if (!installed(voice) || !QFileInfo(program()).isExecutable())
+    if (!installed(voice) || !QFileInfo(program()).isExecutable()) {
+        const QString address = sampleAddress(voice);
+        stop();
+        if (address.isEmpty())
+            return;
+        // mpv keeps the pitch at another speed, as Piper does.
+        auto *player = m_player = new QProcess(this);
+        const auto done = [this, player] {
+            if (m_player != player)
+                return; // stopped, and already put away
+            m_player = nullptr;
+            player->deleteLater();
+        };
+        connect(player, &QProcess::finished, this, done);
+        connect(player, &QProcess::errorOccurred, this, [done](QProcess::ProcessError error) {
+            if (error == QProcess::FailedToStart)
+                done();
+        });
+        player->start("mpv", {"--no-config", "--load-scripts=no", "--no-video", "--no-terminal", "--ytdl=no", "--length=12",
+                              "--network-timeout=10", QString("--speed=%1").arg(qBound(60, speed, 160) / 100.0, 0, 'f', 2), address});
         return;
+    }
     if (m_answerScope)
         m_answerScope(true);
     const QString words = tr("This is how I read my answers.");

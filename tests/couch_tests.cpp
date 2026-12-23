@@ -2420,6 +2420,9 @@ while :; do /bin/sleep 0.02; done
         QVERIFY(Speaker::validVoice(Speaker::defaultVoice("it")) && Speaker::validVoice(Speaker::defaultVoice("en")));
         QVERIFY(Speaker::validVoice("en_GB-northern_english_male-medium"));
         QCOMPARE(Speaker::naturalSpeed(Speaker::defaultVoice("it")), 80);
+        QCOMPARE(Speaker::sampleAddress("it_IT-serena-high"),
+                 QString("https://huggingface.co/rhasspy/piper-voices/resolve/main/it/it_IT/serena/high/samples/speaker_0.mp3"));
+        QVERIFY(Speaker::sampleAddress("../it_IT-serena-high").isEmpty());
         QCOMPARE(Speaker::naturalSpeed(Speaker::defaultVoice("en")), 100);
         for (const auto &bad : {"", "../x", "it_IT-paola-medium;reboot", "it_IT-paola", "it_IT-pa ola-medium", "it_IT-paola-medium\n"})
             QVERIFY(!Speaker::validVoice(bad));

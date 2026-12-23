@@ -705,5 +705,6 @@
   "%1 did not finish: check the connection and try again": "%1 पूरा नहीं हुआ: कनेक्शन जाँचें और फिर कोशिश करें",
   "This PC's password": "इस पीसी का पासवर्ड",
   "Wrong password, try again": "गलत पासवर्ड, फिर कोशिश करें",
-  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch अपने जवाब बोलकर सुनाता है। आवाज़ और उसकी गति बाद में सेटिंग्स में बदली जा सकती है।"
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch अपने जवाब बोलकर सुनाता है। आवाज़ और उसकी गति बाद में सेटिंग्स में बदली जा सकती है।",
+  "Listen": "सुनें"
 }

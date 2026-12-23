@@ -707,5 +707,6 @@
   "%1 did not finish: check the connection and try again": "%1 nebaigta: patikrinkite ryšį ir bandykite dar kartą",
   "This PC's password": "Šio kompiuterio slaptažodis",
   "Wrong password, try again": "Neteisingas slaptažodis, bandykite dar kartą",
-  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch savo atsakymus skaito balsu. Balsą ir jo greitį vėliau galėsite pakeisti nustatymuose."
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch savo atsakymus skaito balsu. Balsą ir jo greitį vėliau galėsite pakeisti nustatymuose.",
+  "Listen": "Klausyti"
 }

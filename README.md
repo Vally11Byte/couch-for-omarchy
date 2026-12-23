@@ -190,7 +190,7 @@ everything it connects to.
   you set up voice.
 - **Superwhisper's cloud**, which receives what you say, only if you pick it
   instead of recognition on your PC.
-- **Hugging Face and PyPI**, for the list of reading voices when you open it,
+- **Hugging Face and PyPI**, for the list of reading voices and their samples when you open it,
   and to download Piper and a voice when you set it up.
 - **Jellyfin or Kodi**, for Continue watching and your films and series.
   They also receive what you mark as watched, and Jellyfin how far you watched.

@@ -707,5 +707,6 @@
   "%1 did not finish: check the connection and try again": "%1 није завршено: проверите везу и покушајте поново",
   "This PC's password": "Лозинка овог рачунара",
   "Wrong password, try again": "Погрешна лозинка, покушајте поново",
-  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch чита своје одговоре наглас. Глас и његову брзину можете касније променити у Подешавањима."
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch чита своје одговоре наглас. Глас и његову брзину можете касније променити у Подешавањима.",
+  "Listen": "Послушај"
 }

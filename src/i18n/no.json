@@ -705,5 +705,6 @@
   "%1 did not finish: check the connection and try again": "%1 ble ikke fullført: sjekk tilkoblingen og prøv igjen",
   "This PC's password": "Passordet til denne PC-en",
   "Wrong password, try again": "Feil passord, prøv igjen",
-  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch leser svarene sine høyt. Du kan endre stemmen og hastigheten senere under Innstillinger."
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch leser svarene sine høyt. Du kan endre stemmen og hastigheten senere under Innstillinger.",
+  "Listen": "Lytt"
 }

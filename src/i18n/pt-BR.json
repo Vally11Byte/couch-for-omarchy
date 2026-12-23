@@ -707,5 +707,6 @@
   "%1 did not finish: check the connection and try again": "%1 não terminou: verifique a conexão e tente de novo",
   "This PC's password": "A senha deste PC",
   "Wrong password, try again": "Senha incorreta, tente de novo",
-  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "O Couch lê as respostas em voz alta. Você pode mudar a voz e a velocidade depois em Configurações."
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "O Couch lê as respostas em voz alta. Você pode mudar a voz e a velocidade depois em Configurações.",
+  "Listen": "Ouvir"
 }

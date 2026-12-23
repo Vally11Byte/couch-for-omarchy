@@ -707,5 +707,6 @@
   "%1 did not finish: check the connection and try again": "%1 se nedokončilo: zkontrolujte připojení a zkuste to znovu",
   "This PC's password": "Heslo tohoto počítače",
   "Wrong password, try again": "Špatné heslo, zkuste to znovu",
-  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch čte své odpovědi nahlas. Hlas a jeho rychlost můžete později změnit v Nastavení."
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch čte své odpovědi nahlas. Hlas a jeho rychlost můžete později změnit v Nastavení.",
+  "Listen": "Poslechnout"
 }

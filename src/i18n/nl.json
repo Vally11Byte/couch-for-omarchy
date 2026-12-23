@@ -705,5 +705,6 @@
   "%1 did not finish: check the connection and try again": "%1 is niet voltooid: controleer de verbinding en probeer het opnieuw",
   "This PC's password": "Het wachtwoord van deze pc",
   "Wrong password, try again": "Onjuist wachtwoord, probeer het opnieuw",
-  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch leest zijn antwoorden voor. Je kunt de stem en de snelheid later wijzigen bij Instellingen."
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch leest zijn antwoorden voor. Je kunt de stem en de snelheid later wijzigen bij Instellingen.",
+  "Listen": "Luister"
 }

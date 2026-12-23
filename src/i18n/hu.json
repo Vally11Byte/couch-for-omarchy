@@ -705,5 +705,6 @@
   "%1 did not finish: check the connection and try again": "%1: nem fejeződött be. Ellenőrizd a kapcsolatot, és próbáld újra",
   "This PC's password": "Ennek a PC-nek a jelszava",
   "Wrong password, try again": "Hibás jelszó, próbáld újra",
-  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "A Couch felolvassa a válaszait. A hangot és a sebességét később a Beállításokban módosíthatod."
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "A Couch felolvassa a válaszait. A hangot és a sebességét később a Beállításokban módosíthatod.",
+  "Listen": "Meghallgatás"
 }

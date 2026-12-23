@@ -707,5 +707,6 @@
   "%1 did not finish: check the connection and try again": "%1 לא הסתיים: בדקו את החיבור ונסו שוב",
   "This PC's password": "הסיסמה של המחשב הזה",
   "Wrong password, try again": "סיסמה שגויה, נסו שוב",
-  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch מקריא את התשובות שלו בקול. אפשר לשנות את הקול ואת המהירות שלו אחר כך בהגדרות."
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch מקריא את התשובות שלו בקול. אפשר לשנות את הקול ואת המהירות שלו אחר כך בהגדרות.",
+  "Listen": "האזנה"
 }

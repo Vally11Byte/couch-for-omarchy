@@ -703,5 +703,6 @@
   "%1 did not finish: check the connection and try again": "%1 tidak selesai: periksa koneksi lalu coba lagi",
   "This PC's password": "Kata sandi PC ini",
   "Wrong password, try again": "Kata sandi salah, coba lagi",
-  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch membacakan jawabannya. Suara dan kecepatannya bisa diubah nanti di Pengaturan."
+  "Couch reads its answers aloud. You can change the voice and its speed later under Settings.": "Couch membacakan jawabannya. Suara dan kecepatannya bisa diubah nanti di Pengaturan.",
+  "Listen": "Dengarkan"
 }
