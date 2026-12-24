@@ -163,6 +163,20 @@ Then open **Couch** from the app launcher. A short setup helps you get
 started. Press **Start** on the controller, or **?** on a keyboard, for help
 at any time.
 
+**Strongly recommended on a PC that lives by the TV: turn off the password.**
+Otherwise Omarchy asks for it at startup and after every sleep, and you have
+to get up and find a keyboard. In the Omarchy menu, open **Setup › Security ›
+Passwordless Login**, or run:
+
+```sh
+omarchy setup security passwordless login always
+```
+
+Anyone who has the PC in their hands can then use it and read its files, even
+though the disk is encrypted, so don't do this on a laptop you carry around.
+It is Omarchy's own setting, and it only works when the disk is encrypted. To
+ask for the password again, run it with `--disable` instead of `always`.
+
 The installer builds the latest release. It may ask for your password, to add
 missing packages and to let Couch use mouse mode. Couch tells you when a new
 release is out, and installs it when you say so.
