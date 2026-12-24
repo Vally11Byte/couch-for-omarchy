@@ -3,6 +3,7 @@
 name = "Couch"
 tagline = "Turn your Omarchy PC into a TV box, with an air mouse or a controller"
 category = "Media"
+license = "MIT"
 tags = ["tv", "htpc", "gamepad", "jellyfin", "kodi", "steam"]
 icon = "data/couch.svg"
 screenshot = "docs/screenshot.png"

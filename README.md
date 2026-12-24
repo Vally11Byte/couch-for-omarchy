@@ -258,4 +258,6 @@ gh release create vX.Y.Z --title "X.Y.Z" --notes-file notes.md
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The theme and translation code (`src/theme.*` and
+`src/translator.*`) follows Omacut and Monologue, by David Heinemeier Hansson,
+also under the MIT License.
