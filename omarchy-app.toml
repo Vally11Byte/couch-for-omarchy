@@ -1,0 +1,9 @@
+# How Couch appears in Oma Apps (https://davidkodar.github.io/oma-apps/).
+# Without the install line it would offer a bare git clone, which installs nothing.
+name = "Couch"
+tagline = "Turn your Omarchy PC into a TV box, with an air mouse or a controller"
+category = "Media"
+tags = ["tv", "htpc", "gamepad", "jellyfin", "kodi", "steam"]
+icon = "data/couch.svg"
+screenshot = "docs/screenshot.png"
+install = "git clone https://github.com/Vally11Byte/couch-for-omarchy ~/.local/share/couch-for-omarchy && ~/.local/share/couch-for-omarchy/bin/install"
