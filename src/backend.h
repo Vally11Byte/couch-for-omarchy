@@ -288,6 +288,10 @@ public:
     // Only what Couch installed, so nothing the system needs goes this way.
     Q_INVOKABLE QString couchPackage(const QString &app) const { return m_settings.couchPackages.value(app); }
     Q_INVOKABLE void uninstallApp(const QString &app);
+    // Couch itself, with bin/uninstall; it quits once that is done.
+    Q_INVOKABLE void uninstallCouch(bool deleteData);
+    // What the job runs, for bash; `source` is the checkout Couch was built from.
+    static QByteArray uninstallScript(const QString &source, qint64 pid, bool deleteData);
     Q_INVOKABLE QVariantList webServices() const;
     Q_INVOKABLE bool validUrl(const QString &url) const { return Tiles::validUrl(normalizeUrl(url)); }
 

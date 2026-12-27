@@ -710,5 +710,9 @@
   "Which one?": "Alin dito?",
   "Sounds": "Mga tunog",
   "Wood": "Kahoy",
-  "All": "Lahat"
+  "All": "Lahat",
+  "Keep my settings": "Panatilihin ang settings ko",
+  "Delete everything": "Burahin lahat",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Mananatili sa PC na ito ang iyong settings at mga pag-sign in, sakaling i-install mo itong muli.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Buburahin din ang iyong mga tile, settings, pagpapares sa TV, at mga pag-sign in. Hindi na ito maibabalik."
 }

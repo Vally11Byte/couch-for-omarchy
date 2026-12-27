@@ -710,5 +710,9 @@
   "Which one?": "কোনটি?",
   "Sounds": "শব্দ",
   "Wood": "কাঠ",
-  "All": "সব"
+  "All": "সব",
+  "Keep my settings": "আমার সেটিংস রাখুন",
+  "Delete everything": "সবকিছু মুছুন",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "আবার ইনস্টল করলে কাজে লাগবে বলে আপনার সেটিংস ও সাইন-ইনগুলো এই পিসিতে থেকে যায়।",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "আপনার টাইল, সেটিংস, টিভির পেয়ারিং ও সাইন-ইনগুলোও মুছে যায়। এটি আর ফেরানো যাবে না।"
 }

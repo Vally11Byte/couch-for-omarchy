@@ -712,5 +712,9 @@
   "Which one?": "¿Cuál?",
   "Sounds": "Sonidos",
   "Wood": "Madera",
-  "All": "Todo"
+  "All": "Todo",
+  "Keep my settings": "Conservar mi configuración",
+  "Delete everything": "Eliminar todo",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Tu configuración y tus sesiones se quedan en esta PC, por si lo vuelves a instalar.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "También se eliminan tus mosaicos, tu configuración, el emparejamiento con la TV y tus sesiones. Esto no se puede deshacer."
 }

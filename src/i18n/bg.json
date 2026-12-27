@@ -710,5 +710,9 @@
   "Which one?": "Кое от тези?",
   "Sounds": "Звуци",
   "Wood": "Дърво",
-  "All": "Всички"
+  "All": "Всички",
+  "Keep my settings": "Запази настройките ми",
+  "Delete everything": "Изтрий всичко",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Настройките и влизанията ви остават на този компютър, ако го инсталирате отново.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Изтриват се и плочките, настройките, сдвояването с телевизора и влизанията ви. Това не може да се отмени."
 }

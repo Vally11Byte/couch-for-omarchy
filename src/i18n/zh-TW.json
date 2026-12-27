@@ -708,5 +708,9 @@
   "Which one?": "哪一個？",
   "Sounds": "音效",
   "Wood": "木質",
-  "All": "全部"
+  "All": "全部",
+  "Keep my settings": "保留我的設定",
+  "Delete everything": "全部刪除",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "您的設定和登入資訊會保留在這部電腦上，以備再次安裝。",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "您的圖磚、設定、電視配對和登入資訊也會被刪除。此操作無法復原。"
 }

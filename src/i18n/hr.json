@@ -712,5 +712,9 @@
   "Which one?": "Koje od ovih?",
   "Sounds": "Zvukovi",
   "Wood": "Drvo",
-  "All": "Sve"
+  "All": "Sve",
+  "Keep my settings": "Zadrži moje postavke",
+  "Delete everything": "Izbriši sve",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Vaše postavke i prijave ostaju na ovom računalu ako ga ponovno instalirate.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Brišu se i vaše pločice, postavke, uparivanje s televizorom i prijave. To se ne može poništiti."
 }

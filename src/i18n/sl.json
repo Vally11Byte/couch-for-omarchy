@@ -714,5 +714,9 @@
   "Which one?": "Katero?",
   "Sounds": "Zvoki",
   "Wood": "Les",
-  "All": "Vse"
+  "All": "Vse",
+  "Keep my settings": "Ohrani moje nastavitve",
+  "Delete everything": "Izbriši vse",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Vaše nastavitve in prijave ostanejo v tem računalniku, če ga znova namestite.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Izbrišejo se tudi vaše ploščice, nastavitve, seznanitev s televizorjem in prijave. Tega ni mogoče razveljaviti."
 }

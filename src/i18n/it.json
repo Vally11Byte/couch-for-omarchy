@@ -712,5 +712,9 @@
   "Which one?": "Quale?",
   "Sounds": "Suoni",
   "Wood": "Legno",
-  "All": "Tutti"
+  "All": "Tutti",
+  "Keep my settings": "Tieni le mie impostazioni",
+  "Delete everything": "Cancella tutto",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Le tue impostazioni e i tuoi accessi restano su questo PC, nel caso lo reinstallassi.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Vengono cancellati anche i riquadri, le impostazioni, l'abbinamento con la TV e i tuoi accessi. Non si può annullare."
 }

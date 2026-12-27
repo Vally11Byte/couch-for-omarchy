@@ -710,5 +710,9 @@
   "Which one?": "Hangisi?",
   "Sounds": "Sesler",
   "Wood": "Ahşap",
-  "All": "Tümü"
+  "All": "Tümü",
+  "Keep my settings": "Ayarlarımı sakla",
+  "Delete everything": "Her şeyi sil",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Yeniden kurarsan diye ayarların ve oturumların bu bilgisayarda kalır.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Kutucukların, ayarların, TV eşleştirmen ve oturumların da silinir. Bu geri alınamaz."
 }

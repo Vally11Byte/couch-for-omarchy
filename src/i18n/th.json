@@ -708,5 +708,9 @@
   "Which one?": "อันไหน",
   "Sounds": "เสียงเอฟเฟกต์",
   "Wood": "ไม้",
-  "All": "ทั้งหมด"
+  "All": "ทั้งหมด",
+  "Keep my settings": "เก็บการตั้งค่าของฉันไว้",
+  "Delete everything": "ลบทุกอย่าง",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "การตั้งค่าและการลงชื่อเข้าใช้ของคุณจะยังอยู่ในพีซีเครื่องนี้ เผื่อคุณติดตั้งอีกครั้ง",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "ไทล์ การตั้งค่า การจับคู่ทีวี และการลงชื่อเข้าใช้ของคุณจะถูกลบด้วย การดำเนินการนี้ย้อนกลับไม่ได้"
 }

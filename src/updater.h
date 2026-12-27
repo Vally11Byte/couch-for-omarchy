@@ -26,6 +26,8 @@ class Updater : public QObject {
     Q_PROPERTY(QVariantList releases READ releases NOTIFY changed)
     // A build of no release: what Couch built by hand is.
     Q_PROPERTY(bool dev READ dev CONSTANT)
+    // bin/install put this Couch here, so bin/uninstall can take it away.
+    Q_PROPERTY(bool removable READ removable CONSTANT)
     // While the Debug section plays an update that never happened: the
     // release it pretends was just installed.
     Q_PROPERTY(QString demoVersion READ demoVersion NOTIFY changed)
@@ -47,6 +49,7 @@ public:
     QString state() const { return m_state; }
     QVariantList releases() const { return m_releases; }
     bool dev() const { return version().isEmpty(); }
+    static bool removable();
     QString demoVersion() const { return m_demoVersion; }
 
     // "v1.2.3" → "1.2.3"; anything that is not a plain release tag → "".
@@ -77,6 +80,7 @@ private:
     // Only a release installed by bin/install updates itself; a build run
     // from a checkout, or one between releases, is left alone.
     bool updatable() const;
+    static bool installed();
     void restart();
 
     QNetworkAccessManager m_network;

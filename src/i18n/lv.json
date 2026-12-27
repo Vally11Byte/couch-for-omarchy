@@ -712,5 +712,9 @@
   "Which one?": "Kuru?",
   "Sounds": "Skaņas",
   "Wood": "Koks",
-  "All": "Visi"
+  "All": "Visi",
+  "Keep my settings": "Paturēt manus iestatījumus",
+  "Delete everything": "Dzēst visu",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Jūsu iestatījumi un pieteikšanās dati paliek šajā datorā, ja instalēsiet to vēlreiz.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Tiek dzēstas arī jūsu flīzes, iestatījumi, savienojums ar televizoru un pieteikšanās dati. To nevar atsaukt."
 }

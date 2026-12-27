@@ -710,5 +710,9 @@
   "Which one?": "Welches?",
   "Sounds": "Töne",
   "Wood": "Holz",
-  "All": "Alle"
+  "All": "Alle",
+  "Keep my settings": "Meine Einstellungen behalten",
+  "Delete everything": "Alles löschen",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Deine Einstellungen und Anmeldungen bleiben auf diesem PC, falls du Couch wieder installierst.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Auch deine Kacheln, Einstellungen, die TV-Kopplung und Anmeldungen werden gelöscht. Das lässt sich nicht rückgängig machen."
 }

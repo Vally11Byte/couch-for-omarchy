@@ -710,5 +710,9 @@
   "Which one?": "Ποιο από αυτά;",
   "Sounds": "Ήχοι",
   "Wood": "Ξύλο",
-  "All": "Όλα"
+  "All": "Όλα",
+  "Keep my settings": "Διατήρηση των ρυθμίσεών μου",
+  "Delete everything": "Διαγραφή όλων",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Οι ρυθμίσεις και οι συνδέσεις σου μένουν σε αυτόν τον υπολογιστή, σε περίπτωση που το εγκαταστήσεις ξανά.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Διαγράφονται επίσης τα πλακίδια, οι ρυθμίσεις, η σύζευξη με την τηλεόραση και οι συνδέσεις σου. Αυτό δεν αναιρείται."
 }

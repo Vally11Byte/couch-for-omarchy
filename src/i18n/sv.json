@@ -710,5 +710,9 @@
   "Which one?": "Vilken?",
   "Sounds": "Ljud",
   "Wood": "Trä",
-  "All": "Alla"
+  "All": "Alla",
+  "Keep my settings": "Behåll mina inställningar",
+  "Delete everything": "Radera allt",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Dina inställningar och inloggningar finns kvar på den här datorn om du installerar igen.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Dina brickor, inställningar, tv-parkoppling och inloggningar raderas också. Det går inte att ångra."
 }

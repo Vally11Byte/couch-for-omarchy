@@ -81,10 +81,17 @@ QVariantList Updater::parseReleases(const QByteArray &json) {
     return result;
 }
 
+bool Updater::installed() {
+    return QFileInfo(QCoreApplication::applicationFilePath()).canonicalFilePath()
+        == QFileInfo(QDir::homePath() + "/.local/bin/couch").canonicalFilePath();
+}
+
 bool Updater::updatable() const {
-    return !version().isEmpty() && QDir(source()).exists(".git")
-        && QFileInfo(QCoreApplication::applicationFilePath()).canonicalFilePath()
-               == QFileInfo(QDir::homePath() + "/.local/bin/couch").canonicalFilePath();
+    return !version().isEmpty() && QDir(source()).exists(".git") && installed();
+}
+
+bool Updater::removable() {
+    return installed() && QFileInfo(source() + "/bin/uninstall").isExecutable();
 }
 
 QString Updater::latest() const {

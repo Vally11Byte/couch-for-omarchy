@@ -710,5 +710,9 @@
   "Which one?": "எது?",
   "Sounds": "ஒலிகள்",
   "Wood": "மரம்",
-  "All": "அனைத்தும்"
+  "All": "அனைத்தும்",
+  "Keep my settings": "என் அமைப்புகளை வைத்திரு",
+  "Delete everything": "அனைத்தையும் நீக்கு",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "மீண்டும் நிறுவினால் பயன்பட, உங்கள் அமைப்புகளும் உள்நுழைவுகளும் இந்த கணினியிலேயே இருக்கும்.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "உங்கள் ஓடுகள், அமைப்புகள், டிவி இணைப்பு, உள்நுழைவுகள் ஆகியவையும் நீக்கப்படும். இதைச் செயல்தவிர்க்க முடியாது."
 }

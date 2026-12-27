@@ -712,5 +712,9 @@
   "Which one?": "איזה מהם?",
   "Sounds": "צלילים",
   "Wood": "עץ",
-  "All": "הכול"
+  "All": "הכול",
+  "Keep my settings": "לשמור את ההגדרות שלי",
+  "Delete everything": "למחוק הכול",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "ההגדרות וההתחברויות שלך נשארות במחשב הזה, למקרה של התקנה מחדש.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "גם האריחים, ההגדרות, הצימוד לטלוויזיה וההתחברויות שלך נמחקים. אי אפשר לבטל את זה."
 }

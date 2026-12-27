@@ -710,5 +710,9 @@
   "Which one?": "Mikä näistä?",
   "Sounds": "Äänet",
   "Wood": "Puu",
-  "All": "Kaikki"
+  "All": "Kaikki",
+  "Keep my settings": "Säilytä asetukseni",
+  "Delete everything": "Poista kaikki",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Asetuksesi ja kirjautumisesi jäävät tälle tietokoneelle siltä varalta, että asennat sen uudelleen.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Myös ruutusi, asetuksesi, television laitepari ja kirjautumisesi poistetaan. Tätä ei voi kumota."
 }

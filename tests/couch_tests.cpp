@@ -3528,6 +3528,109 @@ while :; do /bin/sleep 0.02; done
         QVERIFY(OmarchySetup::withIdleBack("not json").isEmpty());
     }
 
+    void uninstallCommand()
+    {
+        QCOMPARE(Backend::uninstallScript("/home/a b/it's", 42, false),
+                 QByteArray("'/home/a b/it'\\''s/bin/uninstall' --from-couch 42 --keep-data\n"));
+        QCOMPARE(Backend::uninstallScript("/c", 7, true), QByteArray("'/c/bin/uninstall' --from-couch 7 --delete-data\n"));
+        // The tests are not an installed Couch: nothing to take away.
+        QVERIFY(!Updater::removable());
+    }
+
+    // bin/uninstall itself, in a home of its own, with stand-ins for the
+    // commands that reach the system.
+    void uninstallScript_data()
+    {
+        QTest::addColumn<QString>("option");
+        QTest::addColumn<bool>("ownWork");
+        QTest::addColumn<bool>("ownService");
+        QTest::addColumn<bool>("fromCouch");
+        QTest::newRow("keeps the settings") << "--keep-data" << false << false << false;
+        QTest::newRow("asks nobody: keeps") << "" << false << false << false;
+        QTest::newRow("deletes everything") << "--delete-data" << false << false << false;
+        QTest::newRow("from Couch, later") << "--delete-data" << false << false << true;
+        QTest::newRow("keeps the user's work") << "--delete-data" << true << true << false;
+    }
+    void uninstallScript()
+    {
+        QFETCH(QString, option);
+        QFETCH(bool, ownWork);
+        QFETCH(bool, ownService);
+        QFETCH(bool, fromCouch);
+        if (QStandardPaths::findExecutable("git").isEmpty())
+            QSKIP("git is not installed");
+        QTemporaryDir root;
+        const QString home = root.path() + "/home", checkout = home + "/.local/share/couch-for-omarchy";
+        const auto put = [](const QString &path, const QByteArray &data, bool program = false) {
+            QDir().mkpath(QFileInfo(path).path());
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            file.write(data);
+            if (program)
+                file.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        };
+        for (const char *name : {"sudo", "systemctl", "systemd-run"})
+            put(root.path() + "/bin/" + name, "#!/bin/sh\necho \"${0##*/} $*\" >> '" + root.path().toUtf8() + "/log'\n", true);
+        put(root.path() + "/bin/pgrep", "#!/bin/sh\nexit 1\n", true);
+        const QString unit = home + "/.config/systemd/user/couch.service", program = home + "/.local/bin/couch";
+        const QStringList installed{program, home + "/.local/share/applications/couch.desktop",
+                                    home + "/.local/share/icons/hicolor/scalable/apps/couch.svg"};
+        const QStringList data{home + "/.config/couch/tiles.json", home + "/.local/share/couch/firefox/x", home + "/.cache/couch/x"};
+        for (const auto &path : installed + data)
+            put(path, "x");
+        put(unit, Session::unitText(ownService ? "/elsewhere/couch" : program).toUtf8());
+        const QString bystander = home + "/.local/share/applications/other.desktop";
+        put(bystander, "x");
+        QFile script(QString(SRCDIR) + "/../bin/uninstall");
+        QVERIFY(script.open(QIODevice::ReadOnly));
+        put(checkout + "/bin/uninstall", script.readAll(), true);
+
+        auto environment = QProcessEnvironment::systemEnvironment();
+        for (const char *name : {"XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME"})
+            environment.remove(name);
+        environment.insert("HOME", home);
+        environment.insert("PATH", root.path() + "/bin:" + environment.value("PATH"));
+        const auto run = [&](const QString &command, const QStringList &arguments) {
+            QProcess process;
+            process.setProcessEnvironment(environment);
+            process.setStandardInputFile(QProcess::nullDevice());
+            process.setProcessChannelMode(QProcess::MergedChannels);
+            process.start(command, arguments);
+            process.waitForFinished();
+            const QByteArray output = process.readAll();
+            if (process.exitCode() != 0)
+                qWarning() << command << arguments << output;
+            return process.exitCode() == 0;
+        };
+        const QStringList git{"-C", checkout, "-c", "user.name=t", "-c", "user.email=t@t"};
+        QVERIFY(run("git", git + QStringList{"init", "-q"}));
+        QVERIFY(run("git", git + QStringList{"add", "."}));
+        QVERIFY(run("git", git + QStringList{"commit", "-qm", "x"}));
+        QVERIFY(run("git", git + QStringList{"tag", "v0.0.1"}));
+        if (ownWork)
+            put(checkout + "/mine", "x");
+
+        QStringList arguments = option.isEmpty() ? QStringList() : QStringList{option};
+        if (fromCouch)
+            arguments << "--from-couch" << "4242";
+        QVERIFY(run(checkout + "/bin/uninstall", arguments));
+
+        for (const auto &path : installed)
+            QVERIFY2(!QFileInfo::exists(path), qPrintable(path));
+        QVERIFY(QFileInfo::exists(bystander));
+        QCOMPARE(QFileInfo::exists(unit), ownService);
+        QCOMPARE(QFileInfo::exists(checkout), ownWork);
+        // From Couch, they go once it has quit.
+        for (const auto &path : data)
+            QCOMPARE(QFileInfo::exists(path), option != "--delete-data" || fromCouch);
+        QFile file(root.path() + "/log");
+        const QByteArray log = file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+        QCOMPARE(log.contains("systemctl --user disable"), !ownService);
+        QCOMPARE(log.contains("systemd-run"), fromCouch);
+        if (fromCouch)
+            QVERIFY(log.contains("couch-uninstall 4242 " + home.toUtf8() + "/.config/couch"));
+    }
+
     void updaterVersions()
     {
         QCOMPARE(Updater::tagVersion("v0.2.0"), QString("0.2.0"));

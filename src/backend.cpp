@@ -49,6 +49,7 @@
 #include "terminal.h"
 #include "translator.h"
 #include "tv/cec.h"
+#include "updater.h"
 #include "voice.h"
 
 namespace {
@@ -303,6 +304,14 @@ Backend::Backend(const QString &configPath, QObject *parent, const QString &data
     connect(this, &Backend::terminalTaskClosed, this, &Backend::packageTaskClosed);
     connect(&m_jobs, &Jobs::finished, this, [this](const QString &task, const QString &name, bool success, bool cancelled) {
         // A package says for itself whether it is there.
+        if (task.startsWith("couch-uninstall")) {
+            // Its browsers go too when their profiles are being deleted.
+            if (success)
+                quit(task.endsWith(":data"));
+            else if (!cancelled)
+                emit operationFailed(tr("%1 was not uninstalled").arg("Couch"));
+            return;
+        }
         if (!success && !cancelled && !task.startsWith("package-"))
             emit operationFailed(tr("%1 did not finish: check the connection and try again").arg(name));
         emit terminalTaskClosed(task);
@@ -2418,6 +2427,20 @@ void Backend::uninstallApp(const QString &app) {
     if (!DesktopApps::validPackage(package))
         return;
     m_jobs.run("package-remove:" + package, tr("Uninstalling %1").arg(package), "omarchy-pkg-drop " + package.toUtf8());
+}
+
+QByteArray Backend::uninstallScript(const QString &source, qint64 pid, bool deleteData) {
+    QString program = source + "/bin/uninstall";
+    program.replace("'", "'\\''");
+    return QString("'%1' --from-couch %2 %3\n")
+        .arg(program, QString::number(pid), deleteData ? "--delete-data" : "--keep-data").toUtf8();
+}
+
+void Backend::uninstallCouch(bool deleteData) {
+    if (!Updater::removable())
+        return;
+    m_jobs.run(deleteData ? "couch-uninstall:data" : "couch-uninstall", tr("Uninstalling %1").arg("Couch"),
+               uninstallScript(Updater::source(), QCoreApplication::applicationPid(), deleteData));
 }
 
 // The package's own launcher on the home, in the row it was asked for.

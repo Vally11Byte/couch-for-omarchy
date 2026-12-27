@@ -712,5 +712,9 @@
   "Which one?": "Care dintre ele?",
   "Sounds": "Sunete",
   "Wood": "Lemn",
-  "All": "Toate"
+  "All": "Toate",
+  "Keep my settings": "Păstrează setările mele",
+  "Delete everything": "Șterge tot",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Setările și conectările tale rămân pe acest PC, în caz că îl instalezi din nou.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Se șterg și dalele, setările, asocierea cu televizorul și conectările tale. Acest lucru nu poate fi anulat."
 }

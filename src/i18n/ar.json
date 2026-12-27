@@ -718,5 +718,9 @@
   "Which one?": "أيّ واحد؟",
   "Sounds": "الأصوات",
   "Wood": "خشب",
-  "All": "الكل"
+  "All": "الكل",
+  "Keep my settings": "الاحتفاظ بإعداداتي",
+  "Delete everything": "حذف كل شيء",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "تبقى إعداداتك وتسجيلات دخولك على هذا الكمبيوتر، تحسبًا لتثبيته مرة أخرى.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "تُحذف أيضًا مربعاتك وإعداداتك واقتران التلفاز وتسجيلات دخولك. لا يمكن التراجع عن ذلك."
 }

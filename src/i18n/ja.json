@@ -708,5 +708,9 @@
   "Which one?": "どれですか？",
   "Sounds": "効果音",
   "Wood": "木",
-  "All": "すべて"
+  "All": "すべて",
+  "Keep my settings": "設定を残す",
+  "Delete everything": "すべて削除",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "再インストールする場合に備えて、設定とログイン情報はこの PC に残ります。",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "タイル、設定、テレビとのペアリング、ログイン情報も削除されます。この操作は取り消せません。"
 }

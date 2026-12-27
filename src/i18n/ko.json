@@ -708,5 +708,9 @@
   "Which one?": "어느 것인가요?",
   "Sounds": "효과음",
   "Wood": "나무",
-  "All": "전체"
+  "All": "전체",
+  "Keep my settings": "내 설정 유지",
+  "Delete everything": "모두 삭제",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "다시 설치할 때를 위해 설정과 로그인 정보가 이 PC에 남습니다.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "타일, 설정, TV 페어링, 로그인 정보도 삭제됩니다. 되돌릴 수 없습니다."
 }

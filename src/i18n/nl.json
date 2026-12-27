@@ -710,5 +710,9 @@
   "Which one?": "Welke?",
   "Sounds": "Geluiden",
   "Wood": "Hout",
-  "All": "Alles"
+  "All": "Alles",
+  "Keep my settings": "Mijn instellingen bewaren",
+  "Delete everything": "Alles verwijderen",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Je instellingen en aanmeldingen blijven op deze pc, voor als je het opnieuw installeert.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Ook je tegels, instellingen, tv-koppeling en aanmeldingen worden verwijderd. Dit kan niet ongedaan worden gemaakt."
 }

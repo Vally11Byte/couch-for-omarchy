@@ -710,5 +710,9 @@
   "Which one?": "کدام یک؟",
   "Sounds": "صداها",
   "Wood": "چوب",
-  "All": "همه"
+  "All": "همه",
+  "Keep my settings": "تنظیماتم بماند",
+  "Delete everything": "حذف همه‌چیز",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "تنظیمات و ورودهای شما روی این رایانه می‌ماند تا اگر دوباره نصبش کردید آماده باشد.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "کاشی‌ها، تنظیمات، جفت‌سازی تلویزیون و ورودهای شما هم حذف می‌شود. این کار برگشت‌پذیر نیست."
 }

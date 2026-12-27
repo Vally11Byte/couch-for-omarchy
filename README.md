@@ -181,6 +181,17 @@ The installer builds the latest release. It may ask for your password, to add
 missing packages and to let Couch use mouse mode. Couch tells you when a new
 release is out, and installs it when you say so.
 
+### Uninstall
+
+In Couch, open **Settings › Uninstall**, or quit Couch and run:
+
+```sh
+~/.local/share/couch-for-omarchy/bin/uninstall
+```
+
+You choose whether your settings and sign-ins go too. The packages Couch
+needed stay, since other apps may use them.
+
 ## Privacy and network connections
 
 Couch sends no telemetry. Besides the sites and apps you open, this is

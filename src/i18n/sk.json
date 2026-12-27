@@ -712,5 +712,9 @@
   "Which one?": "Ktoré?",
   "Sounds": "Zvuky",
   "Wood": "Drevo",
-  "All": "Všetko"
+  "All": "Všetko",
+  "Keep my settings": "Ponechať moje nastavenia",
+  "Delete everything": "Vymazať všetko",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Vaše nastavenia a prihlásenia zostanú v tomto počítači pre prípad, že Couch znova nainštalujete.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Vymažú sa aj vaše dlaždice, nastavenia, spárovanie s televízorom a prihlásenia. Túto akciu nemožno vrátiť späť."
 }

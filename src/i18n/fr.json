@@ -712,5 +712,9 @@
   "Which one?": "Lequel ?",
   "Sounds": "Sons",
   "Wood": "Bois",
-  "All": "Tout"
+  "All": "Tout",
+  "Keep my settings": "Garder mes réglages",
+  "Delete everything": "Tout supprimer",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Vos réglages et vos connexions restent sur ce PC, au cas où vous le réinstalleriez.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Vos tuiles, vos réglages, l'association avec la TV et vos connexions sont aussi supprimés. C'est irréversible."
 }

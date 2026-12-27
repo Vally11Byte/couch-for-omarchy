@@ -134,7 +134,12 @@ Item {
             { id: "version", label: qsTr("Couch"), icon: "info", section: qsTr("About") },
             { id: "releases", label: qsTr("Release notes"), icon: "gift" },
             { id: "source", label: qsTr("Source code"), icon: "globe" },
-            { id: "license", label: qsTr("License"), icon: "book" }
+            { id: "license", label: qsTr("License"), icon: "book" },
+            { id: "uninstall", label: qsTr("Uninstall"), icon: "close", page: "uninstall" }
+        ],
+        "uninstall": [
+            { id: "uninstallKeep", label: qsTr("Keep my settings"), icon: "settings", confirm: true },
+            { id: "uninstallAll", label: qsTr("Delete everything"), icon: "close", confirm: true }
         ],
         "tv": [
             { id: "tvNetwork", label: qsTr("Smart TV on the network"), icon: "wifi" },
@@ -273,6 +278,7 @@ Item {
         (row.id !== "wifi" || system.wifiPresent) && (row.id !== "wallpaper" || !theme.glassy)
         && (row.id !== "blur" || (backend.showWallpaper && !theme.glassy))
         && (row.id !== "voicePlace" || voice.canCloud)
+        && (row.id !== "uninstall" || updater.removable)
         && (row.id !== "voiceLanguage" || (voice.ready && voice.language !== ""))
         && tvRowShown(row.id) && ((row.id !== "demoNotes" && row.id !== "redoSetup") || updater.dev)) }
     // TV rows show only for what the TV control in use can do.
@@ -295,9 +301,10 @@ Item {
                                       : page === "speakVoices" ? (speaker.languages.find((entry) => entry.code === speakCode) || {}).name || ""
                                       : page === "aiServices" ? qsTr("Add an AI model") : page === "aiToken" ? qsTr("Token (API key)")
                                       : page === "aiPick" ? qsTr("Model") : page === "aiTools" ? qsTr("Assistant's tools")
-                                      : page === "voiceLanguage" ? qsTr("Voice language") : "" }
+                                      : page === "voiceLanguage" ? qsTr("Voice language")
+                                      : page === "uninstall" ? qsTr("Uninstall %1?").arg("Couch") : "" }
     // The page Back goes to.
-    readonly property string pageAbove: ({ voice: "settings", voiceLanguage: "voice", speakLanguages: "voice", speakVoices: "speakLanguages",
+    readonly property string pageAbove: ({ voice: "settings", uninstall: "settings", voiceLanguage: "voice", speakLanguages: "voice", speakVoices: "speakLanguages",
                                            aiServices: "voice", aiToken: "aiServices", aiPick: "aiServices", aiTools: "voice" })[page] || ""
     function goBack() {
         if (pageAbove === "") goTo("")
@@ -733,11 +740,14 @@ Item {
         else if (id === "webSearch") confirm.open(qsTr("Stop searching the web?"), backend.searchUrl, qsTr("Remove"), true)
         else if (id.startsWith("ai:")) confirm.open(qsTr("Remove this AI model?"), (backend.aiModels[Number(id.slice(3))] || {}).name || "", qsTr("Remove"), true)
         else if (id === "tvForget") confirm.open(qsTr("Forget this TV?"), qsTr("Couch stops controlling it until you pair it again."), qsTr("Forget"), true)
+        else if (id === "uninstallKeep") confirm.open(qsTr("Uninstall %1?").arg("Couch"), qsTr("Your settings and sign-ins stay on this PC, in case you install it again."), qsTr("Uninstall"), true)
+        else if (id === "uninstallAll") confirm.open(qsTr("Uninstall %1?").arg("Couch"), qsTr("Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone."), qsTr("Uninstall"), true)
     }
     function confirmed(id) {
         if (id === "tvForget") tv.forget()
         else if (id === "webSearch") { backend.searchUrl = ""; lookup.trySearch("") }
         else if (id.startsWith("ai:")) backend.removeAiModel(Number(id.slice(3)))
+        else if (id === "uninstallKeep" || id === "uninstallAll") { close(); backend.uninstallCouch(id === "uninstallAll") }
         else { close(); backend.power(id) }
     }
     // A switch's state, for the rows that are one; undefined for the rest.
@@ -955,7 +965,7 @@ Item {
                             delegate: Column {
                                 id: rowItem
                                 readonly property bool selected: index === root.current
-                                readonly property bool danger: modelData.id === "tvForget"
+                                readonly property bool danger: ["tvForget", "uninstall", "uninstallAll"].indexOf(modelData.id) >= 0
                                 readonly property var toggled: root.toggleState(modelData.id)
                                 readonly property bool slider: modelData.id === "volume"
                                 readonly property bool off: modelData.id === "volume" ? system.muted : modelData.id === "mic" ? system.micMuted : false

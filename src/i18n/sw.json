@@ -710,5 +710,9 @@
   "Which one?": "Ipi?",
   "Sounds": "Sauti",
   "Wood": "Mbao",
-  "All": "Zote"
+  "All": "Zote",
+  "Keep my settings": "Hifadhi mipangilio yangu",
+  "Delete everything": "Futa kila kitu",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Mipangilio yako na akaunti ulizoingia hubaki kwenye PC hii, ikiwa utaisakinisha tena.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Vigae, mipangilio, uoanishaji wa TV na akaunti ulizoingia pia hufutwa. Hili haliwezi kutenduliwa."
 }

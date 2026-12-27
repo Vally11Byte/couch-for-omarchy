@@ -710,5 +710,9 @@
   "Which one?": "Hvert þeirra?",
   "Sounds": "Hljóð",
   "Wood": "Viður",
-  "All": "Allt"
+  "All": "Allt",
+  "Keep my settings": "Halda stillingunum mínum",
+  "Delete everything": "Eyða öllu",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Stillingarnar þínar og innskráningar verða áfram á þessari tölvu ef þú setur það upp aftur.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Flísunum þínum, stillingum, pörun við sjónvarpið og innskráningum er líka eytt. Ekki er hægt að afturkalla þetta."
 }

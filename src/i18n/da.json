@@ -710,5 +710,9 @@
   "Which one?": "Hvilken?",
   "Sounds": "Lyde",
   "Wood": "Træ",
-  "All": "Alle"
+  "All": "Alle",
+  "Keep my settings": "Behold mine indstillinger",
+  "Delete everything": "Slet alt",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Dine indstillinger og logins bliver på denne pc, hvis du installerer den igen.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Dine fliser, indstillinger, tv-parring og logins slettes også. Det kan ikke fortrydes."
 }

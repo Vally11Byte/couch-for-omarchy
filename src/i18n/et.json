@@ -710,5 +710,9 @@
   "Which one?": "Milline neist?",
   "Sounds": "Helid",
   "Wood": "Puit",
-  "All": "Kõik"
+  "All": "Kõik",
+  "Keep my settings": "Jäta minu seaded alles",
+  "Delete everything": "Kustuta kõik",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Sinu seaded ja sisselogimised jäävad sellesse arvutisse juhuks, kui selle uuesti paigaldad.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Kustutatakse ka sinu paanid, seaded, teleri sidumine ja sisselogimised. Seda ei saa tagasi võtta."
 }

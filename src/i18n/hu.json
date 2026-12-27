@@ -710,5 +710,9 @@
   "Which one?": "Melyiket?",
   "Sounds": "Hangok",
   "Wood": "Fa",
-  "All": "Összes"
+  "All": "Összes",
+  "Keep my settings": "Beállításaim megtartása",
+  "Delete everything": "Minden törlése",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "A beállításaid és a bejelentkezéseid ezen a gépen maradnak, ha újra telepítenéd.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "A csempéid, a beállításaid, a tévé párosítása és a bejelentkezéseid is törlődnek. Ez nem vonható vissza."
 }

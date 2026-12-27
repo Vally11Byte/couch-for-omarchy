@@ -712,5 +712,9 @@
   "Which one?": "Kurį?",
   "Sounds": "Garsai",
   "Wood": "Medis",
-  "All": "Visi"
+  "All": "Visi",
+  "Keep my settings": "Palikti mano nustatymus",
+  "Delete everything": "Ištrinti viską",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Jūsų nustatymai ir prisijungimai lieka šiame kompiuteryje, jei įdiegtumėte iš naujo.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Taip pat ištrinamos jūsų plytelės, nustatymai, susiejimas su televizoriumi ir prisijungimai. To anuliuoti negalima."
 }

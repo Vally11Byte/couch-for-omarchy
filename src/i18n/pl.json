@@ -714,5 +714,9 @@
   "Which one?": "Które?",
   "Sounds": "Dźwięki",
   "Wood": "Drewno",
-  "All": "Wszystkie"
+  "All": "Wszystkie",
+  "Keep my settings": "Zachowaj moje ustawienia",
+  "Delete everything": "Usuń wszystko",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Twoje ustawienia i logowania zostają na tym komputerze na wypadek ponownej instalacji.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Usunięte zostaną też kafelki, ustawienia, parowanie z telewizorem i logowania. Tego nie można cofnąć."
 }

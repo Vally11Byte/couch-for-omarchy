@@ -710,5 +710,9 @@
   "Which one?": "Qaysi biri?",
   "Sounds": "Tovushlar",
   "Wood": "Yogʻoch",
-  "All": "Hammasi"
+  "All": "Hammasi",
+  "Keep my settings": "Sozlamalarimni saqlash",
+  "Delete everything": "Hammasini oʻchirish",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Qayta oʻrnatsangiz kerak boʻlishi uchun sozlamalaringiz va hisobga kirishlaringiz shu kompyuterda qoladi.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Plitkalaringiz, sozlamalaringiz, televizor bilan ulanish va hisobga kirishlaringiz ham oʻchiriladi. Buni ortga qaytarib boʻlmaydi."
 }

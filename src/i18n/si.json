@@ -710,5 +710,9 @@
   "Which one?": "කුමන එකද?",
   "Sounds": "ශබ්ද",
   "Wood": "ලී",
-  "All": "සියල්ල"
+  "All": "සියල්ල",
+  "Keep my settings": "මගේ සැකසීම් තබා ගන්න",
+  "Delete everything": "සියල්ල මකන්න",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "නැවත ස්ථාපනය කළහොත් භාවිතයට, ඔබේ සැකසීම් සහ පිවිසුම් මෙම පරිගණකයේ රැඳේ.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "ඔබේ ටයිල්, සැකසීම්, රූපවාහිනී යුගල කිරීම සහ පිවිසුම් ද මැකේ. මෙය ආපසු හැරවිය නොහැක."
 }

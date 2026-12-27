@@ -708,5 +708,9 @@
   "Which one?": "Yang mana?",
   "Sounds": "Suara",
   "Wood": "Kayu",
-  "All": "Semua"
+  "All": "Semua",
+  "Keep my settings": "Simpan pengaturan saya",
+  "Delete everything": "Hapus semuanya",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Pengaturan dan login Anda tetap ada di PC ini, kalau-kalau Anda memasangnya lagi.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Ubin, pengaturan, penyandingan TV, dan login Anda juga dihapus. Ini tidak dapat dibatalkan."
 }

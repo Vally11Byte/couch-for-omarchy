@@ -712,5 +712,9 @@
   "Which one?": "Quin?",
   "Sounds": "Sons",
   "Wood": "Fusta",
-  "All": "Tot"
+  "All": "Tot",
+  "Keep my settings": "Conserva la configuració",
+  "Delete everything": "Suprimeix-ho tot",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "La configuració i les sessions iniciades es queden en aquest PC, per si el tornes a instal·lar.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "També se suprimeixen les fitxes, la configuració, l'emparellament amb la TV i les sessions iniciades. No es pot desfer."
 }

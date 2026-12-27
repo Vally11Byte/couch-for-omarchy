@@ -708,5 +708,9 @@
   "Which one?": "Cái nào?",
   "Sounds": "Âm thanh",
   "Wood": "Gỗ",
-  "All": "Tất cả"
+  "All": "Tất cả",
+  "Keep my settings": "Giữ cài đặt của tôi",
+  "Delete everything": "Xóa tất cả",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Cài đặt và thông tin đăng nhập của bạn vẫn ở trên PC này, phòng khi bạn cài lại.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Các ô, cài đặt, ghép nối TV và thông tin đăng nhập của bạn cũng bị xóa. Không thể hoàn tác."
 }

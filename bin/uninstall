@@ -1,0 +1,99 @@
+#!/bin/sh
+# Removes what bin/install and Couch's settings put on this PC. The packages
+# it needed stay: other apps may use them by now.
+#   --delete-data      also delete the settings, sign-ins, and downloads
+#   --keep-data        keep them, without asking
+#   --from-couch PID   Couch itself runs this, and quits once it is done
+set -eu
+
+# All in a function, so the shell has read it whole before the checkout this
+# file is in goes away.
+main() {
+    ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+    : "${HOME:?}"
+    data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
+    config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+    cache_home="${XDG_CACHE_HOME:-$HOME/.cache}"
+    bin="$HOME/.local/bin/couch"
+    data=ask
+    couch=""
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --delete-data) data=delete ;;
+            --keep-data) data=keep ;;
+            --from-couch) couch="${2:?}"; shift ;;
+            *) echo "Usage: bin/uninstall [--keep-data | --delete-data]" >&2; exit 2 ;;
+        esac
+        shift
+    done
+
+    if [ -z "$couch" ]; then
+        # A running Couch would write its settings again as it quits.
+        for pid in $(pgrep -u "$(id -u)" -x couch || true); do
+            case "$(readlink "/proc/$pid/exe" || true)" in
+                "$bin"|"$bin (deleted)") echo "Couch is open: quit it first, then run this again." >&2; exit 1 ;;
+            esac
+        done
+        if [ "$data" = ask ]; then
+            data=keep
+            if [ -t 0 ]; then
+                printf 'Also delete your Couch settings, TV pairing, and sign-ins? This cannot be undone. [y/N] '
+                read -r answer || answer=""
+                case "$answer" in [yY]|[yY][eE][sS]) data=delete ;; esac
+            fi
+        fi
+    fi
+    if [ "$data" = ask ]; then data=keep; fi
+
+    # What needs the password goes first: without it, Couch stays whole.
+    set --
+    for rule in 70-couch-uinput.rules 70-couch-cec.rules 70-couch-wake.rules; do
+        if [ -e "/etc/udev/rules.d/$rule" ]; then set -- "$@" "/etc/udev/rules.d/$rule"; fi
+    done
+    if [ $# -gt 0 ]; then
+        sudo rm -f -- "$@"
+        sudo udevadm control --reload
+    fi
+
+    # Only a service that starts this copy: a build run from a checkout may
+    # have one of its own. Not stopped, since Couch may be running in it.
+    unit="$config_home/systemd/user/couch.service"
+    if grep -qsF "ExecStart=\"$bin\"" "$unit"; then
+        systemctl --user disable --quiet couch.service || true
+        rm -f -- "$unit"
+        systemctl --user daemon-reload || true
+    fi
+    rm -f -- "$bin" "$HOME/.local/share/applications/couch.desktop" \
+        "$HOME/.local/share/icons/hicolor/scalable/apps/couch.svg"
+
+    if [ "$data" = delete ]; then
+        if [ -n "$couch" ]; then
+            # Once Couch and its browsers are gone, or they would write it
+            # again; in a unit of its own, which outlives Couch's.
+            # shellcheck disable=SC2016
+            systemd-run --user --collect --quiet sh -c \
+                'while kill -0 "$1" 2>/dev/null; do sleep 0.5; done; sleep 5; shift; rm -rf -- "$@"' \
+                couch-uninstall "$couch" "$config_home/couch" "$data_home/couch" "$cache_home/couch"
+        else
+            rm -rf -- "$config_home/couch" "$data_home/couch" "$cache_home/couch"
+        fi
+    fi
+
+    # The checkout the README clones, unless someone's own work is in it.
+    if [ "$ROOT" = "$data_home/couch-for-omarchy" ]; then
+        if [ -d "$ROOT/.git" ] && changes=$(git -C "$ROOT" status --porcelain) && [ -z "$changes" ] \
+            && commits=$(git -C "$ROOT" log --oneline HEAD --branches --not --remotes --tags) && [ -z "$commits" ] \
+            && stashes=$(git -C "$ROOT" stash list) && [ -z "$stashes" ]; then
+            cd /
+            rm -rf -- "$ROOT"
+        else
+            echo "Kept $ROOT: it has changes of your own."
+        fi
+    fi
+
+    echo "Couch is uninstalled."
+    [ "$data" = delete ] || echo "Your settings and sign-ins are still in $config_home/couch and $data_home/couch."
+    exit 0
+}
+
+main "$@"

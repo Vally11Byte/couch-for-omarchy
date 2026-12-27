@@ -716,5 +716,9 @@
   "Which one?": "Cé acu ceann?",
   "Sounds": "Fuaimeanna",
   "Wood": "Adhmad",
-  "All": "Gach rud"
+  "All": "Gach rud",
+  "Keep my settings": "Coinnigh mo shocruithe",
+  "Delete everything": "Scrios gach rud",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Fanann do shocruithe agus do logálacha isteach ar an ríomhaire seo, ar eagla go suiteálfaidh tú arís é.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Scriostar do thíleanna, do shocruithe, péireáil na teilifíse agus do logálacha isteach freisin. Ní féidir é seo a chealú."
 }

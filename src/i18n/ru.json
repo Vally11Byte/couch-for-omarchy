@@ -714,5 +714,9 @@
   "Which one?": "Что из этого?",
   "Sounds": "Звуки",
   "Wood": "Дерево",
-  "All": "Все"
+  "All": "Все",
+  "Keep my settings": "Сохранить мои настройки",
+  "Delete everything": "Удалить всё",
+  "Your settings and sign-ins stay on this PC, in case you install it again.": "Ваши настройки и входы останутся на этом компьютере на случай повторной установки.",
+  "Your tiles, settings, TV pairing, and sign-ins are deleted too. This cannot be undone.": "Также удаляются ваши плитки, настройки, сопряжение с телевизором и входы. Это нельзя отменить."
 }
